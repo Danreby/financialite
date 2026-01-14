@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Fatura;
+use App\Models\Transacao;
 use App\Models\BankUser;
 use App\Services\FaturaService;
 use App\Services\FaturaExportService;
@@ -119,7 +119,7 @@ class FaturaController extends Controller
     public function show(Request $request, $id)
     {
         $user = $request->user();
-        $fatura = Fatura::with(['bankUser.bank', 'user'])->findOrFail($id);
+        $fatura = Transacao::with(['bankUser.bank', 'user'])->findOrFail($id);
 
         if ($response = $this->ensureFaturaBelongsToUser($fatura, $user->id)) {
             return $response;
@@ -154,7 +154,7 @@ class FaturaController extends Controller
     public function update(FaturaUpdateRequest $request, $id)
     {
         $user = $request->user();
-        $fatura = Fatura::findOrFail($id);
+        $fatura = Transacao::findOrFail($id);
 
         if ($response = $this->ensureFaturaBelongsToUser($fatura, $user->id)) {
             return $response;
@@ -183,7 +183,7 @@ class FaturaController extends Controller
     public function destroy(Request $request, $id)
     {
         $user = $request->user();
-        $fatura = Fatura::findOrFail($id);
+        $fatura = Transacao::findOrFail($id);
 
         if ($response = $this->ensureFaturaBelongsToUser($fatura, $user->id)) {
             return $response;
@@ -269,7 +269,7 @@ class FaturaController extends Controller
         return response()->json($stats);
     }
 
-    protected function ensureFaturaBelongsToUser(Fatura $fatura, int $userId)
+    protected function ensureFaturaBelongsToUser(Transacao $fatura, int $userId)
     {
         if ($fatura->user_id !== $userId) {
             return response()->json(['message' => 'Não autorizado.'], 403);
