@@ -2,8 +2,9 @@ import { useEffect, useMemo, useState } from "react";
 import axios from "axios";
 import { toast } from "react-toastify";
 import ExportExcel from "@/Components/system/excel/ExportExcel";
+import DetailedExportExcel from "@/Components/system/excel/DetailedExportExcel";
 
-export default function TransactionsExportButton({ filters = {} }) {
+export default function TransactionsExportButton({ filters = {}, detailed = false }) {
   const [exportData, setExportData] = useState([]);
 
   useEffect(() => {
@@ -66,6 +67,17 @@ export default function TransactionsExportButton({ filters = {} }) {
     [],
   );
 
+  // Se detailed for true, usa o componente de exportação detalhada
+  if (detailed) {
+    return (
+      <DetailedExportExcel
+        data={exportData}
+        name="relatorio_financeiro"
+      />
+    );
+  }
+
+  // Caso contrário, usa o componente de exportação simples
   return (
     <ExportExcel
       data={exportData}
