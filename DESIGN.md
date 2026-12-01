@@ -246,7 +246,7 @@ Sete paletas em `resources/js/Constants/palettes.json`: **Brasa** (padrão), Ros
 
 Menu lateral em painel flutuante, fixo a 12 px das bordas (`left-3 top-3 bottom-3`), com 248 px aberto e 76 px recolhido. O conteúdo recebe a margem esquerda pela variável `--sidebar-offset`, animada em 200 ms. A área de conteúdo rola por dentro, com `px-3 sm:px-4 md:pl-5 md:pr-6`, e o Dashboard se centraliza em `max-w-[1600px]`.
 
-O Dashboard é uma grade de 12 colunas a partir de `xl` (1280 px), com `gap-4` e `xl:gap-5` (16 e 20 px). Ordem: cabeçalho da página com seletor de cartão e botão principal, linha de KPIs, gráfico de gastos (8 colunas) ao lado da coluna de alertas (4 colunas) e atividade recente abaixo do gráfico, previsão (7) com ações rápidas (5), e uma linha de três cards (maiores gastos, orçamentos, próximas contas), depois saúde financeira e tendências. Abaixo de `xl` tudo empilha ou vira duas colunas em `lg`.
+O Dashboard é uma grade de 12 colunas a partir de `xl` (1280 px), com `gap-4` e `xl:gap-5` (16 e 20 px). Ordem: cabeçalho da página com seletor de cartão e botão principal, linha de KPIs, gráfico de gastos na largura toda, atividade recente (8 colunas) ao lado de previsão e ações rápidas empilhadas (4 colunas), e uma linha de três cards (maiores gastos, orçamentos, próximas contas), depois saúde financeira e tendências. Entre `lg` e `xl`, previsão e ações ficam lado a lado acima da atividade. Abaixo de `xl` tudo empilha ou vira duas colunas em `lg`.
 
 Respiro interno do card: 16 px em indicadores (`p-4`), 20 px nos demais (`p-5`). Cabeçalho do card separado do corpo por 16 px. Breakpoints do Tailwind padrão (`sm` 640, `md` 768, `lg` 1024, `xl` 1280); `md` é o ponto em que o menu lateral aparece.
 
@@ -290,7 +290,7 @@ O kit vive em `resources/js/Components/ui/` (export único em `index.js`). Use o
 - **Card** (`Card`, `.surface-card`): grafite, realce de topo, borda translúcida, raio 16 px, `shadow-card`. Cabeçalho opcional com título (15 px, 600), subtítulo apagado e ações à direita. Padding `sm` 16 px, `md` 20 px.
 - **Painel** (`.surface-panel`): mesmo visual do card, para menu lateral e barra inferior do celular.
 - **StatCard** (indicador): chip de ícone + rótulo, valor grande (display), linha de variação com seta, texto e legenda ("vs mês anterior"). Para gasto, subir é ruim: use `tone="negative"` com `trend="up"`. Tem estado de carregamento com `Skeleton`.
-- **AlertItem:** cartão interno em poço (raio 12 px) com título, `PriorityBadge`, descrição e linha de detalhe com ícone no tom da prioridade.
+- **AlertItem:** (kit; o Dashboard não tem mais a coluna de alertas) cartão interno em poço (raio 12 px) com título, `PriorityBadge`, descrição e linha de detalhe com ícone no tom da prioridade.
 
 ### Chips and Badges
 - **Icon chip:** 36 px, poço, borda translúcida, ícone de 18 px na tinta primária.
@@ -320,7 +320,9 @@ O kit vive em `resources/js/Components/ui/` (export único em `index.js`). Use o
 - **Celular:** botão de menu, nome da página, overlay de navegação e barra inferior flutuante descrita em Layout.
 
 ### Charts
-Gráficos Chart.js leem as cores dos tokens por `useThemeColors` (série 1 da paleta, série 2 rosa, série 3 neutra, 4 a 6 categorias, grade a 6% no escuro e 8% no claro, área em degradê da série 1 que some para o fundo). A linha principal é a brasa viva; a tooltip é um elemento HTML próprio (card com `shadow-pop`) que segue o cursor e encaixa no ponto. Animação de 500 ms (`easeOutQuart`), desligada com `prefers-reduced-motion`. Gráfico nunca é a única fonte de um número: o valor aparece também em texto.
+**LineChart** (`Components/ui/LineChart.jsx`, port do Chart do Spell UI, MIT): o gráfico de linha do Dashboard, em SVG e sem dependências. Uma série na cor `--chart-1` (paleta do usuário), polilinha de cantos levemente arredondados, área em degradê da própria série até transparente (20% no claro, 30% no escuro), proporção 640:220. Cursor vertical em `line-strong`, ponto ativo com anel na cor do card e dica (card com `shadow-pop`) que encaixa no ponto mais próximo. Mouse e toque por pointer events, com `touch-action: pan-y` para a rolagem vertical seguir livre; teclado com setas, Home e End, Enter escolhe (`onSelect`); a dica aparece no foco e o ponto ativo é anunciado em região `aria-live`. Transições de 200 ms, zeradas com `prefers-reduced-motion`. Rótulos do eixo em 12 px, rareados pela largura a partir do ponto mais recente. Em "Gastos mensais", Ambos mostra o total e abre crédito e débito na dica; o mês escolhido ganha uma guia tracejada.
+
+Gráficos Chart.js (outras telas) leem as cores dos tokens por `useThemeColors` (série 1 da paleta, série 2 rosa, série 3 neutra, 4 a 6 categorias, grade a 6% no escuro e 8% no claro, área em degradê da série 1 que some para o fundo). A linha principal é a brasa viva; a tooltip é um elemento HTML próprio (card com `shadow-pop`) que segue o cursor e encaixa no ponto. Animação de 500 ms (`easeOutQuart`), desligada com `prefers-reduced-motion`. Gráfico nunca é a única fonte de um número: o valor aparece também em texto.
 
 ### Motion
 Transições de cor, borda e sombra em 150 ms; largura do menu, margem do conteúdo e pequenas movimentações em 200 ms, `ease-out`; barra de progresso 300 ms; preenchimento legado em 600 ms. `prefers-reduced-motion: reduce` zera animações e transições globalmente (regra no final de `app.css`) e os componentes de transição de layout usam `motion-reduce:transition-none`. Nada anima propriedades de layout além da largura do menu.

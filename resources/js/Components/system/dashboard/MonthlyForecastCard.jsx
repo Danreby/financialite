@@ -32,14 +32,14 @@ export default function MonthlyForecastCard({ stats, loading, className = '' }) 
                   <span key={p.key} className={`h-full first:rounded-s-full last:rounded-e-full ${SWATCH[p.key]}`} style={{ width: `${p.share}%` }} />
                 ))}
               </div>
-              <dl className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <dl className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3 lg:grid-cols-1 lg:gap-2.5">
                 {forecast.parts.map((p) => (
-                  <div key={p.key} className="min-w-0">
+                  <div key={p.key} className="min-w-0 lg:flex lg:items-baseline lg:justify-between lg:gap-3">
                     <dt className="flex items-center gap-1.5 text-xs text-content-muted">
                       <span aria-hidden="true" className={`h-2 w-2 shrink-0 rounded-sm ${SWATCH[p.key]}`} />
                       {p.label}
                     </dt>
-                    <dd className="mt-1 text-sm font-semibold text-content-primary">
+                    <dd className="mt-1 text-sm font-semibold text-content-primary lg:mt-0 lg:shrink-0">
                       <MoneyText value={p.value} />
                       <span className="ms-1.5 text-xs font-normal text-content-muted tabular-nums">{formatPercent(p.share)}</span>
                     </dd>
