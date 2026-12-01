@@ -95,7 +95,9 @@ export default function Sidebar({ open = true, setOpen, badges = {} }) {
           className="flex min-w-0 items-center gap-2.5 rounded-chip focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-theme-accent"
           aria-label={collapsed ? 'Financialite, ir para o Dashboard' : undefined}
         >
-          <img src="/favicon.ico" alt="" className="h-8 w-8 shrink-0 rounded-lg" aria-hidden="true" />
+          <span className="brand-mark" aria-hidden="true">
+            <img src="/favicon.ico" alt="" className="h-6 w-6 rounded-md" />
+          </span>
           {!collapsed && <span className="truncate text-[15px] font-semibold tracking-tight text-content-primary">Financialite</span>}
         </Link>
         <Button
@@ -123,7 +125,7 @@ export default function Sidebar({ open = true, setOpen, badges = {} }) {
                     aria-expanded={!groupCollapsed}
                     aria-controls={listId}
                     onClick={() => setCollapsedGroups((prev) => ({ ...prev, [group.id]: !prev[group.id] }))}
-                    className="flex w-full items-center justify-between rounded-md px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-content-muted transition-colors hover:text-content-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-theme-accent"
+                    className="flex w-full items-center justify-between rounded-md px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-theme-accent transition-colors hover:text-content-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-theme-accent"
                   >
                     {group.label}
                     <ChevronDown
@@ -161,7 +163,7 @@ export default function Sidebar({ open = true, setOpen, badges = {} }) {
             />
           </div>
         ) : (
-          <div className="rounded-[14px] border border-line bg-surface-sunken p-3">
+          <div className="rounded-[14px] border border-theme-accent/25 bg-theme-accent/10 p-3">
             <p className="text-sm font-semibold text-content-primary">Nova despesa</p>
             <p className="sidebar-card-text mt-0.5 text-xs leading-snug text-content-muted">
               Registre um gasto no débito ou no crédito. Atalho <Kbd className="ml-0.5 h-[18px] px-1">N</Kbd>

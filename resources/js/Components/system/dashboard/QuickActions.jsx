@@ -10,13 +10,13 @@ import { useNewTransaction } from '@/Components/system/transactions/NewTransacti
 const TILE =
   'group flex min-h-[5.5rem] flex-col items-center justify-center gap-2 rounded-chip border border-line bg-surface-sunken/60 px-2 py-3 text-center ' +
   'text-[13px] font-medium leading-tight text-content-secondary transition-[background-color,border-color,color] duration-150 ease-out ' +
-  'hover:border-line-strong hover:bg-surface-sunken hover:text-content-primary'
+  'hover:border-theme-accent/40 hover:bg-theme-accent/10 hover:text-content-primary'
 
 function Tile({ icon: Icon, label, ...props }) {
   const Tag = props.href ? Link : 'button'
   return (
     <Tag type={props.href ? undefined : 'button'} className={TILE} {...props}>
-      <span className="icon-chip transition-colors duration-150 group-hover:text-theme-accent">
+      <span className="icon-chip icon-chip-accent">
         <Icon aria-hidden="true" />
       </span>
       <span className="text-balance">{label}</span>

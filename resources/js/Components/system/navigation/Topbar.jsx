@@ -128,7 +128,7 @@ export default function Topbar({ user, onToggleNotifications, onOpenMobileNav, m
   const iconButton = 'text-content-secondary'
 
   return (
-    <header className="flex items-center gap-2 px-3 pb-2 pt-3 sm:px-4 md:gap-3 md:pl-5 md:pr-6 md:pt-3">
+    <header className="topbar-panel mx-3 mb-2 mt-3 flex items-center gap-2 px-2 py-2 sm:mx-4 md:ml-5 md:mr-6 md:gap-3 md:px-2.5">
       <Button
         variant="ghost"
         iconOnly
@@ -176,7 +176,7 @@ export default function Topbar({ user, onToggleNotifications, onOpenMobileNav, m
           />
           {unreadCount > 0 && (
             <span
-              className="pointer-events-none absolute right-2 top-2 h-2 w-2 rounded-full bg-theme-accent ring-2 ring-[rgb(var(--surface-base))]"
+              className="pointer-events-none absolute right-2 top-2 h-2 w-2 rounded-full bg-theme-accent ring-2 ring-[rgb(var(--panel))]"
               aria-hidden="true"
             />
           )}

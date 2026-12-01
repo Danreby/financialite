@@ -50,7 +50,7 @@ export default function SpendingChart({ data = [], loading = false, selectedMont
       aria-busy={loading || undefined}
     >
       {loading ? (
-        <div className="aspect-[640/220] w-full">
+        <div className="aspect-[640/220] max-h-[240px] w-full">
           <span className="sr-only">Carregando gráfico</span>
           <Skeleton shape="block" className="h-full w-full" />
         </div>
@@ -73,6 +73,7 @@ export default function SpendingChart({ data = [], loading = false, selectedMont
             selectedIndex={selectedIndex}
             onSelect={onMonthClick ? select : undefined}
             tickCount={12}
+            maxHeight={240}
             zeroBaseline
           />
           <table className="sr-only">

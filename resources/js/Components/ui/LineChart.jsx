@@ -4,13 +4,14 @@
  * cores fixas, degradê na cor da série, teclado, toque (pointer events),
  * prefers-reduced-motion, anúncio do ponto ativo e onSelect.
  */
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { usePrefersReducedMotion } from '@/Hooks/useMediaQuery';
 import { formatCurrencyBRL } from '@/Lib/formatters';
 import cx from './cx';
 
 const VIEWBOX_W = 640;
-const VIEWBOX_H = 220;
+const VIEWBOX_H = 220; // proporção padrão 640:220
+const MIN_VIEWBOX_H = 110; // limite do achatamento quando há maxHeight
 const PAD_Y_TOP = 24;
 const PAD_Y_BOTTOM = 12;
 const LINE_WIDTH = 2;
@@ -57,6 +58,10 @@ const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
  * - selectedIndex: ponto marcado (guia tracejada) e onde o cursor descansa.
  * - onSelect(index): clique, toque ou Enter/Espaço.
  * - zeroBaseline: a escala começa em zero (padrão: mínimo a máximo, como no original).
+ * - maxHeight: altura máxima da área do gráfico em px; em contêiner largo a
+ *   proporção alarga (o gráfico achata) em vez de crescer sem fim.
+ * A dica fica sempre visível: no ponto de descanso (o último ou o marcado) e
+ * segue o cursor, o dedo ou as setas.
  * Teclado: setas, Home e End movem o ponto ativo; a dica aparece com o foco.
  */
 export default function LineChart({
@@ -79,6 +84,7 @@ export default function LineChart({
     showDot = true,
     animated = true,
     zeroBaseline = false,
+    maxHeight,
     className = '',
 }) {
     const reducedMotion = usePrefersReducedMotion();
@@ -101,9 +107,13 @@ export default function LineChart({
         setActiveIndex(restIndex);
     }, [restIndex, data.length]);
 
-    useEffect(() => {
+    // Mede antes de pintar: a altura (com maxHeight) não pula na primeira tela.
+    useLayoutEffect(() => {
         const node = root.current;
-        if (!node || typeof ResizeObserver === 'undefined') return undefined;
+        if (!node) return undefined;
+        const initial = node.getBoundingClientRect().width;
+        if (initial) setContainerWidth(initial);
+        if (typeof ResizeObserver === 'undefined') return undefined;
         const ro = new ResizeObserver((entries) => {
             const w = entries[0]?.contentRect.width;
             if (w) setContainerWidth(w);
@@ -112,6 +122,11 @@ export default function LineChart({
         return () => ro.disconnect();
     }, []);
 
+    // Altura do viewBox: 220 (640:220) ou menos, para caber em maxHeight.
+    const viewH = maxHeight && containerWidth > 0 && (containerWidth * VIEWBOX_H) / VIEWBOX_W > maxHeight
+        ? Math.max(MIN_VIEWBOX_H, (VIEWBOX_W * maxHeight) / containerWidth)
+        : VIEWBOX_H;
+
     const points = useMemo(() => {
         const n = data.length;
         if (n === 0) return [];
@@ -119,23 +134,23 @@ export default function LineChart({
         const minV = zeroBaseline ? Math.min(0, ...values) : Math.min(...values);
         const maxV = Math.max(...values);
         const range = maxV - minV || 1;
-        const innerH = VIEWBOX_H - PAD_Y_TOP - PAD_Y_BOTTOM;
+        const innerH = viewH - PAD_Y_TOP - PAD_Y_BOTTOM;
         return values.map((value, i) => ({
             value,
             index: i,
             x: n === 1 ? VIEWBOX_W / 2 : (i / (n - 1)) * VIEWBOX_W,
             y: PAD_Y_TOP + (1 - (value - minV) / range) * innerH,
         }));
-    }, [data, zeroBaseline]);
+    }, [data, zeroBaseline, viewH]);
 
     const { strokePath, fillPath } = useMemo(() => {
         if (points.length === 0) return { strokePath: '', fillPath: '' };
         const stroke = buildRoundedPath(points, CORNER_RADIUS);
         const first = points[0];
         const last = points[points.length - 1];
-        const baseY = VIEWBOX_H - PAD_Y_BOTTOM;
+        const baseY = viewH - PAD_Y_BOTTOM;
         return { strokePath: stroke, fillPath: `${stroke} L${last.x.toFixed(3)} ${baseY} L${first.x.toFixed(3)} ${baseY} Z` };
-    }, [points]);
+    }, [points, viewH]);
 
     const axisVisible = showXAxis && Array.isArray(labels) && labels.length > 0;
     const tickIndices = useMemo(() => {
@@ -195,17 +210,17 @@ export default function LineChart({
 
     const fullLabel = (i) => tooltipLabels?.[i] ?? labels?.[i] ?? `Ponto ${i + 1}`;
     const extra = details ? details(active.index) ?? [] : [];
-    const showTip = hovering || focused;
+    const showTip = true;
 
     const activeXPct = active.x / VIEWBOX_W;
-    const activeYPct = active.y / VIEWBOX_H;
+    const activeYPct = active.y / viewH;
     const cursorPx = activeXPct * containerWidth;
-    const containerHeight = (containerWidth * VIEWBOX_H) / VIEWBOX_W;
+    const containerHeight = (containerWidth * viewH) / VIEWBOX_W;
     const cursorYpx = activeYPct * containerHeight;
     const tooltipOnLeft = activeXPct > 0.5;
     const marked = selectedIndex >= 0 && selectedIndex < points.length ? points[selectedIndex] : null;
-    const guideTop = `${(PAD_Y_TOP / VIEWBOX_H) * 100}%`;
-    const guideHeight = `${((VIEWBOX_H - PAD_Y_TOP - PAD_Y_BOTTOM / 2) / VIEWBOX_H) * 100}%`;
+    const guideTop = `${(PAD_Y_TOP / viewH) * 100}%`;
+    const guideHeight = `${((viewH - PAD_Y_TOP - PAD_Y_BOTTOM / 2) / viewH) * 100}%`;
     const move = { transition: `transform ${transition}, opacity ${transition}`, willChange: 'transform' };
 
     return (
@@ -226,13 +241,14 @@ export default function LineChart({
                 onPointerCancel={onPointerLeave}
                 onClick={onClick}
                 onKeyDown={onKeyDown}
+                style={{ aspectRatio: `${VIEWBOX_W} / ${viewH}` }}
                 onFocus={() => setFocused(true)}
                 onBlur={() => {
                     setFocused(false);
                     if (!hovering) setActiveIndex(restIndex);
                 }}
                 className={cx(
-                    'relative aspect-[640/220] w-full rounded-chip outline-none [touch-action:pan-y]',
+                    'relative w-full rounded-chip outline-none [touch-action:pan-y]',
                     'focus-visible:ring-2 focus-visible:ring-theme-accent focus-visible:ring-offset-4 focus-visible:ring-offset-surface-raised',
                     onSelect && 'cursor-pointer',
                 )}
@@ -241,13 +257,13 @@ export default function LineChart({
                     aria-hidden="true"
                     width="100%"
                     height="100%"
-                    viewBox={`0 0 ${VIEWBOX_W} ${VIEWBOX_H}`}
+                    viewBox={`0 0 ${VIEWBOX_W} ${viewH}`}
                     fill="none"
                     preserveAspectRatio="xMidYMid meet"
                     style={{ overflow: 'visible' }}
                 >
                     <defs>
-                        <linearGradient id={fillId} x1={VIEWBOX_W / 2} y1={PAD_Y_TOP} x2={VIEWBOX_W / 2} y2={VIEWBOX_H} gradientUnits="userSpaceOnUse">
+                        <linearGradient id={fillId} x1={VIEWBOX_W / 2} y1={PAD_Y_TOP} x2={VIEWBOX_W / 2} y2={viewH} gradientUnits="userSpaceOnUse">
                             <stop style={{ stopColor: 'var(--lc-color)', stopOpacity: 'var(--lc-fill-opacity)' }} />
                             <stop offset="1" style={{ stopColor: 'var(--lc-color)', stopOpacity: 0 }} />
                         </linearGradient>
@@ -256,7 +272,7 @@ export default function LineChart({
                                 x={0}
                                 y={0}
                                 width={VIEWBOX_W}
-                                height={VIEWBOX_H}
+                                height={viewH}
                                 style={{ transform: `scaleX(${activeXPct})`, transformOrigin: 'left center', transition: `transform ${transition}` }}
                             />
                         </clipPath>

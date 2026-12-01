@@ -12,6 +12,9 @@ const SLOTS = [
   ['fechamento', 'Próximo fechamento'],
 ]
 
+// A fatura atual é o número principal da tela e ganha o destaque da paleta.
+const HERO = 'fatura'
+
 /** Linha dos cinco indicadores do mês, com esqueleto enquanto carrega. */
 export default function DashboardKpis({ stats, loading }) {
   const kpis = useMemo(() => (stats ? buildKpis(stats) : []), [stats])
@@ -19,7 +22,7 @@ export default function DashboardKpis({ stats, loading }) {
   return (
     <section aria-label="Resumo do mês" className="grid grid-cols-1 gap-3 min-[480px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 xl:gap-4">
       {loading || !stats
-        ? SLOTS.map(([id, label]) => <StatCard key={id} label={label} icon={ICONS[id]} loading />)
+        ? SLOTS.map(([id, label]) => <StatCard key={id} label={label} icon={ICONS[id]} highlight={id === HERO} loading />)
         : kpis.map((kpi) => (
             <StatCard
               key={kpi.id}
@@ -31,6 +34,7 @@ export default function DashboardKpis({ stats, loading }) {
               trend={kpi.trend}
               tone={kpi.tone}
               caption={kpi.caption}
+              highlight={kpi.id === HERO}
             />
           ))}
     </section>

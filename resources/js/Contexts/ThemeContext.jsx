@@ -9,15 +9,17 @@ import PALETTE_DATA from '@/Constants/palettes.json'
  * Fonte única de verdade:
  * - `app.css` define os tokens neutros (superfícies, texto, linhas, cores
  *   semânticas, gráficos) e o padrão da paleta brasa, em canais RGB ("242 84 27").
- * - Este contexto escreve só as variáveis da paleta escolhida (`--accent*` e
- *   `--chart-1`) no <html>, já resolvidas para o modo atual, e alterna a
- *   classe `dark`.
+ * - Este contexto escreve as variáveis da paleta escolhida (`--accent*`,
+ *   `--chart-1..3` e as superfícies tingidas) no <html>, já resolvidas para o
+ *   modo atual, e alterna a classe `dark`.
  *
  * Modo: o escuro é o padrão quando o usuário não salvou nada (`color_mode`
  * nulo). 'light' e 'dark' fixam o modo; 'system' segue o sistema operacional.
  *
- * As paletas pintam só o destaque (item ativo, botão principal, foco,
- * destaque de gráfico). As superfícies são neutras em todas as paletas.
+ * As paletas pintam a tela inteira: destaque (item ativo, botão principal,
+ * foco, ícones dos indicadores), séries dos gráficos (`chart`, `chart2`,
+ * `chart3`) e as superfícies tingidas (`ground`, `surface`, `sunken`,
+ * `panel`, `line`, `lineStrong`). Texto e cores semânticas não mudam.
  *
  * Contraste (WCAG AA), conferido com texto branco sobre `accent`:
  * brasa 5,18 (claro, #C2410C) / 4,62 (escuro, #D2430E) · rosé 4,70 · floresta (verde-azulado) 5,47 · ouro (bronze) 4,86 ·
@@ -44,6 +46,17 @@ const PALETTE_STORAGE_KEY = 'app-theme'
 const MODE_STORAGE_KEY = 'theme' // 'light' | 'dark' | 'system'; ausente = padrão (escuro)
 
 const SURFACE_BASE = { light: '#F4F4F5', dark: '#0B0B0C' }
+
+// Variável CSS → chave da paleta (palettes.json). O Blade usa a mesma lista.
+const SERIES_VARS = [['--chart-2', 'chart2'], ['--chart-3', 'chart3']]
+const TINT_VARS = [
+  ['--surface-base', 'ground'],
+  ['--surface-raised', 'surface'],
+  ['--surface-sunken', 'sunken'],
+  ['--panel', 'panel'],
+  ['--line', 'line'],
+  ['--line-strong', 'lineStrong'],
+]
 
 function hexToChannels(hex) {
   const h = hex.replace('#', '')
@@ -142,10 +155,20 @@ export function applyAppearance(paletteKey, mode) {
   // Anel de foco: no escuro usa o tom claro para passar de 3:1 sobre o grafite.
   root.style.setProperty('--accent-ring', hexToChannels(mode === 'dark' ? values.accentText : values.accent))
   // Linha principal dos gráficos: tom vivo da paleta (a área em degradê deriva dele no CSS).
+  // Séries dos gráficos: tom vivo da paleta e dois tons derivados (a área em degradê deriva da 1 no CSS).
   root.style.setProperty('--chart-1', hexToChannels(values.chart || (mode === 'dark' ? values.accentText : values.accent)))
+  for (const [name, key] of SERIES_VARS) {
+    if (values[key]) root.style.setProperty(name, hexToChannels(values[key]))
+    else root.style.removeProperty(name)
+  }
+  // Superfícies tingidas pela paleta (fundo, cards, trilhas, painel, linhas).
+  for (const [name, key] of TINT_VARS) {
+    if (values[key]) root.style.setProperty(name, hexToChannels(values[key]))
+    else root.style.removeProperty(name)
+  }
 
   const meta = document.querySelector('meta[name="theme-color"]')
-  if (meta) meta.setAttribute('content', SURFACE_BASE[mode] || SURFACE_BASE.light)
+  if (meta) meta.setAttribute('content', values.ground || SURFACE_BASE[mode] || SURFACE_BASE.light)
 }
 
 const ThemeContext = createContext({
