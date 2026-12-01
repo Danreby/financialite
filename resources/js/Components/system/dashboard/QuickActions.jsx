@@ -36,7 +36,7 @@ export default function QuickActions({ categories = [], onChanged, className = '
   return (
     <>
       <Card title="Ações rápidas" className={className}>
-        <div className="grid grid-cols-2 gap-2.5 min-[480px]:grid-cols-3">
+        <div className="grid grid-cols-2 gap-2.5 min-[480px]:grid-cols-3 xl:grid-cols-2">
           <Tile icon={Receipt} label="Nova despesa" onClick={openNewTransaction} />
           <Tile icon={TrendingUp} label="Nova entrada" onClick={openNewIncome} />
           <Tile icon={CreditCard} label="Adicionar cartão" onClick={() => setOpen('card')} />
