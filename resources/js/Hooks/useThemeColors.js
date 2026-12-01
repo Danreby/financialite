@@ -3,8 +3,8 @@ import { useTheme } from '@/Contexts/ThemeContext'
 
 /*
  * Cores dos gráficos lidas dos tokens do CSS (resources/css/app.css):
- * `--chart-1` (paleta do usuário, tom vivo), `--chart-2` (rosa companheira),
- * `--chart-3` (neutra), `--chart-4..6` (categorias), `--chart-grid`,
+ * `--chart-1..3` (paleta do usuário: tom vivo e dois derivados, definidos em
+ * palettes.json), `--chart-4..6` (categorias fixas), `--chart-grid`,
  * `--chart-tick` e o degradê da área (`--chart-area-from` → `--chart-area-to`).
  *
  * O Chart.js precisa de cores prontas (não entende `var()`), então o hook lê
@@ -21,6 +21,7 @@ const FALLBACK = {
     'chart-grid': 'rgb(255 255 255 / 0.06)', 'chart-tick': '154 154 160',
     'chart-area-from': 'rgb(242 84 27 / 0.28)', 'chart-area-to': 'rgb(242 84 27 / 0)',
     'surface-raised': '22 22 24', 'content-muted': '154 154 160',
+    line: '41 41 42', 'content-primary': '244 244 245', 'content-secondary': '212 212 216',
   },
   light: {
     'chart-1': '242 84 27', 'chart-2': '219 39 119', 'chart-3': '113 113 122',
@@ -28,6 +29,7 @@ const FALLBACK = {
     'chart-grid': 'rgb(24 24 27 / 0.08)', 'chart-tick': '82 82 91',
     'chart-area-from': 'rgb(242 84 27 / 0.2)', 'chart-area-to': 'rgb(242 84 27 / 0)',
     'surface-raised': '255 255 255', 'content-muted': '82 82 91',
+    line: '228 228 231', 'content-primary': '24 24 27', 'content-secondary': '63 63 70',
   },
 }
 
@@ -90,8 +92,13 @@ export default function useThemeColors() {
       // Fundo do card (borda do ponto em destaque) e guia do cursor.
       surface: toHex(tokens['surface-raised']),
       cursor: toRgba([...tokens['content-muted'].slice(0, 3), 0.4]),
-      // Categorias: paleta, rosa, azul, verde-azulado, violeta, neutro.
-      palette: ['chart-1', 'chart-2', 'chart-4', 'chart-5', 'chart-6', 'chart-3'].map((name) => toHex(tokens[name])),
+      // Categorias: as três séries da paleta e depois as três fixas.
+      palette: ['chart-1', 'chart-2', 'chart-3', 'chart-4', 'chart-5', 'chart-6'].map((name) => toHex(tokens[name])),
+      // Dica e textos do Chart.js, nos tokens do tema.
+      tooltipBg: toHex(tokens['surface-raised']),
+      tooltipBorder: toHex(tokens.line),
+      tooltipText: toHex(tokens['content-primary']),
+      tooltipBody: toHex(tokens['content-secondary']),
     }
   }, [tokens])
 

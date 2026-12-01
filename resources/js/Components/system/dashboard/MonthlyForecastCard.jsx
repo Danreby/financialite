@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import { Card, MoneyText, Skeleton } from '@/Components/ui'
 import { buildForecast, formatPercent } from '@/Lib/dashboard'
 
-const SWATCH = { invoice: 'bg-chart-1', bills: 'bg-chart-2', debit: 'bg-chart-4' }
+const SWATCH = { invoice: 'bg-chart-1', bills: 'bg-chart-2', debit: 'bg-chart-3' }
 
 /** "Previsão do mês": fatura pendente + contas do mês + débito, em uma barra dividida. */
 export default function MonthlyForecastCard({ stats, loading, className = '' }) {

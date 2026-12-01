@@ -10,13 +10,14 @@ import {
   Legend,
 } from 'chart.js'
 import { formatCurrencyBRL } from '@/Lib/formatters'
+import useThemeColors from '@/Hooks/useThemeColors'
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend)
 
-const isDark = () => document.documentElement.classList.contains('dark')
-
+// Débito e crédito não são bom/ruim: as barras usam as séries 1 e 2 da
+// paleta (palettes.json), e a legenda diz qual é qual.
 export default function ReportsSpendingTrendChart({ monthlySummary = [] }) {
-  const dark = isDark()
+  const { chartColors } = useThemeColors()
 
   const { labels, debitData, creditData } = useMemo(() => {
     const sorted = [...monthlySummary].sort((a, b) =>
@@ -29,11 +30,11 @@ export default function ReportsSpendingTrendChart({ monthlySummary = [] }) {
     }
   }, [monthlySummary])
 
-  const tooltipBg = dark ? 'rgba(15,15,23,0.96)' : 'rgba(255,255,255,0.98)'
-  const tooltipBdr = dark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)'
-  const tooltipTxt = dark ? '#f9fafb' : '#111827'
-  const gridColor = dark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)'
-  const tickColor = dark ? '#9ca3af' : '#6b7280'
+  const tooltipBg = chartColors.tooltipBg
+  const tooltipBdr = chartColors.tooltipBorder
+  const tooltipTxt = chartColors.tooltipText
+  const gridColor = chartColors.grid
+  const tickColor = chartColors.tick
 
   const chartData = useMemo(() => ({
     labels,
@@ -41,19 +42,19 @@ export default function ReportsSpendingTrendChart({ monthlySummary = [] }) {
       {
         label: 'Débito',
         data: debitData,
-        backgroundColor: 'rgba(239,68,68,0.78)',
+        backgroundColor: chartColors.series[0],
         borderRadius: 5,
         borderSkipped: false,
       },
       {
         label: 'Crédito (parcela)',
         data: creditData,
-        backgroundColor: 'rgba(16,185,129,0.75)',
+        backgroundColor: chartColors.series[1],
         borderRadius: 5,
         borderSkipped: false,
       },
     ],
-  }), [labels, debitData, creditData])
+  }), [labels, debitData, creditData, chartColors])
 
   const options = useMemo(() => ({
     responsive: true,
@@ -79,7 +80,7 @@ export default function ReportsSpendingTrendChart({ monthlySummary = [] }) {
         borderColor: tooltipBdr,
         borderWidth: 1,
         titleColor: tooltipTxt,
-        bodyColor: dark ? '#9ca3af' : '#4b5563',
+        bodyColor: chartColors.tooltipBody,
         padding: { top: 9, bottom: 9, left: 13, right: 15 },
         cornerRadius: 10,
         callbacks: {
@@ -106,7 +107,7 @@ export default function ReportsSpendingTrendChart({ monthlySummary = [] }) {
         border: { display: false },
       },
     },
-  }), [dark, tooltipBg, tooltipBdr, tooltipTxt, gridColor, tickColor])
+  }), [chartColors, tooltipBg, tooltipBdr, tooltipTxt, gridColor, tickColor])
 
   if (monthlySummary.length === 0) {
     return (

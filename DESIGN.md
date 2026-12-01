@@ -7,12 +7,17 @@ colors:
   primary-soft: "#2E2926"
   primary-text: "#FF6B35"
   chart-ember: "#F2541B"
+  chart-2: "#F472B6"
+  chart-3: "#FDBA74"
   on-primary: "#FFFFFF"
-  ground: "#0B0B0C"
-  card-graphite: "#161618"
-  well-graphite: "#101012"
-  hairline: "#29292A"
-  hairline-strong: "#373738"
+  ground: "#170F0D"
+  card-graphite: "#231A18"
+  well-graphite: "#1B1312"
+  panel: "#2E1D18"
+  hairline: "#412E28"
+  hairline-strong: "#4D3A35"
+  graphite-base: "#0B0B0C"
+  graphite-card: "#161618"
   ink: "#F4F4F5"
   ink-secondary: "#D4D4D8"
   ink-muted: "#9A9AA0"
@@ -29,13 +34,15 @@ colors:
   info: "#3B82F6"
   info-strong: "#60A5FA"
   info-soft: "#1B2537"
-  light-ground: "#F4F4F5"
-  light-card: "#FFFFFF"
-  light-well: "#EFEFF1"
-  light-hairline: "#E4E4E7"
+  light-ground: "#F0E6E2"
+  light-card: "#FDFAF9"
+  light-well: "#ECE3E1"
+  light-panel: "#FBF4F0"
+  light-hairline: "#DFCDC8"
   light-ink: "#18181B"
   light-ink-muted: "#52525B"
   light-primary: "#C2410C"
+  light-primary-text: "#AE3A0A"
 typography:
   display:
     fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif"
@@ -72,6 +79,7 @@ rounded:
   alert: "12px"
   segment: "8px"
   pill: "9999px"
+  marker: "2px"
 spacing:
   card-sm: "16px"
   card-md: "20px"
@@ -175,34 +183,41 @@ A densidade é média. Números grandes em 600 com algarismos tabulares, rótulo
 O escuro é o modo padrão; o claro é a contraparte com o mesmo papel para cada token (fundo cinza-claro, cards brancos, sem realce interno). O usuário escolhe uma entre 7 paletas, e a escolha personaliza o destaque sem nunca disfarçar um alerta.
 
 **Key Characteristics:**
-- Fundo `#0B0B0C` com brilho radial no topo; cards grafite `#161618` com borda branca a 7% e realce de topo a 4%.
+- Fundo grafite tingido pela paleta (Brasa: `#170F0D`) com brilho radial da paleta no topo; cards grafite tingidos (`#231A18`) com borda branca a 7% e realce de topo a 4%; menu e topo em painel com tinta mais forte.
 - Raio 16 px nos cards, 10 px em controles e chips, pílula completa nos selos.
-- Uma cor de destaque por vez, vinda da paleta do usuário; cores semânticas fixas e independentes dela.
+- A paleta do usuário pinta a tela inteira (superfícies, menu, topo, ícones, gráficos); cores semânticas fixas e independentes dela.
 - Inter em toda a interface, com `tabular-nums` aplicado ao corpo inteiro.
 - Profundidade tonal (camadas de grafite e linha fina), com sombra suave só em cards e flutuantes.
 - Movimento curto (150 a 200 ms), desligado com `prefers-reduced-motion`.
 
 ## Colors
 
-Neutros grafite quase puros, um destaque quente trocável, e quatro cores semânticas fixas. Cada papel tem um valor no escuro e outro no claro, e o código só usa o papel, nunca o valor.
+Grafite (ou branco) tingido pela paleta do usuário, um destaque trocável que aparece na tela inteira, e quatro cores semânticas fixas. Cada papel tem um valor no escuro e outro no claro, e o código só usa o papel, nunca o valor. Os valores abaixo são os da Brasa; as outras seis paletas trocam os mesmos papéis (tabela de contraste em `.superpowers/sdd/2026-11-16-financialite-melhorias/task-d2-report.md`).
 
 ### Primary
 - **Brasa** (`#D2430E` escuro, `#C2410C` claro): fundo do botão principal, trilho do switch ligado, avatar, preenchimento da barra de progresso em estado normal. Texto branco por cima passa de 4,5:1 nos dois modos (4,62:1 no escuro).
 - **Brasa Hover** (`#B83A0B` escuro, `#9A3412` claro): hover do botão principal.
-- **Brasa Névoa** (`#2E2926` escuro, `#FAF4F0` claro): neutro puxado para o laranja; fundo do item ativo do menu e da pílula de destaque. Fica longe dos fundos suaves de perigo e aviso de propósito.
-- **Brasa Texto** (`#FF6B35` escuro, `#C2410C` claro): o destaque quando é texto ou ícone (6,37:1 no card escuro). Também é a cor do anel de foco no escuro.
-- **Brasa Viva** (`#F2541B`): `--chart-1`, a linha principal dos gráficos. É tom de linha, não de texto (3,47:1 sobre branco).
+- **Brasa Névoa** (`#2E2926` escuro, `#FAF4F0` claro): neutro puxado para o laranja; fundo da pílula de destaque. Fica longe dos fundos suaves de perigo e aviso de propósito.
+- **Brasa Texto** (`#FF6B35` escuro, `#AE3A0A` claro): o destaque quando é texto ou ícone (6,0:1 no card escuro, 5,9:1 no card claro, 5,3:1 no fundo tingido). Também é a cor do anel de foco no escuro.
+- **Brasa Viva** (`#F2541B`): `--chart-1`, a linha principal dos gráficos. É tom de linha, não de texto (3,3:1 no card claro).
 
 ### Secondary
-- **Rosa Companheira** (`--chart-2`, `#F472B6` escuro, `#DB2777` claro): segunda série dos gráficos.
-- **Cinza Série** (`--chart-3`, `#A1A1AA` escuro, `#71717A` claro): terceira série e séries tracejadas.
-- Categorias (pizza e barras): `--chart-4` azul, `--chart-5` verde-azulado, `--chart-6` violeta.
+- **Séries 2 e 3** (`--chart-2`, `--chart-3`): tons derivados da paleta, definidos em `palettes.json` (`chart2`, `chart3`) para serem revisáveis. Na Brasa: rosa `#F472B6` e pêssego `#FDBA74` no escuro, `#DB2777` e ferrugem `#9A3412` no claro. Toda série passa de 3:1 sobre o card em todas as paletas.
+- Categorias (pizza e barras): depois das três séries da paleta vêm `--chart-4` azul, `--chart-5` verde-azulado e `--chart-6` violeta, fixos.
 
 ### Neutral
-- **Fundo** (`#0B0B0C`; claro `#F4F4F5`): página.
-- **Card Grafite** (`#161618`; claro `#FFFFFF`): cards, menu lateral, topo, toasts.
-- **Poço** (`#101012`; claro `#EFEFF1`): campos, trilhas, segmentos, cards de alerta e chips, sempre um degrau abaixo do card.
-- **Fio** (`#29292A`; claro `#E4E4E7`) e **Fio Forte** (`#373738`; claro `#D4D4D8`): divisórias, bordas de campos, rolagem. No escuro são o branco a 8% e 14% já resolvidos sobre o card.
+As superfícies misturam um pouco da cor da paleta ao grafite (escuro) ou ao branco (claro). As frações são as mesmas em todas as paletas (a Preto usa metade, por não ter matiz):
+
+| Papel | Token | Escuro | Claro | Brasa escuro / claro |
+|---|---|---|---|---|
+| **Fundo** (página) | `--surface-base` (`ground`) | `#0B0B0C` + 5% | `#F4F4F5` + 8% | `#170F0D` / `#F0E6E2` |
+| **Card** (cards, toasts, modais) | `--surface-raised` (`surface`) | `#161618` + 6% | `#FFFFFF` + 2,5% | `#231A18` / `#FDFAF9` |
+| **Poço** (campos, trilhas, segmentos) | `--surface-sunken` (`sunken`) | `#101012` + 5% | `#EFEFF1` + 7% | `#1B1312` / `#ECE3E1` |
+| **Painel** (menu lateral, barra do topo) | `--panel` (`panel`) | `#161618` + 11% | `#FFFFFF` + 6% | `#2E1D18` / `#FBF4F0` |
+| **Fio** / **Fio Forte** | `--line`, `--line-strong` | `#29292A`/`#373738` + 12% | `#E4E4E7`/`#D4D4D8` + 14% | `#412E28` / `#DFCDC8` |
+
+No escuro a mistura usa o tom vivo (`chart`); no claro, o `accent`. O brilho radial do topo da página também é da paleta (16% da série 1 no escuro, 12% do destaque no claro).
+
 - **Tinta** (`#F4F4F5`; claro `#18181B`), **Tinta Secundária** (`#D4D4D8`; `#3F3F46`), **Tinta Apagada** (`#9A9AA0`; `#52525B`, rótulos e legendas, 6,46:1 no card escuro) e **Tinta Sutil** (`#6B6B72`; `#A1A1AA`, só decorativo e desabilitado, nunca texto que a pessoa precisa ler).
 
 ### Semantic
@@ -213,12 +228,16 @@ Cada tom tem três valores: sólido (barras, ícones), forte (texto) e suave (fu
 - **Info** `#3B82F6` / forte `#60A5FA` / suave `#1B2537`: informativo neutro.
 
 ### Paletas do usuário
-Sete paletas em `resources/js/Constants/palettes.json`: **Brasa** (padrão), Rosé, Floresta, Ouro, Lavanda, Meia-noite, Preto. Cada uma traz cinco valores por modo (`accent`, `accentHover`, `accentSoft`, `accentText`, e `chart` opcional). O `ThemeContext` escreve só o grupo `--accent*` e `--chart-1` no `<html>`, já resolvido para o modo atual. Superfícies, texto, linhas e cores semânticas não mudam com a paleta.
+Sete paletas em `resources/js/Constants/palettes.json`: **Brasa** (padrão), Rosé, Floresta, Ouro, Lavanda, Meia-noite, Preto. Cada uma traz treze valores por modo: destaque (`accent`, `accentHover`, `accentSoft`, `accentText`), séries (`chart`, `chart2`, `chart3`) e superfícies tingidas (`ground`, `surface`, `sunken`, `panel`, `line`, `lineStrong`). O script de primeira pintura do Blade (via `App\Support\Palettes`) e o `ThemeContext` escrevem todos no `<html>`, já resolvidos para o modo atual, então a página nasce na paleta certa, sem piscar. Texto e cores semânticas não mudam com a paleta.
+
+Onde a paleta aparece: fundo e cards tingidos; menu lateral e barra do topo em painel com tinta mais forte, faixa da paleta no alto e borda na cor dela; marca do produto num quadrado da paleta; títulos dos grupos do menu em `accent-text`; item ativo com 14% da paleta; marcador quadrado na cor da série 1 antes do título de cada card; chips de ícone dos indicadores e das ações rápidas na paleta (`icon-chip-accent`); indicador principal (Fatura atual) com brilho e borda da paleta e rótulo em `accent-text`; opção marcada do controle segmentado em `accent` sólido; barras de progresso normais, seleção, foco e as séries dos gráficos.
 
 ### Named Rules
 **The Palette Never Disguises Rule.** A paleta troca o destaque, mas jamais toma o lugar de uma cor de estado. Alerta é sempre perigo ou aviso, mesmo na paleta Rosé (vermelho-rosado) ou Brasa (laranja): por isso a pílula de destaque (`pill-accent`) tem contorno de 1 px que as pílulas de estado não têm, o `accent-soft` é um neutro levemente tingido, longe do `danger-soft` e do `warning-soft`, e o texto da pílula sempre diz o estado.
 
-**The One Ember Rule.** O destaque acende ação, estado ativo e a série principal. Um card, um botão principal e um item ativo por área; o resto fica em grafite.
+**The Theme Everywhere Rule.** A paleta é sentida na tela inteira (pedido do dono, 01/12/2026): superfícies tingidas, menu e topo na cor dela, ícones e títulos marcados, gráficos nas séries dela. Mas números continuam em texto neutro: um valor em rosa ou laranja se passaria por negativo ou alerta. Faixa colorida na lateral de card (borda esquerda > 1 px) continua proibida; o marcador de título é um quadrado de 8 px.
+
+**The Contrast Holds Rule.** Toda combinação nova de superfície tingida foi medida nas 7 paletas × 2 modos: texto apagado ≥ 5,2:1, `accent-text` ≥ 4,5:1 (card, painel, fundo, poço, item ativo), séries ≥ 3:1 no card. Mudou uma fração de mistura ou um tom da paleta, refaça a conta.
 
 **The Text Is Not The Fill Rule.** Destaque como fundo usa `accent`; destaque como texto ou ícone usa `accent-text`. O Tailwind já mapeia `text-theme-accent` para `accent-text`. Nunca use `accent` puro como texto no escuro.
 
@@ -315,14 +334,15 @@ O kit vive em `resources/js/Components/ui/` (export único em `index.js`). Use o
 
 ### Navigation
 - **Menu lateral** (`Sidebar`): painel flutuante com logo, botão de recolher, grupos (Visão geral, Movimentações, Contas e cartões, Planejamento) com título recolhível (11 px, 600, caixa alta, apagado, estado salvo no `localStorage`), itens, rodapé com ajustes, card de "Nova despesa" (atalho `N`) e o usuário. Recolhido, mostra só ícones com dica flutuante e o botão de nova despesa vira ícone.
-- **Item** (`NavItem`): 34 px de altura, ícone de 18 px, texto 14 px em 500, Tinta Secundária. Hover: poço. **Ativo:** fundo Brasa Névoa, texto e ícone Brasa Texto, peso 600, mesmo realce de topo dos cards, `aria-current="page"`.
+- **Item** (`NavItem`): 34 px de altura, ícone de 18 px, texto 14 px em 500, Tinta Secundária. Hover: poço. **Ativo:** fundo com 14% do `accent` e contorno interno de 1 px em `accent-text` a 22%, texto e ícone Brasa Texto, peso 600, mesmo realce de topo dos cards, `aria-current="page"`.
+- **Painel** (`.surface-panel`, `.topbar-panel`): fundo `--panel`, faixa da paleta no alto (vertical no menu, horizontal no topo), borda de 1 px na cor da paleta. Títulos dos grupos em `accent-text`; marca em quadrado da paleta (`.brand-mark`).
 - **Topo** (`Topbar`): busca somente leitura que abre a **paleta de comandos** (`Ctrl/⌘ K`, atalho exibido num `Kbd`), sino com contagem, alternador de tema e menu do usuário com navegação por setas e Esc.
 - **Celular:** botão de menu, nome da página, overlay de navegação e barra inferior flutuante descrita em Layout.
 
 ### Charts
-**LineChart** (`Components/ui/LineChart.jsx`, port do Chart do Spell UI, MIT): o gráfico de linha do Dashboard, em SVG e sem dependências. Uma série na cor `--chart-1` (paleta do usuário), polilinha de cantos levemente arredondados, área em degradê da própria série até transparente (20% no claro, 30% no escuro), proporção 640:220. Cursor vertical em `line-strong`, ponto ativo com anel na cor do card e dica (card com `shadow-pop`) que encaixa no ponto mais próximo. Mouse e toque por pointer events, com `touch-action: pan-y` para a rolagem vertical seguir livre; teclado com setas, Home e End, Enter escolhe (`onSelect`); a dica aparece no foco e o ponto ativo é anunciado em região `aria-live`. Transições de 200 ms, zeradas com `prefers-reduced-motion`. Rótulos do eixo em 12 px, rareados pela largura a partir do ponto mais recente. Em "Gastos mensais", Ambos mostra o total e abre crédito e débito na dica; o mês escolhido ganha uma guia tracejada.
+**LineChart** (`Components/ui/LineChart.jsx`, port do Chart do Spell UI, MIT): o gráfico de linha do Dashboard, em SVG e sem dependências. Uma série na cor `--chart-1` (paleta do usuário), polilinha de cantos levemente arredondados, área em degradê da própria série até transparente (20% no claro, 30% no escuro), proporção 640:220 com `maxHeight` opcional (em "Gastos mensais", 240 px: em tela larga o gráfico alarga em vez de crescer). A dica fica sempre visível, no ponto de descanso (o último mês ou o marcado), como na demonstração do Spell. Cursor vertical em `line-strong`, ponto ativo com anel na cor do card e dica (card com `shadow-pop`) que encaixa no ponto mais próximo. Mouse e toque por pointer events, com `touch-action: pan-y` para a rolagem vertical seguir livre; teclado com setas, Home e End, Enter escolhe (`onSelect`); o ponto ativo é anunciado em região `aria-live` durante o foco. Transições de 200 ms, zeradas com `prefers-reduced-motion`. Rótulos do eixo em 12 px, rareados pela largura a partir do ponto mais recente. Em "Gastos mensais", Ambos mostra o total e abre crédito e débito na dica; o mês escolhido ganha uma guia tracejada.
 
-Gráficos Chart.js (outras telas) leem as cores dos tokens por `useThemeColors` (série 1 da paleta, série 2 rosa, série 3 neutra, 4 a 6 categorias, grade a 6% no escuro e 8% no claro, área em degradê da série 1 que some para o fundo). A linha principal é a brasa viva; a tooltip é um elemento HTML próprio (card com `shadow-pop`) que segue o cursor e encaixa no ponto. Animação de 500 ms (`easeOutQuart`), desligada com `prefers-reduced-motion`. Gráfico nunca é a única fonte de um número: o valor aparece também em texto.
+Gráficos Chart.js (Relatórios, histórico de contas) leem as cores dos tokens por `useThemeColors` (séries 1 a 3 da paleta, 4 a 6 categorias fixas, dica e textos nos tokens de superfície, grade a 6% no escuro e 8% no claro, área em degradê da série 1 que some para o fundo). A linha principal é a brasa viva; a tooltip é um elemento HTML próprio (card com `shadow-pop`) que segue o cursor e encaixa no ponto. Animação de 500 ms (`easeOutQuart`), desligada com `prefers-reduced-motion`. Gráfico nunca é a única fonte de um número: o valor aparece também em texto.
 
 ### Motion
 Transições de cor, borda e sombra em 150 ms; largura do menu, margem do conteúdo e pequenas movimentações em 200 ms, `ease-out`; barra de progresso 300 ms; preenchimento legado em 600 ms. `prefers-reduced-motion: reduce` zera animações e transições globalmente (regra no final de `app.css`) e os componentes de transição de layout usam `motion-reduce:transition-none`. Nada anima propriedades de layout além da largura do menu.
