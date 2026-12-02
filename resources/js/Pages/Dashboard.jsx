@@ -7,7 +7,6 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout'
 import { Button, PageHeader, Select } from '@/Components/ui'
 import DashboardKpis from '@/Components/system/dashboard/DashboardKpis'
 import SpendingChart from '@/Components/system/dashboard/SpendingChart'
-import MonthAlerts from '@/Components/system/dashboard/MonthAlerts'
 import RecentActivity from '@/Components/system/dashboard/RecentActivity'
 import MonthlyForecastCard from '@/Components/system/dashboard/MonthlyForecastCard'
 import QuickActions from '@/Components/system/dashboard/QuickActions'
@@ -84,7 +83,7 @@ export default function Dashboard({ bankAccounts = [], categories = [] }) {
       <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-4 pb-6 xl:gap-5">
         <PageHeader
           title="Visão geral"
-          subtitle={monthLabel ? `Como está ${monthLabel}: gastos, contas e alertas.` : 'Gastos, contas e alertas do mês.'}
+          subtitle={monthLabel ? `Como está ${monthLabel}: gastos, contas e previsão.` : 'Gastos, contas e previsão do mês.'}
           className="pt-1"
           actions={
             <>
@@ -111,19 +110,20 @@ export default function Dashboard({ bankAccounts = [], categories = [] }) {
 
         <DashboardKpis stats={stats} loading={loading} />
 
+        {/* Gráfico na largura toda. xl: atividade (8) ao lado de previsão + ações empilhadas (4). Abaixo de xl: previsão | ações, depois atividade. */}
         <div className="grid gap-4 xl:grid-cols-12 xl:gap-5">
-          <div className="flex min-w-0 flex-col gap-4 xl:col-span-8 xl:gap-5">
-            <SpendingChart data={stats?.monthly_summary ?? []} loading={loading} selectedMonth={dashboard.selectedMonth} onMonthClick={dashboard.toggleMonth} />
-            <RecentActivity transactions={transactions} loading={loading} onOpen={(tx) => setDetailItem(toDetailItem(tx))} />
+          <SpendingChart
+            data={stats?.monthly_summary ?? []}
+            loading={loading}
+            selectedMonth={dashboard.selectedMonth}
+            onMonthClick={dashboard.toggleMonth}
+            className="min-w-0 xl:col-span-12"
+          />
+          <div className="grid min-w-0 gap-4 lg:grid-cols-2 xl:col-span-4 xl:col-start-9 xl:row-start-2 xl:flex xl:flex-col xl:gap-5">
+            <MonthlyForecastCard stats={stats} loading={loading} />
+            <QuickActions categories={categories} onChanged={reload} className="xl:flex-1" />
           </div>
-          <div className="min-w-0 xl:relative xl:col-span-4">
-            <MonthAlerts stats={stats} insights={insights} loading={loading} onPayBill={setPayingBill} className="flex flex-col xl:absolute xl:inset-0" />
-          </div>
-        </div>
-
-        <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-12 xl:gap-5">
-          <MonthlyForecastCard stats={stats} loading={loading} className="xl:col-span-7" />
-          <QuickActions categories={categories} onChanged={reload} className="xl:col-span-5" />
+          <RecentActivity transactions={transactions} loading={loading} onOpen={(tx) => setDetailItem(toDetailItem(tx))} className="min-w-0 xl:col-span-8 xl:col-start-1 xl:row-start-2" />
         </div>
 
         <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-3 xl:gap-5">

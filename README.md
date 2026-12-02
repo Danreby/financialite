@@ -1,359 +1,78 @@
-# 💰 Financialite
+# Financialite
 
-> Uma plataforma web completa para gerenciamento de finanças pessoais e controle de faturas, é possivel acessar o projeto pelo link https://financialite.rolims.com
->ps.: Quando fiz esse codigo só eu e Deus sabíamos como funcionava... agora só Ele sabe
+Aplicação de finanças pessoais com Laravel, Inertia e React. Organiza compras no cartão, parcelas, faturas, contas bancárias, contas a pagar, receitas, orçamentos, metas e relatórios. O backend também atende a API v1 usada pelo Android.
 
-## 📋 Visão Geral
+Referência de produção declarada no projeto: <https://financialite.rolims.com>.
 
-**Financialite** é uma aplicação moderna de gestão financeira desenvolvida com as melhores práticas de engenharia de software. Permite que usuários gerenciem suas faturas, transações e contas bancárias de forma intuitiva e eficiente.
+## Documentação
 
-A plataforma oferece um painel interativo com relatórios detalhados, categorização de despesas, suporte a faturas parceladas e recorrentes, além de exportação de dados para análise externa.
+Comece pelo [hub do Financialite](docs/financialite/Financialite.md). A pasta `docs/financialite/` contém 64 notas organizadas em subpastas com arquitetura, regras financeiras, dados, rotas, segurança, operação, diagnóstico e fontes. Os wikilinks entre as notas são destinados ao Obsidian.
 
-## ✨ Principais Funcionalidades
+A cópia no segundo cérebro fica em `WestGroup/Financialite/` no vault do usuário. As notas pessoais antigas foram preservadas. A sincronização entre cofre e repositório é manual: reconciliar mudanças antes de copiar novamente.
 
-### 📊 Dashboard Inteligente
-- Visão geral de receitas e despesas
-- Gráficos mensais de resumo financeiro
-- Categorias mais gastas com visualização top 5
-- Estatísticas rápidas (total de receitas, despesas pendentes, etc.)
-- Acesso rápido às ações mais comuns
+## Stack
 
-### 💳 Gestão de Contas Bancárias
-- Cadastro e organização de múltiplas contas bancárias
-- Definição de dia de vencimento da fatura para cada conta
-- Visualização de saldo e informações da conta
-- Suporte a diferentes bancos
+- PHP `^8.2`, Laravel `^12.0`, Inertia `^2.0` e Sanctum `^4.0`.
+- React `^18.2`, Tailwind `^3.4.19` e Vite `^7.0.7`.
+- Socialite para Google, OpenSpout para XLSX e PHPUnit para testes.
+- Node 22 e PHP 8.2 são as referências do CI; versões resolvidas estão nos locks.
 
-### 📝 Gerenciamento de Faturas
-- Criação de faturas com título, descrição e valor
-- Classificação por tipo (receita/despesa)
-- Atribuição a contas e categorias específicas
-- Visualização organizada por mês
-- Marcação de pagamentos com datas
-- Interface de carrossel para navegação entre meses
+A web usa sessão Laravel/Inertia; a API usa tokens Sanctum em `/api/v1`. `credit` em transações significa compra no cartão; receitas são `Income`. Campos legados `bank_user_id` de transações e faturas apontam para `CardUser`; a conta bancária real é `BankUser`. Consulte o glossário antes de alterar esses vínculos.
 
-### 💰 Transações Avançadas
-- Transações em crédito, débito e cartão de crédito
-- Suporte a parcelamentos múltiplos
-- Transações recorrentes (automáticas)
-- Filtros por conta, categoria e tipo
-- Busca por título/descrição
-- Edição e exclusão de transações
-- Soft delete para recuperação de dados
+## Ambiente local
 
-### 📈 Relatórios Detalhados
-- Resumo mensal de receitas e despesas
-- Análise de padrões de gastos
-- Filtragem por conta e categoria
-- Exportação de dados para Excel
-- Gráficos de tendências financeiras
+Em checkout novo, com banco local separado:
 
-### 🏷️ Sistema de Categorias
-- Criação de categorias personalizadas por usuário
-- Categorização automática de transações
-- Filtros avançados por categoria
-- Gerenciamento completo de categorias
-
-### 📤 Exportação de Dados
-- Exportação de faturas pendentes para Excel
-- Exportação de transações com formatação
-- Suporte a múltiplos formatos
-- Relatórios estruturados e prontos para análise
-
-## 🛠️ Stack Tecnológico
-
-### Backend
-- **Framework**: Laravel 12 (PHP 8.2+)
-- **ORM**: Eloquent
-- **Autenticação**: Laravel Sanctum
-- **Validação**: Laravel Validation
-- **Migrações**: Database Migrations
-- **Testing**: PHPUnit
-
-### Frontend
-- **Framework**: React 18
-- **Roteamento**: Inertia.js (Server-Side Rendering com React)
-- **Estilos**: Tailwind CSS 4
-- **Formulários**: Headless UI/React
-- **Gráficos**: Chart.js + react-chartjs-2
-- **Animações**: Framer Motion
-- **Notificações**: React Toastify
-- **HTTP Client**: Axios
-
-### Ferramentas de Build
-- **Vite**: Bundler rápido e moderno
-- **Node.js**: Runtime JavaScript
-- **Composer**: Gerenciador de pacotes PHP
-- **npm**: Gerenciador de pacotes Node.js
-
-### Banco de Dados
-- **SQLite/MySQL**: Database relacional
-- **Migrations**: Versionamento de schema
-
-## 📁 Estrutura do Projeto
-
-```
-Financialite/
-├── app/
-│   ├── Http/
-│   │   ├── Controllers/      # Controladores da API
-│   │   ├── Middleware/       # Middlewares customizados
-│   │   └── Requests/         # Form Requests com validação
-│   ├── Models/               # Modelos Eloquent
-│   │   ├── User.php
-│   │   ├── Fatura.php
-│   │   ├── Bank.php
-│   │   ├── BankUser.php
-│   │   ├── Category.php
-│   │   ├── Paid.php
-│   │   └── Notification.php
-│   └── Services/             # Lógica de negócio
-│       └── FaturaService.php
-├── database/
-│   ├── migrations/           # Migrations do banco de dados
-│   ├── seeders/              # Seeders para dados de teste
-│   └── factories/            # Model factories
-├── resources/
-│   ├── js/
-│   │   ├── Pages/            # Componentes de página (Inertia)
-│   │   ├── Components/       # Componentes React reutilizáveis
-│   │   ├── Layouts/          # Layouts compartilhados
-│   │   ├── Lib/              # Utilidades e formatters
-│   │   └── app.jsx           # Entrada React
-│   ├── css/
-│   │   └── app.css           # Estilos base
-│   └── views/                # Views Blade (se necessário)
-├── routes/
-│   ├── web.php               # Rotas web (Inertia)
-│   ├── api.php               # Rotas da API
-│   ├── auth.php              # Rotas de autenticação
-│   └── Fatura.php            # Rotas de faturas
-├── config/                   # Configurações da aplicação
-├── storage/                  # Arquivos gerados
-├── tests/                    # Testes automatizados
-├── public/                   # Arquivos públicos
-├── bootstrap/                # Bootstrapping da aplicação
-│
-├── vite.config.js            # Configuração do Vite
-├── tailwind.config.js        # Configuração do Tailwind
-├── postcss.config.js         # Configuração do PostCSS
-├── composer.json             # Dependências PHP
-├── package.json              # Dependências JavaScript
-└── artisan                   # CLI do Laravel
+```powershell
+composer install
+npm ci
+# Copiar apenas se .env ainda não existir:
+Copy-Item .env.example .env
+php artisan key:generate
+# Configurar DB_* do ambiente local antes de migrar:
+php artisan migrate
 ```
 
-## 🚀 Como Começar
+Não substituir `.env` nem gerar outra chave para uma aplicação já em uso. Para desenvolvimento:
 
-### Pré-requisitos
-- PHP 8.2 ou superior
-- Node.js 16+ e npm
-- Composer
-- Banco de dados (SQLite/MySQL)
-
-### Instalação
-
-1. **Clone o repositório**
-   ```bash
-   git clone <seu-repositorio>
-   cd Financialite
-   ```
-
-2. **Instale as dependências PHP**
-   ```bash
-   composer install
-   ```
-
-3. **Instale as dependências JavaScript**
-   ```bash
-   npm install
-   ```
-
-4. **Configure o ambiente**
-   ```bash
-   cp .env.example .env
-   php artisan key:generate
-   ```
-
-5. **Execute as migrações do banco de dados**
-   ```bash
-   php artisan migrate
-   ```
-
-6. **(Opcional) Popule dados de teste**
-   ```bash
-   php artisan db:seed
-   ```
-
-### Executar em Desenvolvimento
-
-Use o comando de desenvolvimento que executa simultaneamente:
-- Servidor PHP (port 8000)
-- Processador de filas
-- Logs em tempo real
-- Vite dev server
-
-```bash
-npm run dev
+```powershell
+composer dev
 ```
 
-Ou, se preferir rodar separadamente:
+Esse script inicia servidor, worker, logs e Vite. `npm run dev` sozinho inicia apenas Vite. Alternativa: executar `php artisan serve`, `npm run dev` e `php artisan queue:listen` em terminais separados. O frontend de produção é gerado com `npm run build`.
 
-```bash
-# Terminal 1 - Servidor Laravel
-php artisan serve
+## Verificação
 
-# Terminal 2 - Vite dev server
-npm run dev
-
-# Terminal 3 - Processador de filas
-php artisan queue:listen
-```
-
-### Build para Produção
-
-```bash
+```powershell
+php artisan test
+vendor/bin/pint --test
+composer analyse
+composer audit
+npm audit --audit-level=high
 npm run build
 ```
 
-Isso compilará os assets com Vite e os otimizará para produção.
+No Windows pode ser necessário chamar ferramentas de vendor via PHP ou `.bat`. Os testes locais usam SQLite em memória; o CI configura MySQL 8. Na revisão de 27/11/2026, a suíte passou com 504 testes, PHPStan passou com baseline e o build temporário passou com avisos. npm audit não trouxe avisos; Composer reportou nove avisos em quatro pacotes Symfony. Evidências e condições de exposição estão na central de auditoria.
 
-## 📚 Modelos de Dados
+## Operação
 
-### User
-- Usuário da aplicação
-- Relacionamentos: `banks()`, `faturas()`, `categories()`
-- Autenticação integrada com Sanctum
+A agenda está em `routes/console.php`: notificações ao meio-dia, crédito de receitas às 00:05, sincronização de parcelas às 00:00/12:00, alertas de orçamento por hora e limpeza diária de anexos na lixeira. É necessário configurar o acionador do scheduler e o worker no servidor. Timezone padrão: `America/Sao_Paulo`.
 
-### Bank
-- Banco/instituição financeira
-- Relacionamentos: `users()`, `bankUsers()`, `faturas()`
+Anexos são privados em `storage/app/anexos`; backups precisam incluir banco e arquivos, com configuração/chave guardadas de forma protegida. O pipeline está em `.github/workflows/`: CI verifica estilo, análise, dependências, testes e build; deploy usa SSH após sucesso na main. Pontos a revisar no processo de publicação dos assets e no SHA implantado estão documentados no diagnóstico.
 
-### BankUser
-- Conta bancária específica do usuário
-- Armazena dia de vencimento da fatura
-- Relacionamentos: `user()`, `bank()`, `faturas()`
+## Graphify
 
-### Fatura
-- Transação/fatura (receita ou despesa)
-- Suporta: parcelamentos, recorrência, diferentes status
-- Soft delete para recuperação
-- Relacionamentos: `user()`, `bankUser()`, `category()`, `paid()`
-- Scopes: `forUser()`, `notStatus()`
+O grafo existente foi atualizado em 27/11/2026: 3.941 nós e 10.452 relações, baseado no commit `b648b9b9`. Os artefatos ficam em `graphify-out/`, ignorado pelo Git.
 
-### Category
-- Categoria de despesa/receita
-- Única por usuário (validação de unicidade)
-- Relacionamentos: `user()`, `faturas()`
-
-### Paid
-- Registro de pagamento de fatura
-- Rastreamento de datas de pagamento
-
-### Notification
-- Notificações do sistema para o usuário
-
-## 🔌 API Endpoints
-
-### Autenticação
-- `POST /api/auth/register` - Registrar novo usuário
-- `POST /api/auth/login` - Fazer login
-- `POST /api/auth/logout` - Fazer logout
-
-### Faturas
-- `GET /api/faturas` - Listar faturas (com filtros)
-- `POST /api/faturas` - Criar nova fatura
-- `GET /api/faturas/{id}` - Detalhes da fatura
-- `PATCH /api/faturas/{id}` - Atualizar fatura
-- `DELETE /api/faturas/{id}` - Deletar fatura
-- `GET /api/faturas/stats` - Estatísticas
-- `GET /api/faturas/export_data` - Dados para exportação
-
-### Contas Bancárias
-- `GET /api/bank-users` - Listar contas do usuário
-- `POST /api/bank-users` - Criar nova conta
-- `PATCH /api/bank-users/{id}` - Atualizar conta
-
-### Categorias
-- `GET /api/categories` - Listar categorias
-- `POST /api/categories` - Criar categoria
-- `DELETE /api/categories/{id}` - Deletar categoria
-
-### Perfil
-- `GET /api/profile` - Dados do perfil
-- `PATCH /api/profile` - Atualizar perfil
-- `DELETE /api/profile` - Deletar conta
-
-## 🎨 Componentes React Principais
-
-### Pages (Inertia)
-- **Dashboard** - Visão geral com estatísticas e gráficos
-- **Fatura** - Gestão de faturas por mês
-- **Transacao** - Lista e edição de transações
-- **Relatorio** - Relatórios e análises
-- **Conta** - Gestão de contas bancárias e categorias
-- **About** - Informações sobre o projeto
-
-### Componentes Reutilizáveis
-- `StatCard` - Card de estatística
-- `QuickActions` - Ações rápidas
-- `MonthlySummaryChart` - Gráfico mensal
-- `TopSpendingCategories` - Top 5 categorias
-- `FaturaMonthSection` - Seção de faturas do mês
-- `TransactionsList` - Lista de transações
-- `Modal` - Modal genérico
-- `Pagination` - Paginação
-- Buttons: `PrimaryButton`, `SecondaryButton`, `DangerButton`
-
-## 🔒 Segurança
-
-- Autenticação com Laravel Sanctum
-- Middleware de verificação de email (`verified`)
-- Soft deletes para proteção de dados
-- Validação em formulários (Form Requests)
-- Proteção CSRF integrada
-- Queries escoped por usuário (isolamento de dados)
-
-## 🧪 Testes
-
-A aplicação inclui suporte a testes com PHPUnit:
-
-```bash
-php artisan test
+```powershell
+graphify reflect --if-stale
+graphify query 'transacao fatura ledger' --budget 2000
+graphify explain BankLedgerService
+graphify update .
 ```
 
-## 📝 Convenções de Código
+Validar vocabulário e locais de origem; as arestas estruturais não substituem leitura de regras e testes. `update` atualiza código; documentos e imagens exigem o fluxo semântico da skill Graphify. A documentação não afirma o estado do servidor de produção.
 
-### PHP
-- PSR-12 para estilo de código
-- Nomeação em snake_case para propriedades e métodos
-- Tipagem forte com type hints
+## Auditoria documentada
 
-### JavaScript/React
-- Componentes funcionais com hooks
-- Nomeação em camelCase
-- ESLint para consistência
-- Prettier para formatação
-
-### CSS
-- Tailwind CSS para estilos utilitários
-- BEM para componentes customizados
-- Mobile-first responsive design
-
-## 🤝 Contribuindo
-
-1. Crie uma branch para sua feature: `git checkout -b feature/MinhaFeature`
-2. Commit suas mudanças: `git commit -am 'Adiciona MinhaFeature'`
-3. Push para a branch: `git push origin feature/MinhaFeature`
-4. Abra um Pull Request
-
-## 📄 Licença
-
-Este projeto está licenciado sob a MIT License - veja o arquivo [LICENSE](LICENSE) para detalhes.
-
-## 👨‍💻 Autor
-
-Desenvolvido puramente para uso pessoal
-
----
-
-**Última atualização**: Janeiro de 2026
+A [central de auditoria](docs/financialite/08%20Auditoria/Financialite%20-%20Central%20de%20auditoria.md) separa 13 bugs reproduzidos, 5 problemas de implementação, 3 itens de segurança, 8 melhorias e 3 hipóteses. Há critérios de aceite, fontes e sondagens reproduzíveis. Nenhuma correção funcional ou atualização de dependência foi executada nesta etapa.

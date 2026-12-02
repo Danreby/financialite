@@ -200,4 +200,28 @@ class ThemePreferenceTest extends TestCase
         $this->assertSame($json['brasa']['dark'], Palettes::FALLBACK['brasa']['dark']);
         $this->assertSame(array_keys($json), array_keys(Palettes::colors()));
     }
+
+    public function test_every_palette_has_theme_tokens_in_both_modes(): void
+    {
+        $keys = ['accent', 'accentHover', 'accentSoft', 'accentText', 'chart', 'chart2', 'chart3', 'ground', 'surface', 'sunken', 'panel', 'line', 'lineStrong'];
+
+        foreach (Palettes::colors() as $name => $palette) {
+            foreach (['light', 'dark'] as $mode) {
+                foreach ($keys as $key) {
+                    $this->assertMatchesRegularExpression('/^#[0-9A-F]{6}$/', $palette[$mode][$key] ?? '', "{$name}.{$mode}.{$key}");
+                }
+            }
+        }
+    }
+
+    public function test_first_paint_writes_tinted_surfaces(): void
+    {
+        $user = User::factory()->create(['theme' => 'midnight', 'color_mode' => 'light']);
+
+        $html = $this->actingAs($user)->get('/dashboard')->assertOk()->getContent();
+
+        $this->assertStringContainsString("'--surface-base': 'ground'", $html);
+        $this->assertStringContainsString("'--panel': 'panel'", $html);
+        $this->assertStringContainsString('"ground":"#E7E6F4"', $html);
+    }
 }

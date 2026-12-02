@@ -49,8 +49,17 @@
                 root.style.setProperty('--accent-text', ch(c.accentText));
                 root.style.setProperty('--accent-ring', ch(dark ? c.accentText : c.accent));
                 root.style.setProperty('--chart-1', ch(c.chart || (dark ? c.accentText : c.accent)));
+                // Séries 2 e 3 e superfícies tingidas (mesma lista do ThemeContext).
+                var tints = {
+                    '--chart-2': 'chart2', '--chart-3': 'chart3',
+                    '--surface-base': 'ground', '--surface-raised': 'surface', '--surface-sunken': 'sunken',
+                    '--panel': 'panel', '--line': 'line', '--line-strong': 'lineStrong'
+                };
+                for (var name in tints) {
+                    if (c[tints[name]]) root.style.setProperty(name, ch(c[tints[name]]));
+                }
                 var meta = document.querySelector('meta[name="theme-color"]');
-                if (meta) meta.setAttribute('content', dark ? '#0B0B0C' : '#F4F4F5');
+                if (meta) meta.setAttribute('content', c.ground || (dark ? '#0B0B0C' : '#F4F4F5'));
             })();
         </script>
 

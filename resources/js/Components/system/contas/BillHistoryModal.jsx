@@ -14,6 +14,7 @@ import { formatCurrency } from '@/Utils/bills';
 import { getIconEmoji } from '@/Utils/categoryIcons';
 import { CheckCircle2, Clock, AlertCircle, TrendingUp, Banknote, CalendarDays, Hash, Pencil, X, Save, Trash2 } from 'lucide-react';
 import { toast } from 'react-toastify';
+import useThemeColors from '@/Hooks/useThemeColors';
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Tooltip, Legend);
 
@@ -57,6 +58,7 @@ const serverMessage = (err, fallback) => {
 
 export default function BillHistoryModal({ isOpen, onClose, bill, onPaymentUpdated }) {
     const dark = isDark();
+    const { chartColors } = useThemeColors();
 
     const [editingPaymentId, setEditingPaymentId] = useState(null);
     const [editForm, setEditForm] = useState({ amount_due: '', amount_paid: '', paid_date: '', notes: '' });
@@ -71,11 +73,12 @@ export default function BillHistoryModal({ isOpen, onClose, bill, onPaymentUpdat
             .sort((a, b) => a.due_date.localeCompare(b.due_date))
             .slice(-12);
 
-        const tooltipBg = dark ? 'rgba(15,15,23,0.96)' : 'rgba(255,255,255,0.98)';
-        const tooltipBdr = dark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.08)';
-        const tooltipTxt = dark ? '#f9fafb' : '#111827';
-        const gridColor = dark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)';
-        const tickColor = dark ? '#9ca3af' : '#6b7280';
+        // Cores do tema: valor pago na série 1 da paleta, previsto em cinza translúcido.
+        const tooltipBg = chartColors.tooltipBg;
+        const tooltipBdr = chartColors.tooltipBorder;
+        const tooltipTxt = chartColors.tooltipText;
+        const gridColor = chartColors.grid;
+        const tickColor = chartColors.tick;
 
         return {
             labels: sorted.map((p) => formatMonthShort(p.due_date)),
@@ -83,7 +86,7 @@ export default function BillHistoryModal({ isOpen, onClose, bill, onPaymentUpdat
                 {
                     label: 'Valor pago',
                     data: sorted.map((p) => p.amount_paid),
-                    backgroundColor: 'rgba(16,185,129,0.75)',
+                    backgroundColor: chartColors.series[0],
                     borderRadius: 5,
                     borderSkipped: false,
                 },
@@ -137,7 +140,7 @@ export default function BillHistoryModal({ isOpen, onClose, bill, onPaymentUpdat
                 },
             },
         };
-    }, [history, dark, bill]);
+    }, [history, dark, bill, chartColors]);
 
     if (!bill) return null;
 
