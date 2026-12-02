@@ -28,6 +28,7 @@ import {
     Field,
     Input,
     Kbd,
+    LineChart,
     MoneyInput,
     MoneyText,
     PageHeader,
@@ -76,6 +77,9 @@ const PERIODS = [
     { value: 'all', label: 'Tudo' },
 ];
 
+const CHART_MONTHS = ['dez', 'jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov'];
+const CHART_VALUES = [2140, 1890, 2310, 2075, 2620, 2480, 1960, 2235, 2890, 2540, 2710, 2385];
+
 const ACTIVITY = [
     { date: '18/11', event: 'Mercado Bom Preço', category: 'Alimentação', amount: 312.4, type: 'expense' },
     { date: '15/11', event: 'Salário', category: 'Receita', amount: 6800, type: 'income' },
@@ -101,6 +105,7 @@ export default function UiKit() {
     const [dialog, setDialog] = useState(false);
     const [deleting, setDeleting] = useState(false);
     const [replay, setReplay] = useState(0);
+    const [chartMonth, setChartMonth] = useState(-1);
 
     const confirmDelete = () => {
         setDeleting(true);
@@ -279,6 +284,36 @@ export default function UiKit() {
                             <ProgressBar label="Lazer" value={1180} max={1000} />
                         </div>
                     </Card>
+                </Section>
+
+                <Section
+                    title="Gráfico de linha"
+                    note="LineChart (port do Chart do Spell UI, MIT): cor da paleta, dica que encaixa no ponto, setas/Home/End, toque com rolagem vertical livre, Enter ou clique chama onSelect."
+                >
+                    <div className="grid gap-4 lg:grid-cols-2">
+                        <Card title="Gastos mensais" subtitle={chartMonth >= 0 ? `Escolhido: ${CHART_MONTHS[chartMonth]}` : 'Clique num mês para escolher'}>
+                            <LineChart
+                                data={CHART_VALUES}
+                                labels={CHART_MONTHS}
+                                name="Total"
+                                label="Exemplo de gastos mensais"
+                                tickCount={12}
+                                zeroBaseline
+                                selectedIndex={chartMonth}
+                                onSelect={(i) => setChartMonth((current) => (current === i ? -1 : i))}
+                            />
+                        </Card>
+                        <Card title="Revelar até o ponto" subtitle="reveal, escala do mínimo ao máximo, cor da série 2">
+                            <LineChart
+                                data={CHART_VALUES}
+                                labels={CHART_MONTHS}
+                                name="Débito"
+                                label="Exemplo com revelação até o ponto ativo"
+                                color="rgb(var(--chart-2))"
+                                reveal
+                            />
+                        </Card>
+                    </div>
                 </Section>
 
                 <div className="grid gap-6 lg:grid-cols-[1.6fr_1fr]">

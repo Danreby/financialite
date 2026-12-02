@@ -50,7 +50,7 @@ export default function SegmentedControl({ options, value, onChange, label, size
                             size === 'sm' ? 'h-7 px-2.5 text-xs' : 'h-8 px-3.5 text-[13px]',
                             fullWidth && 'flex-1',
                             checked
-                                ? 'bg-surface-raised text-content-primary shadow-card ring-1 ring-inset ring-line'
+                                ? 'bg-theme-accent font-semibold text-theme-on-accent shadow-card'
                                 : 'text-content-muted hover:text-content-primary',
                         )}
                     >

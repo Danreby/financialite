@@ -24,7 +24,7 @@ export default {
 
     // Classes de casca (resources/css/app.css) sempre presentes no CSS, mesmo
     // montadas dinamicamente (ex.: `pill-${tom}`).
-    safelist: ['surface-card', 'surface-panel', 'surface-ground', 'icon-chip', 'pill', { pattern: /^pill-(danger|warning|success|info|accent)$/ }],
+    safelist: ['surface-card', 'surface-panel', 'surface-ground', 'topbar-panel', 'icon-chip', 'icon-chip-accent', 'pill', { pattern: /^pill-(danger|warning|success|info|accent)$/ }],
 
     theme: {
         extend: {
@@ -56,6 +56,8 @@ export default {
                     base: token('surface-base'),
                     raised: token('surface-raised'),
                     sunken: token('surface-sunken'),
+                    // Menu lateral e barra do topo (tinta mais forte da paleta).
+                    panel: token('panel'),
                 },
                 content: {
                     DEFAULT: token('content-primary'),
@@ -72,7 +74,7 @@ export default {
                 danger: semantic('danger'),
                 warning: semantic('warning'),
                 info: semantic('info'),
-                // Séries dos gráficos (1 = paleta, 2 = rosa companheira, 3 = neutra).
+                // Séries dos gráficos (1–3 vêm da paleta; 4–6 são categorias fixas).
                 chart: {
                     1: token('chart-1'),
                     2: token('chart-2'),

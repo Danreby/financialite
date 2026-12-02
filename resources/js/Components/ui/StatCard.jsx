@@ -16,17 +16,21 @@ const TONE_CLASS = { positive: 'text-success-strong', negative: 'text-danger-str
  * - tone: positive | negative | neutral | warning (padrão: up = positivo, down = negativo).
  *   Para gastos, subir é ruim: passe tone="negative" com trend="up".
  * - caption: "vs mês anterior"
+ * - highlight: indicador principal (brilho e borda da paleta, rótulo na cor dela).
+ *   O valor fica no texto neutro: um número rosa ou laranja se passaria por
+ *   valor negativo/alerta, e a paleta nunca pode disfarçar um alerta.
+ * O chip do ícone fica na cor da paleta; a variação continua com as cores semânticas.
  */
-export default function StatCard({ label, value, money = false, icon, change, trend = 'flat', tone, caption, loading = false, className = '' }) {
+export default function StatCard({ label, value, money = false, icon, change, trend = 'flat', tone, caption, highlight = false, loading = false, className = '' }) {
     const resolvedTone = tone ?? (trend === 'up' ? 'positive' : trend === 'down' ? 'negative' : 'neutral');
     const TrendIcon = trend === 'none' ? null : TREND_ICON[trend] ?? Minus;
     const iconNode = renderIcon(icon);
 
     return (
-        <div className={cx('surface-card flex flex-col gap-3 p-4', className)} aria-busy={loading || undefined}>
+        <div className={cx('surface-card flex flex-col gap-3 p-4', highlight && 'stat-hero', className)} aria-busy={loading || undefined}>
             <div className="flex items-center gap-2.5">
-                {iconNode && <span className="icon-chip">{iconNode}</span>}
-                <span className="min-w-0 text-sm font-medium leading-tight text-content-secondary">{label}</span>
+                {iconNode && <span className="icon-chip icon-chip-accent">{iconNode}</span>}
+                <span className={cx('min-w-0 text-sm font-medium leading-tight', highlight ? 'font-semibold text-theme-accent' : 'text-content-secondary')}>{label}</span>
             </div>
 
             {loading ? (

@@ -7,6 +7,7 @@ export { default as EmptyState } from './EmptyState';
 export { default as Field, useField } from './Field';
 export { default as Input } from './Input';
 export { default as Kbd } from './Kbd';
+export { default as LineChart } from './LineChart';
 export { default as MoneyInput } from './MoneyInput';
 export { default as MoneyText } from './MoneyText';
 export { default as PageHeader } from './PageHeader';

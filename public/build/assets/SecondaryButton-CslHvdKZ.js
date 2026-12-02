@@ -1,0 +1,1 @@
+import{j as r}from"./vendor-DM2PQyhX.js";import{B as t}from"./Button-BZrouQPm.js";import{l as s}from"./legacyClassName-IUNYcae0.js";function i({className:a="",...o}){return r.jsx(t,{variant:"secondary",className:s(a),...o})}export{i as S};

@@ -6,15 +6,31 @@
       "accent": "#C2410C",
       "accentHover": "#9A3412",
       "accentSoft": "#FAF4F0",
-      "accentText": "#C2410C",
-      "chart": "#F2541B"
+      "accentText": "#AE3A0A",
+      "chart": "#F2541B",
+      "chart2": "#DB2777",
+      "chart3": "#9A3412",
+      "ground": "#F0E6E2",
+      "surface": "#FDFAF9",
+      "sunken": "#ECE3E1",
+      "panel": "#FBF4F0",
+      "line": "#DFCDC8",
+      "lineStrong": "#D1BFBB"
     },
     "dark": {
       "accent": "#D2430E",
       "accentHover": "#B83A0B",
       "accentSoft": "#2E2926",
       "accentText": "#FF6B35",
-      "chart": "#F2541B"
+      "chart": "#F2541B",
+      "chart2": "#F472B6",
+      "chart3": "#FDBA74",
+      "ground": "#170F0D",
+      "surface": "#231A18",
+      "sunken": "#1B1312",
+      "panel": "#2E1D18",
+      "line": "#412E28",
+      "lineStrong": "#4D3A35"
     }
   },
   "rose": {
@@ -24,13 +40,31 @@
       "accent": "#E11D48",
       "accentHover": "#BE123C",
       "accentSoft": "#FBF4F5",
-      "accentText": "#BE123C"
+      "accentText": "#BE123C",
+      "chart": "#DB2777",
+      "chart2": "#9333EA",
+      "chart3": "#9D5C82",
+      "ground": "#F2E3E7",
+      "surface": "#FEF9FA",
+      "sunken": "#EEE0E5",
+      "panel": "#FDF1F4",
+      "line": "#E4C8D1",
+      "lineStrong": "#D6BAC4"
     },
     "dark": {
       "accent": "#E11D48",
       "accentHover": "#BE123C",
       "accentSoft": "#2D282A",
-      "accentText": "#FB7185"
+      "accentText": "#FB7185",
+      "chart": "#F472B6",
+      "chart2": "#C084FC",
+      "chart3": "#E0A3C8",
+      "ground": "#171015",
+      "surface": "#231C21",
+      "sunken": "#1B151A",
+      "panel": "#2E2029",
+      "line": "#41323B",
+      "lineStrong": "#4E3E47"
     }
   },
   "forest": {
@@ -40,13 +74,31 @@
       "accent": "#0F766E",
       "accentHover": "#115E59",
       "accentSoft": "#F0FDFA",
-      "accentText": "#0F766E"
+      "accentText": "#0D6B64",
+      "chart": "#0F766E",
+      "chart2": "#0369A1",
+      "chart3": "#4D8B83",
+      "ground": "#E2EAEA",
+      "surface": "#F9FCFB",
+      "sunken": "#DFE7E8",
+      "panel": "#F1F7F6",
+      "line": "#C6D5D6",
+      "lineStrong": "#B8C7C9"
     },
     "dark": {
       "accent": "#0F766E",
       "accentHover": "#115E59",
       "accentSoft": "#142E2E",
-      "accentText": "#2DD4BF"
+      "accentText": "#2DD4BF",
+      "chart": "#2DD4BF",
+      "chart2": "#38BDF8",
+      "chart3": "#99F6E4",
+      "ground": "#0D1515",
+      "surface": "#172122",
+      "sunken": "#111A1B",
+      "panel": "#192B2A",
+      "line": "#293E3C",
+      "lineStrong": "#364A48"
     }
   },
   "gold": {
@@ -56,13 +108,31 @@
       "accent": "#8C6D1F",
       "accentHover": "#715818",
       "accentSoft": "#FAF6EC",
-      "accentText": "#7A5F1B"
+      "accentText": "#7A5F1B",
+      "chart": "#8C6D1F",
+      "chart2": "#B45338",
+      "chart3": "#78716C",
+      "ground": "#ECE9E4",
+      "surface": "#FCFBF9",
+      "sunken": "#E8E6E2",
+      "panel": "#F8F6F2",
+      "line": "#D8D3CB",
+      "lineStrong": "#CAC6BE"
     },
     "dark": {
       "accent": "#8C6D1F",
       "accentHover": "#715818",
       "accentSoft": "#2B2A27",
-      "accentText": "#D4B86A"
+      "accentText": "#D4B86A",
+      "chart": "#D4B86A",
+      "chart2": "#E8916B",
+      "chart3": "#E7DDB8",
+      "ground": "#151411",
+      "surface": "#21201D",
+      "sunken": "#1A1816",
+      "panel": "#2B2821",
+      "line": "#3E3A32",
+      "lineStrong": "#4A463E"
     }
   },
   "lavender": {
@@ -72,13 +142,31 @@
       "accent": "#7C3AED",
       "accentHover": "#6D28D9",
       "accentSoft": "#F5F3FF",
-      "accentText": "#6D28D9"
+      "accentText": "#6D28D9",
+      "chart": "#7C3AED",
+      "chart2": "#C026D3",
+      "chart3": "#6366F1",
+      "ground": "#EAE5F4",
+      "surface": "#FCFAFF",
+      "sunken": "#E7E2F1",
+      "panel": "#F7F3FE",
+      "line": "#D5CCE8",
+      "lineStrong": "#C8BEDB"
     },
     "dark": {
       "accent": "#7C3AED",
       "accentHover": "#6D28D9",
       "accentSoft": "#2A1D43",
-      "accentText": "#A78BFA"
+      "accentText": "#A78BFA",
+      "chart": "#A78BFA",
+      "chart2": "#F0ABFC",
+      "chart3": "#C4B5FD",
+      "ground": "#131118",
+      "surface": "#1F1D26",
+      "sunken": "#18161E",
+      "panel": "#262331",
+      "line": "#383543",
+      "lineStrong": "#44414F"
     }
   },
   "midnight": {
@@ -88,13 +176,31 @@
       "accent": "#4F46E5",
       "accentHover": "#4338CA",
       "accentSoft": "#EEF2FF",
-      "accentText": "#4338CA"
+      "accentText": "#4338CA",
+      "chart": "#4F46E5",
+      "chart2": "#0284C7",
+      "chart3": "#7C3AED",
+      "ground": "#E7E6F4",
+      "surface": "#FBFAFE",
+      "sunken": "#E4E3F0",
+      "panel": "#F4F4FD",
+      "line": "#CFCEE7",
+      "lineStrong": "#C1C0DA"
     },
     "dark": {
       "accent": "#4F46E5",
       "accentHover": "#4338CA",
       "accentSoft": "#212041",
-      "accentText": "#818CF8"
+      "accentText": "#949DFA",
+      "chart": "#818CF8",
+      "chart2": "#38BDF8",
+      "chart3": "#C7D2FE",
+      "ground": "#111118",
+      "surface": "#1C1D25",
+      "sunken": "#16161E",
+      "panel": "#222331",
+      "line": "#343543",
+      "lineStrong": "#40414F"
     }
   },
   "black": {
@@ -104,13 +210,31 @@
       "accent": "#1F2937",
       "accentHover": "#111827",
       "accentSoft": "#F3F4F6",
-      "accentText": "#1F2937"
+      "accentText": "#1F2937",
+      "chart": "#1F2937",
+      "chart2": "#71717A",
+      "chart3": "#8B8B93",
+      "ground": "#EBECED",
+      "surface": "#FCFCFD",
+      "sunken": "#E8E8EA",
+      "panel": "#F8F9F9",
+      "line": "#D6D7DB",
+      "lineStrong": "#C7C8CD"
     },
     "dark": {
       "accent": "#4B5563",
       "accentHover": "#374151",
       "accentSoft": "#2B2F36",
-      "accentText": "#D1D5DB"
+      "accentText": "#D1D5DB",
+      "chart": "#E4E4E7",
+      "chart2": "#A1A1AA",
+      "chart3": "#71717A",
+      "ground": "#101011",
+      "surface": "#1C1C1E",
+      "sunken": "#151517",
+      "panel": "#212123",
+      "line": "#343435",
+      "lineStrong": "#414143"
     }
   }
 }

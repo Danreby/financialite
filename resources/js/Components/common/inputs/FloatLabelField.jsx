@@ -62,10 +62,6 @@ const FloatLabelField = forwardRef(
             }
         }
 
-        // "(opcional)" is rendered as its own dim, non-staggered suffix instead
-        // of being exploded into wave-char spans with the rest of the label —
-        // otherwise it reads as glued to the word before it and, being extra
-        // characters, pushes out the per-character animation delay below.
         const OPTIONAL_SUFFIX = ' (opcional)';
         const hasOptionalSuffix = (label || '').endsWith(OPTIONAL_SUFFIX);
         const mainLabel = hasOptionalSuffix
@@ -112,10 +108,6 @@ const FloatLabelField = forwardRef(
                         {...resolvedInputProps}
                         style={{
                             ...inputStyle,
-                            // `.wave-group .wave-input` sets padding via a plain CSS
-                            // rule more specific than the pl-8/pr-9 utility classes
-                            // below, so those utilities never actually take effect —
-                            // an inline style is the only thing guaranteed to win.
                             ...(prefix ? { paddingLeft: '2rem' } : {}),
                             ...(rightElement ? { paddingRight: '2.25rem' } : {}),
                         }}
