@@ -94,6 +94,7 @@ export default function LineChart({
     const clipId = `${reactId}-clip`;
     const hintId = `${reactId}-hint`;
     const root = useRef(null);
+    const tip = useRef(null);
 
     const lastIndex = Math.max(0, data.length - 1);
     const restIndex = selectedIndex >= 0 && selectedIndex <= lastIndex ? selectedIndex : clamp(defaultIndex ?? lastIndex, 0, lastIndex);
@@ -101,6 +102,8 @@ export default function LineChart({
     const [hovering, setHovering] = useState(false);
     const [focused, setFocused] = useState(false);
     const [containerWidth, setContainerWidth] = useState(width ?? VIEWBOX_W);
+    const [tipHeight, setTipHeight] = useState(0);
+    const hasPoints = data.length > 0;
 
     // Volta ao ponto de descanso quando os dados ou o mês marcado mudam.
     useEffect(() => {
@@ -108,6 +111,8 @@ export default function LineChart({
     }, [restIndex, data.length]);
 
     // Mede antes de pintar: a altura (com maxHeight) não pula na primeira tela.
+    // Depende de hasPoints: sem dados o gráfico não monta o nó, e o observador
+    // precisa ligar quando os dados chegam.
     useLayoutEffect(() => {
         const node = root.current;
         if (!node) return undefined;
@@ -120,7 +125,13 @@ export default function LineChart({
         });
         ro.observe(node);
         return () => ro.disconnect();
-    }, []);
+    }, [hasPoints]);
+
+    // Altura da dica, para mantê-la dentro da área do gráfico.
+    useLayoutEffect(() => {
+        const h = tip.current?.offsetHeight ?? 0;
+        if (h !== tipHeight) setTipHeight(h);
+    });
 
     // Altura do viewBox: 220 (640:220) ou menos, para caber em maxHeight.
     const viewH = maxHeight && containerWidth > 0 && (containerWidth * VIEWBOX_H) / VIEWBOX_W > maxHeight
@@ -181,6 +192,8 @@ export default function LineChart({
         setHovering(true);
         setActiveIndex(indexFromPointer(event.clientX));
     };
+    // `focused` só vale para foco de teclado (:focus-visible): depois de um
+    // clique, sair com o mouse devolve a dica ao ponto de descanso.
     const onPointerLeave = () => {
         setHovering(false);
         if (!focused) setActiveIndex(restIndex);
@@ -210,7 +223,6 @@ export default function LineChart({
 
     const fullLabel = (i) => tooltipLabels?.[i] ?? labels?.[i] ?? `Ponto ${i + 1}`;
     const extra = details ? details(active.index) ?? [] : [];
-    const showTip = true;
 
     const activeXPct = active.x / VIEWBOX_W;
     const activeYPct = active.y / viewH;
@@ -218,6 +230,8 @@ export default function LineChart({
     const containerHeight = (containerWidth * viewH) / VIEWBOX_W;
     const cursorYpx = activeYPct * containerHeight;
     const tooltipOnLeft = activeXPct > 0.5;
+    // Centralizada no ponto, mas presa entre o topo e a base da área do gráfico.
+    const tipTop = clamp(cursorYpx - tipHeight / 2, 0, Math.max(0, containerHeight - tipHeight));
     const marked = selectedIndex >= 0 && selectedIndex < points.length ? points[selectedIndex] : null;
     const guideTop = `${(PAD_Y_TOP / viewH) * 100}%`;
     const guideHeight = `${((viewH - PAD_Y_TOP - PAD_Y_BOTTOM / 2) / viewH) * 100}%`;
@@ -242,7 +256,7 @@ export default function LineChart({
                 onClick={onClick}
                 onKeyDown={onKeyDown}
                 style={{ aspectRatio: `${VIEWBOX_W} / ${viewH}` }}
-                onFocus={() => setFocused(true)}
+                onFocus={(event) => setFocused(event.currentTarget.matches(':focus-visible'))}
                 onBlur={() => {
                     setFocused(false);
                     if (!hovering) setActiveIndex(restIndex);
@@ -316,13 +330,12 @@ export default function LineChart({
                 )}
                 <div
                     aria-hidden="true"
+                    ref={tip}
                     className="pointer-events-none absolute left-0 top-0 z-20 grid min-w-[9rem] items-start gap-1.5 rounded-chip border border-line bg-surface-raised px-2.5 py-2 text-xs shadow-pop"
                     style={{
                         transform: tooltipOnLeft
-                            ? `translate3d(calc(${cursorPx}px - 100% - 12px), calc(${cursorYpx}px - 50%), 0)`
-                            : `translate3d(${cursorPx + 12}px, calc(${cursorYpx}px - 50%), 0)`,
-                        opacity: showTip ? 1 : 0,
-                        visibility: showTip ? 'visible' : 'hidden',
+                            ? `translate3d(calc(${cursorPx}px - 100% - 12px), ${tipTop}px, 0)`
+                            : `translate3d(${cursorPx + 12}px, ${tipTop}px, 0)`,
                         ...move,
                     }}
                 >
