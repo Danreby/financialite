@@ -84,7 +84,7 @@
 		/* Brilho do topo na cor da paleta. */
 		--ground-glow: radial-gradient(ellipse 80% 50% at 50% -10%, rgb(var(--accent) / 0.12), rgb(var(--accent) / 0) 70%);
 		/* Painel do menu e do topo: faixa da paleta no alto, sumindo para o painel. */
-		--panel-sheen: linear-gradient(180deg, rgb(var(--accent) / 0.09) 0%, rgb(var(--accent) / 0) 220px);
+		--panel-sheen: linear-gradient(180deg, rgb(var(--accent) / 0.05) 0%, rgb(var(--accent) / 0) 220px);
 		--panel-border: rgb(var(--accent) / 0.16);
 		--shadow-card: 0 1px 2px rgb(24 24 27 / 0.04), 0 4px 12px rgb(24 24 27 / 0.04);
 		--shadow-pop: 0 12px 32px -8px rgb(24 24 27 / 0.14), 0 2px 6px -2px rgb(24 24 27 / 0.06);
@@ -172,7 +172,7 @@
 		--chip-bg: rgb(var(--surface-sunken));
 		--chip-border: rgb(255 255 255 / 0.08);
 		--ground-glow: radial-gradient(ellipse 70% 45% at 50% -5%, rgb(var(--chart-1) / 0.16), rgb(var(--chart-1) / 0) 70%);
-		--panel-sheen: linear-gradient(180deg, rgb(var(--chart-1) / 0.12) 0%, rgb(var(--chart-1) / 0) 220px);
+		--panel-sheen: linear-gradient(180deg, rgb(var(--chart-1) / 0.07) 0%, rgb(var(--chart-1) / 0) 220px);
 		--panel-border: rgb(var(--chart-1) / 0.18);
 		--shadow-card: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 8px 24px rgb(0 0 0 / 0.35);
 		--shadow-pop: 0 1px 0 rgb(255 255 255 / 0.05) inset, 0 16px 40px -8px rgb(0 0 0 / 0.55);
@@ -273,7 +273,7 @@
 	}
 
 	.topbar-panel {
-		background-image: linear-gradient(90deg, rgb(var(--accent) / 0.12) 0%, rgb(var(--accent) / 0) 55%);
+		background-image: linear-gradient(90deg, rgb(var(--accent) / 0.07) 0%, rgb(var(--accent) / 0) 55%);
 	}
 
 	/* Marca do produto: o ícone num quadrado na cor da paleta. */
@@ -817,10 +817,13 @@
 	}
 
 	.themed-nav-item-active {
-		/* 14% da paleta sobre o painel: o texto `accent-text` passa de 4,5:1 nas 7 paletas. */
-		background-color: rgb(var(--accent) / 0.14);
-		/* Realce interno do topo, o mesmo dos cards (nada no modo claro). */
-		background-image: var(--card-highlight);
+		/*
+		 * 10% da paleta sobre o painel (já com a faixa do topo): o texto
+		 * `accent-text` passa de 4,5:1 nas 7 paletas. Sem o realce branco dos
+		 * cards, que clareava o fundo e derrubava o contraste no escuro.
+		 */
+		background-color: rgb(var(--accent) / 0.1);
+		background-image: none;
 		box-shadow: inset 0 0 0 1px rgb(var(--accent-text) / 0.22);
 		color: rgb(var(--accent-text));
 		font-weight: 600;
@@ -830,7 +833,7 @@
 		}
 
 		&:hover {
-			background-color: rgb(var(--accent) / 0.14);
+			background-color: rgb(var(--accent) / 0.1);
 			color: rgb(var(--accent-text));
 		}
 	}
