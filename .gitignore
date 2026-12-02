@@ -25,6 +25,11 @@ Thumbs.db
 *.md
 graphify-out/
 .playwright-cli/
+docs/financialite
+
+# Documentação técnica do Financialite deve acompanhar o código.
+!README.md
+!docs/financialite/**/*.md
 
 # Impeccable: contexto de design versionado
 !PRODUCT.md

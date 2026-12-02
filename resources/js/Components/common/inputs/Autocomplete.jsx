@@ -160,7 +160,6 @@ export default function Autocomplete({
                 key={opt[valueKey]}
                 role="option"
                 aria-selected={highlightIndex === idx}
-                // Mantém o foco no campo: a lista fica em body, fora do Modal.
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => handleSelect(opt)}
                 onMouseEnter={() => setHighlightIndex(idx)}
