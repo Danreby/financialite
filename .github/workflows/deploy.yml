@@ -34,8 +34,12 @@ jobs:
           key: ${{ secrets.DEPLOY_SSH_KEY }}
           port: ${{ secrets.DEPLOY_PORT }}
           envs: DEPLOY_PATH
-          script_stop: true
+          # Sem script_stop: ele checa o código de saída linha a linha e
+          # encerra o deploy dentro de blocos if/else (por exemplo quando
+          # command -v composer falha). O set -e faz o mesmo papel e respeita
+          # condições de if.
           script: |
+            set -e
             export PATH="/opt/cpanel/composer/bin:$HOME/bin:/usr/local/bin:/usr/bin:$PATH"
             cd "$DEPLOY_PATH"
 
