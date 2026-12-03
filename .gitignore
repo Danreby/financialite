@@ -20,8 +20,7 @@
 /storage/app/anexos
 /vendor
 Homestead.json
-Homestead.yaml
-Thumbs.db
+Homestead.yamlThumbs.db
 *.md
 graphify-out/
 .playwright-cli/
