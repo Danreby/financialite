@@ -267,7 +267,16 @@ Onde a paleta aparece: fundo e cards tingidos; menu lateral e barra do topo em p
 
 Menu lateral em painel flutuante, fixo a 12 px das bordas (`left-3 top-3 bottom-3`), com 248 px aberto e 76 px recolhido. O conteúdo recebe a margem esquerda pela variável `--sidebar-offset`, animada em 200 ms. A área de conteúdo rola por dentro, com `px-3 sm:px-4 md:pl-5 md:pr-6`, e o Dashboard se centraliza em `max-w-[1600px]`.
 
-O Dashboard é uma grade de 12 colunas a partir de `xl` (1280 px), com `gap-4` e `xl:gap-5` (16 e 20 px). Ordem: cabeçalho da página com seletor de cartão e botão principal, linha de KPIs, gráfico de gastos na largura toda, atividade recente (8 colunas) ao lado de previsão e ações rápidas empilhadas (4 colunas), e uma linha de três cards (maiores gastos, orçamentos, próximas contas), depois saúde financeira e tendências. Entre `lg` e `xl`, previsão e ações ficam lado a lado acima da atividade. Abaixo de `xl` tudo empilha ou vira duas colunas em `lg`.
+O Dashboard é uma grade de 12 colunas a partir de `xl` (1280 px), com `gap-4` e `xl:gap-5` (16 e 20 px). Abaixo do cabeçalho (seletor de cartão e botão principal) e da linha de KPIs, os cards ficam numa grade única, e a ordem do DOM é a ordem de leitura:
+
+| Linha (`xl`) | Cards (colunas) | Papel |
+|---|---|---|
+| 1 | Gastos mensais (8) · Maiores gastos (4) | Para onde foi o dinheiro. O clique num mês do gráfico muda o mês de Maiores gastos, por isso os dois ficam lado a lado. |
+| 2 | Previsão do mês (4) · Próximas contas (4) · Orçamentos (4) | O que ainda vai sair e quando vence. |
+| 3 | Atividade recente (8) · Ações rápidas (4) | O que aconteceu. As ações usam `self-start` e não esticam até a altura da atividade. |
+| 4 | Saúde financeira (7) · Tendências (5) | Longo prazo. |
+
+Em `lg` a grade tem duas colunas: Maiores gastos ao lado de Previsão, Próximas contas ao lado de Orçamentos. Gráfico, atividade, ações, saúde e tendências ocupam a linha toda, porque a Saúde financeira corta os rótulos em meia largura. No celular tudo empilha, na mesma ordem. As Ações rápidas são botões baixos com ícone e rótulo na mesma linha (2 colunas no celular e na coluna lateral do `xl`, 3 de `sm` a `lg`).
 
 Respiro interno do card: 16 px em indicadores (`p-4`), 20 px nos demais (`p-5`). Cabeçalho do card separado do corpo por 16 px. Breakpoints do Tailwind padrão (`sm` 640, `md` 768, `lg` 1024, `xl` 1280); `md` é o ponto em que o menu lateral aparece.
 
