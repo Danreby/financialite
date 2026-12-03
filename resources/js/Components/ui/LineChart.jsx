@@ -1,8 +1,9 @@
 /*
  * Baseado no componente Chart do Spell UI (spell.sh), licença MIT.
  * Portado para JSX e adaptado ao Financialite: tokens do tema no lugar das
- * cores fixas, degradê na cor da série, teclado, toque (pointer events),
- * prefers-reduced-motion, anúncio do ponto ativo e onSelect.
+ * cores fixas, várias séries, eixo de valores com grade, degradê na cor da
+ * série, teclado, toque (pointer events), prefers-reduced-motion, anúncio do
+ * ponto ativo e onSelect.
  */
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { usePrefersReducedMotion } from '@/Hooks/useMediaQuery';
@@ -12,12 +13,16 @@ import cx from './cx';
 const VIEWBOX_W = 640;
 const VIEWBOX_H = 220; // proporção padrão 640:220
 const MIN_VIEWBOX_H = 110; // limite do achatamento quando há maxHeight
-const PAD_Y_TOP = 24;
-const PAD_Y_BOTTOM = 12;
-const LINE_WIDTH = 2;
+const PAD_Y_TOP = 10;
+const PAD_Y_BOTTOM = 2;
 const CORNER_RADIUS = 2.5;
+const CURSOR_WIDTH = 2;
 const TRANSITION = '200ms cubic-bezier(0.16, 1, 0.3, 1)';
+const TWEEN_MS = 650; // escala e pontos deslizam juntos quando os dados mudam
 const DOT_SHADOW = '0 0 0 2px rgb(var(--surface-raised)), 0 0 8px 2px rgb(0 0 0 / 0.12)';
+
+const compactBRL = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', notation: 'compact', maximumFractionDigits: 1 });
+const formatAxisBRL = (value) => (value === 0 ? 'R$ 0' : compactBRL.format(value));
 
 /** Polilinha com cantos levemente arredondados (curva quadrática em cada vértice). */
 function buildRoundedPath(pts, radius) {
@@ -47,25 +52,50 @@ function buildRoundedPath(pts, radius) {
 }
 
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+const easeOutQuart = (t) => 1 - (1 - t) ** 4;
+const EMPTY = [];
+
+/** Escala "redonda" (passos 1, 2, 2,5, 5 × 10ⁿ) com cerca de `count` divisões. */
+function niceScale(min, max, count) {
+    let lo = min;
+    let hi = max;
+    if (hi <= lo) hi = lo + (lo === 0 ? 100 : Math.abs(lo));
+    const raw = (hi - lo) / count;
+    const mag = 10 ** Math.floor(Math.log10(raw));
+    const n = raw / mag;
+    const step = (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * mag;
+    lo = Math.floor(lo / step) * step;
+    hi = Math.ceil(hi / step) * step;
+    const ticks = [];
+    for (let v = lo; v <= hi + step / 2; v += step) ticks.push(Math.round(v * 100) / 100);
+    return { min: lo, max: hi, ticks };
+}
 
 /**
- * Gráfico de linha de uma série, em SVG, sem dependências.
+ * Gráfico de linha em SVG, sem dependências, com uma ou mais séries.
  *
- * - data: números; labels: rótulos curtos do eixo x; tooltipLabels: rótulos
- *   completos da dica e do anúncio (cai em labels).
- * - color: qualquer cor CSS; o padrão é a série 1 do tema (`--chart-1`).
+ * - series: [{ key, name, data, color, fill, width, hidden }]. `fill` desenha a
+ *   área em degradê; `hidden` some com a série (ela sai da escala e esmaece).
+ *   Sem `series`, usa `data`, `name` e `color` como uma série só.
+ * - labels: rótulos curtos do eixo x; tooltipLabels: rótulos completos da dica.
  * - details(index): linhas extras da dica, [{ label, value }].
+ * - showTotal: com duas ou mais séries visíveis, a dica soma o total.
  * - selectedIndex: ponto marcado (guia tracejada) e onde o cursor descansa.
  * - onSelect(index): clique, toque ou Enter/Espaço.
- * - zeroBaseline: a escala começa em zero (padrão: mínimo a máximo, como no original).
+ * - zeroBaseline: a escala começa em zero (padrão: mínimo a máximo).
+ * - showYAxis: grade horizontal com os valores à esquerda (formatAxis).
  * - maxHeight: altura máxima da área do gráfico em px; em contêiner largo a
  *   proporção alarga (o gráfico achata) em vez de crescer sem fim.
+ *
+ * Movimento: na primeira pintura as linhas se desenham e a área aparece; quando
+ * os dados ou as séries visíveis mudam, pontos e escala deslizam até os novos
+ * valores. Tudo desliga com prefers-reduced-motion ou animated={false}.
  * A dica fica sempre visível: no ponto de descanso (o último ou o marcado) e
- * segue o cursor, o dedo ou as setas.
- * Teclado: setas, Home e End movem o ponto ativo; a dica aparece com o foco.
+ * segue o cursor, o dedo ou as setas. Teclado: setas, Home e End.
  */
 export default function LineChart({
-    data = [],
+    series: seriesProp,
+    data = EMPTY,
     labels,
     tooltipLabels,
     name,
@@ -73,11 +103,16 @@ export default function LineChart({
     color = 'rgb(var(--chart-1))',
     width,
     formatValue = (value) => formatCurrencyBRL(value),
+    formatAxis = formatAxisBRL,
     details,
+    showTotal = false,
+    totalLabel = 'Total',
     defaultIndex,
     selectedIndex = -1,
     onSelect,
     showXAxis = true,
+    showYAxis = true,
+    yTickCount = 4,
     tickCount = 6,
     reveal = false,
     showFill = true,
@@ -88,31 +123,82 @@ export default function LineChart({
     className = '',
 }) {
     const reducedMotion = usePrefersReducedMotion();
-    const transition = animated && !reducedMotion ? TRANSITION : '0ms';
+    const motion = animated && !reducedMotion;
+    const transition = motion ? TRANSITION : '0ms';
     const reactId = useId().replace(/:/g, '');
-    const fillId = `${reactId}-fill`;
     const clipId = `${reactId}-clip`;
     const hintId = `${reactId}-hint`;
     const root = useRef(null);
     const tip = useRef(null);
 
-    const lastIndex = Math.max(0, data.length - 1);
+    const series = useMemo(
+        () =>
+            (seriesProp ?? [{ key: 'serie', name, data, color, fill: showFill }]).map((s, i) => ({
+                key: s.key ?? `s${i}`,
+                name: s.name,
+                color: s.color ?? 'rgb(var(--chart-1))',
+                fill: s.fill ?? (i === 0 && showFill),
+                width: s.width ?? 2,
+                hidden: !!s.hidden,
+                values: (s.data ?? []).map((v) => Number(v) || 0),
+            })),
+        [seriesProp, name, data, color, showFill],
+    );
+    const visible = series.filter((s) => !s.hidden);
+    const count = series.reduce((n, s) => Math.max(n, s.values.length), 0);
+
+    // Escala-alvo: só as séries visíveis entram.
+    const target = useMemo(() => {
+        const shownSeries = series.filter((s) => !s.hidden);
+        const pool = (shownSeries.length ? shownSeries : series).flatMap((s) => s.values);
+        if (!pool.length) return { min: 0, max: 1, ticks: [0, 1] };
+        const lo = zeroBaseline ? Math.min(0, ...pool) : Math.min(...pool);
+        return niceScale(lo, Math.max(...pool), yTickCount);
+    }, [series, zeroBaseline, yTickCount]);
+
+    // Valores exibidos: interpolam do estado atual até o alvo (rAF).
+    const [shown, setShown] = useState(() => ({ min: target.min, max: target.max, values: series.map((s) => s.values) }));
+    const shownRef = useRef(shown);
+    shownRef.current = shown;
+    useEffect(() => {
+        const to = { min: target.min, max: target.max, values: series.map((s) => s.values) };
+        const from = shownRef.current;
+        const sameShape = from.values.length === to.values.length && from.values.every((v, i) => v.length === to.values[i].length);
+        if (!motion || !sameShape) {
+            setShown(to);
+            return undefined;
+        }
+        let frame;
+        const start = performance.now();
+        const step = (now) => {
+            const t = easeOutQuart(Math.min(1, (now - start) / TWEEN_MS));
+            const mix = (a, b) => a + (b - a) * t;
+            setShown({
+                min: mix(from.min, to.min),
+                max: mix(from.max, to.max),
+                values: to.values.map((vals, si) => vals.map((v, i) => mix(from.values[si][i], v))),
+            });
+            if (t < 1) frame = requestAnimationFrame(step);
+        };
+        frame = requestAnimationFrame(step);
+        return () => cancelAnimationFrame(frame);
+    }, [target, series, motion]);
+
+    const lastIndex = Math.max(0, count - 1);
     const restIndex = selectedIndex >= 0 && selectedIndex <= lastIndex ? selectedIndex : clamp(defaultIndex ?? lastIndex, 0, lastIndex);
     const [activeIndex, setActiveIndex] = useState(restIndex);
     const [hovering, setHovering] = useState(false);
     const [focused, setFocused] = useState(false);
     const [containerWidth, setContainerWidth] = useState(width ?? VIEWBOX_W);
     const [tipHeight, setTipHeight] = useState(0);
-    const hasPoints = data.length > 0;
+    const hasPoints = count > 0;
 
     // Volta ao ponto de descanso quando os dados ou o mês marcado mudam.
     useEffect(() => {
         setActiveIndex(restIndex);
-    }, [restIndex, data.length]);
+    }, [restIndex, count]);
 
     // Mede antes de pintar: a altura (com maxHeight) não pula na primeira tela.
-    // Depende de hasPoints: sem dados o gráfico não monta o nó, e o observador
-    // precisa ligar quando os dados chegam.
     useLayoutEffect(() => {
         const node = root.current;
         if (!node) return undefined;
@@ -134,59 +220,51 @@ export default function LineChart({
     });
 
     // Altura do viewBox: 220 (640:220) ou menos, para caber em maxHeight.
-    const viewH = maxHeight && containerWidth > 0 && (containerWidth * VIEWBOX_H) / VIEWBOX_W > maxHeight
-        ? Math.max(MIN_VIEWBOX_H, (VIEWBOX_W * maxHeight) / containerWidth)
-        : VIEWBOX_H;
+    const viewH =
+        maxHeight && containerWidth > 0 && (containerWidth * VIEWBOX_H) / VIEWBOX_W > maxHeight
+            ? Math.max(MIN_VIEWBOX_H, (VIEWBOX_W * maxHeight) / containerWidth)
+            : VIEWBOX_H;
+    // Unidades do viewBox por pixel: traços com espessura exata em px.
+    const unit = VIEWBOX_W / Math.max(1, containerWidth);
+    const innerH = viewH - PAD_Y_TOP - PAD_Y_BOTTOM;
+    const range = shown.max - shown.min || 1;
+    const yOf = (value) => PAD_Y_TOP + (1 - (value - shown.min) / range) * innerH;
+    const xOf = (i) => (count === 1 ? VIEWBOX_W / 2 : (i / (count - 1)) * VIEWBOX_W);
+    const baseY = viewH - PAD_Y_BOTTOM;
 
-    const points = useMemo(() => {
-        const n = data.length;
-        if (n === 0) return [];
-        const values = data.map((v) => Number(v) || 0);
-        const minV = zeroBaseline ? Math.min(0, ...values) : Math.min(...values);
-        const maxV = Math.max(...values);
-        const range = maxV - minV || 1;
-        const innerH = viewH - PAD_Y_TOP - PAD_Y_BOTTOM;
-        return values.map((value, i) => ({
-            value,
-            index: i,
-            x: n === 1 ? VIEWBOX_W / 2 : (i / (n - 1)) * VIEWBOX_W,
-            y: PAD_Y_TOP + (1 - (value - minV) / range) * innerH,
-        }));
-    }, [data, zeroBaseline, viewH]);
-
-    const { strokePath, fillPath } = useMemo(() => {
-        if (points.length === 0) return { strokePath: '', fillPath: '' };
-        const stroke = buildRoundedPath(points, CORNER_RADIUS);
-        const first = points[0];
-        const last = points[points.length - 1];
-        const baseY = viewH - PAD_Y_BOTTOM;
-        return { strokePath: stroke, fillPath: `${stroke} L${last.x.toFixed(3)} ${baseY} L${first.x.toFixed(3)} ${baseY} Z` };
-    }, [points, viewH]);
+    const drawn = series.map((s, si) => {
+        const pts = (shown.values[si] ?? s.values).map((value, i) => ({ value, index: i, x: xOf(i), y: yOf(value) }));
+        const stroke = buildRoundedPath(pts, CORNER_RADIUS);
+        const fill = pts.length ? `${stroke} L${pts[pts.length - 1].x.toFixed(3)} ${baseY} L${pts[0].x.toFixed(3)} ${baseY} Z` : '';
+        return { ...s, pts, stroke, fillPath: fill };
+    });
 
     const axisVisible = showXAxis && Array.isArray(labels) && labels.length > 0;
     const tickIndices = useMemo(() => {
         if (!axisVisible) return [];
-        const n = points.length;
         const maxFit = Math.max(2, Math.floor(containerWidth / 48));
-        const count = Math.min(tickCount, maxFit, n);
-        if (count <= 1) return [n - 1];
-        // Passo fixo contado a partir do último ponto: espaçamento regular e o
-        // ponto mais recente sempre rotulado.
-        const step = Math.ceil((n - 1) / (count - 1));
+        const n = Math.min(tickCount, maxFit, count);
+        if (n <= 1) return [count - 1];
+        // Passo fixo contado a partir do último ponto: o mais recente sempre rotulado.
+        const step = Math.ceil((count - 1) / (n - 1));
         const ticks = [];
-        for (let i = n - 1; i >= 0; i -= step) ticks.unshift(i);
+        for (let i = count - 1; i >= 0; i -= step) ticks.unshift(i);
         return ticks;
-    }, [axisVisible, points.length, tickCount, containerWidth]);
+    }, [axisVisible, count, tickCount, containerWidth]);
 
-    if (points.length === 0) return null;
+    if (!hasPoints) return null;
 
-    const active = points[clamp(activeIndex, 0, points.length - 1)];
+    const active = clamp(activeIndex, 0, count - 1);
+    const activeX = xOf(active);
+    const visibleDrawn = drawn.filter((s) => !s.hidden);
+    const activeYs = visibleDrawn.map((s) => s.pts[active]?.y ?? baseY);
+    const topY = activeYs.length ? Math.min(...activeYs) : baseY;
+
     const indexFromPointer = (clientX) => {
         const rect = root.current.getBoundingClientRect();
         const rel = (clientX - rect.left) / rect.width;
-        return clamp(Math.round(rel * (points.length - 1)), 0, points.length - 1);
+        return clamp(Math.round(rel * (count - 1)), 0, count - 1);
     };
-
     const onPointerMove = (event) => {
         if (!root.current) return;
         setHovering(true);
@@ -205,15 +283,14 @@ export default function LineChart({
         onSelect(index);
     };
     const onKeyDown = (event) => {
-        const n = points.length;
         let next = null;
-        if (event.key === 'ArrowRight') next = Math.min(n - 1, active.index + 1);
-        else if (event.key === 'ArrowLeft') next = Math.max(0, active.index - 1);
+        if (event.key === 'ArrowRight') next = Math.min(count - 1, active + 1);
+        else if (event.key === 'ArrowLeft') next = Math.max(0, active - 1);
         else if (event.key === 'Home') next = 0;
-        else if (event.key === 'End') next = n - 1;
+        else if (event.key === 'End') next = count - 1;
         else if ((event.key === 'Enter' || event.key === ' ') && onSelect) {
             event.preventDefault();
-            onSelect(active.index);
+            onSelect(active);
             return;
         }
         if (next === null) return;
@@ -222,163 +299,238 @@ export default function LineChart({
     };
 
     const fullLabel = (i) => tooltipLabels?.[i] ?? labels?.[i] ?? `Ponto ${i + 1}`;
-    const extra = details ? details(active.index) ?? [] : [];
+    // A dica mostra os valores reais, não os interpolados.
+    const rows = visible.map((s) => ({ key: s.key, name: s.name, color: s.color, value: s.values[active] ?? 0 }));
+    const total = showTotal && rows.length > 1 ? rows.reduce((sum, r) => sum + r.value, 0) : null;
+    const extra = details ? details(active) ?? [] : [];
 
-    const activeXPct = active.x / VIEWBOX_W;
-    const activeYPct = active.y / viewH;
+    const activeXPct = activeX / VIEWBOX_W;
     const cursorPx = activeXPct * containerWidth;
     const containerHeight = (containerWidth * viewH) / VIEWBOX_W;
-    const cursorYpx = activeYPct * containerHeight;
+    const pxOfY = (y) => (y / viewH) * containerHeight;
     const tooltipOnLeft = activeXPct > 0.5;
-    // Centralizada no ponto, mas presa entre o topo e a base da área do gráfico.
-    const tipTop = clamp(cursorYpx - tipHeight / 2, 0, Math.max(0, containerHeight - tipHeight));
-    const marked = selectedIndex >= 0 && selectedIndex < points.length ? points[selectedIndex] : null;
+    // Centralizada no ponto mais alto, mas presa entre o topo e a base da área.
+    const tipTop = clamp(pxOfY(topY) - tipHeight / 2, 0, Math.max(0, containerHeight - tipHeight));
+    const marked = selectedIndex >= 0 && selectedIndex < count ? xOf(selectedIndex) : null;
+    const markColor = visible[0]?.color ?? color;
     const guideTop = `${(PAD_Y_TOP / viewH) * 100}%`;
-    const guideHeight = `${((viewH - PAD_Y_TOP - PAD_Y_BOTTOM / 2) / viewH) * 100}%`;
+    const guideHeight = `${((viewH - PAD_Y_TOP - PAD_Y_BOTTOM) / viewH) * 100}%`;
     const move = { transition: `transform ${transition}, opacity ${transition}`, willChange: 'transform' };
+    const drawIn = motion ? { animation: 'lc-draw 900ms cubic-bezier(0.16, 1, 0.3, 1) both' } : undefined;
+    const fadeIn = motion ? { animation: 'lc-fade 600ms ease-out 250ms both' } : undefined;
+    const longestTick = target.ticks.map((t) => formatAxis(t)).reduce((a, b) => (b.length > a.length ? b : a), '');
+
+    const strokeProps = (s) => ({
+        d: s.stroke,
+        strokeWidth: s.width * unit,
+        strokeLinecap: 'round',
+        strokeLinejoin: 'round',
+        pathLength: 1,
+        strokeDasharray: 1,
+    });
 
     return (
-        <div
-            style={{ maxWidth: width, '--lc-color': color }}
-            className={cx('w-full select-none [--lc-fill-opacity:0.2] dark:[--lc-fill-opacity:0.3]', className)}
-        >
-            <div
-                ref={root}
-                role="group"
-                aria-roledescription="gráfico"
-                aria-label={label}
-                aria-describedby={hintId}
-                tabIndex={0}
-                onPointerMove={onPointerMove}
-                onPointerDown={onPointerMove}
-                onPointerLeave={onPointerLeave}
-                onPointerCancel={onPointerLeave}
-                onClick={onClick}
-                onKeyDown={onKeyDown}
-                style={{ aspectRatio: `${VIEWBOX_W} / ${viewH}` }}
-                onFocus={(event) => setFocused(event.currentTarget.matches(':focus-visible'))}
-                onBlur={() => {
-                    setFocused(false);
-                    if (!hovering) setActiveIndex(restIndex);
-                }}
-                className={cx(
-                    'relative w-full rounded-chip outline-none [touch-action:pan-y]',
-                    'focus-visible:ring-2 focus-visible:ring-theme-accent focus-visible:ring-offset-4 focus-visible:ring-offset-surface-raised',
-                    onSelect && 'cursor-pointer',
-                )}
-            >
-                <svg
-                    aria-hidden="true"
-                    width="100%"
-                    height="100%"
-                    viewBox={`0 0 ${VIEWBOX_W} ${viewH}`}
-                    fill="none"
-                    preserveAspectRatio="xMidYMid meet"
-                    style={{ overflow: 'visible' }}
-                >
-                    <defs>
-                        <linearGradient id={fillId} x1={VIEWBOX_W / 2} y1={PAD_Y_TOP} x2={VIEWBOX_W / 2} y2={viewH} gradientUnits="userSpaceOnUse">
-                            <stop style={{ stopColor: 'var(--lc-color)', stopOpacity: 'var(--lc-fill-opacity)' }} />
-                            <stop offset="1" style={{ stopColor: 'var(--lc-color)', stopOpacity: 0 }} />
-                        </linearGradient>
-                        <clipPath id={clipId} clipPathUnits="userSpaceOnUse">
-                            <rect
-                                x={0}
-                                y={0}
-                                width={VIEWBOX_W}
-                                height={viewH}
-                                style={{ transform: `scaleX(${activeXPct})`, transformOrigin: 'left center', transition: `transform ${transition}` }}
-                            />
-                        </clipPath>
-                    </defs>
-                    {showFill && <path d={fillPath} fill={`url(#${fillId})`} />}
-                    {reveal ? (
-                        <>
-                            <path d={strokePath} style={{ stroke: 'rgb(var(--line-strong))' }} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-                            <g clipPath={`url(#${clipId})`}>
-                                <path d={strokePath} style={{ stroke: 'var(--lc-color)' }} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-                            </g>
-                        </>
-                    ) : (
-                        <path d={strokePath} style={{ stroke: 'var(--lc-color)' }} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-                    )}
-                </svg>
-
-                {marked && (
-                    <div
-                        aria-hidden="true"
-                        className="pointer-events-none absolute left-0 border-l border-dashed opacity-70"
-                        style={{
-                            top: guideTop,
-                            height: guideHeight,
-                            borderColor: 'var(--lc-color)',
-                            transform: `translate3d(${(marked.x / VIEWBOX_W) * containerWidth - 0.5}px, 0, 0)`,
-                        }}
-                    />
-                )}
-                <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute left-0 rounded-full bg-line-strong"
-                    style={{ width: LINE_WIDTH, top: guideTop, height: guideHeight, transform: `translate3d(${cursorPx - LINE_WIDTH / 2}px, 0, 0)`, ...move }}
-                />
-                {showDot && (
-                    <div
-                        aria-hidden="true"
-                        className="pointer-events-none absolute left-0 top-0 z-10 h-3 w-3 rounded-full"
-                        style={{ background: 'var(--lc-color)', transform: `translate3d(${cursorPx - 6}px, ${cursorYpx - 6}px, 0)`, boxShadow: DOT_SHADOW, ...move }}
-                    />
-                )}
-                <div
-                    aria-hidden="true"
-                    ref={tip}
-                    className="pointer-events-none absolute left-0 top-0 z-20 grid min-w-[9rem] items-start gap-1.5 rounded-chip border border-line bg-surface-raised px-2.5 py-2 text-xs shadow-pop"
-                    style={{
-                        transform: tooltipOnLeft
-                            ? `translate3d(calc(${cursorPx}px - 100% - 12px), ${tipTop}px, 0)`
-                            : `translate3d(${cursorPx + 12}px, ${tipTop}px, 0)`,
-                        ...move,
-                    }}
-                >
-                    <div className="font-semibold text-content-primary">{fullLabel(active.index)}</div>
-                    <div className="flex w-full items-center gap-2">
-                        <span className="h-2.5 w-2.5 shrink-0 rounded-[2px]" style={{ background: 'var(--lc-color)' }} />
-                        <div className="flex flex-1 items-center justify-between gap-3 leading-none">
-                            {name && <span className="whitespace-nowrap text-content-muted">{name}</span>}
-                            <span className="ml-auto font-semibold tabular-nums text-content-primary">{formatValue(active.value, active.index)}</span>
-                        </div>
+        <div style={{ maxWidth: width }} className={cx('w-full select-none [--lc-fill-opacity:0.18] dark:[--lc-fill-opacity:0.28]', className)}>
+            <div className={cx('grid', showYAxis ? 'grid-cols-[auto_minmax(0,1fr)] gap-x-3' : 'grid-cols-1')}>
+                {showYAxis && (
+                    <div aria-hidden="true" className="relative">
+                        <span className="invisible block h-0 overflow-hidden whitespace-nowrap text-xs tabular-nums">{longestTick}</span>
+                        {target.ticks.map((t) => (
+                            <span
+                                key={t}
+                                className="absolute right-0 top-0 whitespace-nowrap text-xs leading-none tabular-nums text-content-muted"
+                                style={{ transform: `translateY(calc(${pxOfY(yOf(t))}px - 50%))` }}
+                            >
+                                {formatAxis(t)}
+                            </span>
+                        ))}
                     </div>
-                    {extra.map((row) => (
-                        <div key={row.label} className="flex items-center justify-between gap-3 ps-[1.125rem] leading-none text-content-muted">
-                            <span className="whitespace-nowrap">{row.label}</span>
-                            <span className="tabular-nums text-content-secondary">{formatValue(row.value, active.index)}</span>
-                        </div>
-                    ))}
-                </div>
-            </div>
+                )}
 
-            {axisVisible && (
-                <div aria-hidden="true" className="relative mt-2 h-5">
-                    {tickIndices.map((i) => (
-                        <div
-                            key={i}
-                            className={cx(
-                                'absolute top-0 -translate-x-1/2 whitespace-nowrap text-xs leading-none tabular-nums',
-                                i === active.index ? 'font-medium text-content-primary' : 'text-content-muted',
+                <div
+                    ref={root}
+                    role="group"
+                    aria-roledescription="gráfico"
+                    aria-label={label}
+                    aria-describedby={hintId}
+                    tabIndex={0}
+                    onPointerMove={onPointerMove}
+                    onPointerDown={onPointerMove}
+                    onPointerLeave={onPointerLeave}
+                    onPointerCancel={onPointerLeave}
+                    onClick={onClick}
+                    onKeyDown={onKeyDown}
+                    style={{ aspectRatio: `${VIEWBOX_W} / ${viewH}` }}
+                    onFocus={(event) => setFocused(event.currentTarget.matches(':focus-visible'))}
+                    onBlur={() => {
+                        setFocused(false);
+                        if (!hovering) setActiveIndex(restIndex);
+                    }}
+                    className={cx(
+                        'relative w-full rounded-chip outline-none [touch-action:pan-y]',
+                        'focus-visible:ring-2 focus-visible:ring-theme-accent focus-visible:ring-offset-4 focus-visible:ring-offset-surface-raised',
+                        onSelect && 'cursor-pointer',
+                    )}
+                >
+                    <svg
+                        aria-hidden="true"
+                        width="100%"
+                        height="100%"
+                        viewBox={`0 0 ${VIEWBOX_W} ${viewH}`}
+                        fill="none"
+                        preserveAspectRatio="xMidYMid meet"
+                        style={{ overflow: 'visible' }}
+                    >
+                        <defs>
+                            {drawn.map((s) =>
+                                s.fill ? (
+                                    <linearGradient key={s.key} id={`${reactId}-fill-${s.key}`} x1="0" y1={PAD_Y_TOP} x2="0" y2={baseY} gradientUnits="userSpaceOnUse">
+                                        <stop style={{ stopColor: s.color, stopOpacity: 'var(--lc-fill-opacity)' }} />
+                                        <stop offset="1" style={{ stopColor: s.color, stopOpacity: 0 }} />
+                                    </linearGradient>
+                                ) : null,
                             )}
-                            style={{ left: `${(points[i].x / VIEWBOX_W) * 100}%` }}
-                        >
-                            {labels[i]}
-                        </div>
-                    ))}
+                            <clipPath id={clipId} clipPathUnits="userSpaceOnUse">
+                                <rect
+                                    x={0}
+                                    y={0}
+                                    width={VIEWBOX_W}
+                                    height={viewH}
+                                    style={{ transform: `scaleX(${activeXPct})`, transformOrigin: 'left center', transition: `transform ${transition}` }}
+                                />
+                            </clipPath>
+                        </defs>
+
+                        {showYAxis &&
+                            target.ticks.map((t) => (
+                                <line
+                                    key={t}
+                                    x1={0}
+                                    x2={VIEWBOX_W}
+                                    y1={yOf(t)}
+                                    y2={yOf(t)}
+                                    strokeWidth={unit}
+                                    style={{ stroke: t === 0 ? 'rgb(var(--line-strong))' : 'var(--chart-grid)' }}
+                                />
+                            ))}
+
+                        {/* Ordem inversa: a primeira série (a principal) fica por cima. */}
+                        {[...drawn].reverse().map((s) => (
+                            <g
+                                key={s.key}
+                                style={{ opacity: s.hidden ? 0 : 1, transition: `opacity ${motion ? '300ms ease-out' : '0ms'}` }}
+                            >
+                                {s.fill && <path d={s.fillPath} fill={`url(#${reactId}-fill-${s.key})`} style={fadeIn} />}
+                                {reveal ? (
+                                    <>
+                                        <path {...strokeProps(s)} style={{ stroke: 'rgb(var(--line-strong))', ...drawIn }} />
+                                        <g clipPath={`url(#${clipId})`}>
+                                            <path {...strokeProps(s)} style={{ stroke: s.color, ...drawIn }} />
+                                        </g>
+                                    </>
+                                ) : (
+                                    <path {...strokeProps(s)} style={{ stroke: s.color, ...drawIn }} />
+                                )}
+                            </g>
+                        ))}
+                    </svg>
+
+                    {marked !== null && (
+                        <div
+                            aria-hidden="true"
+                            className="pointer-events-none absolute left-0 border-l border-dashed opacity-70"
+                            style={{
+                                top: guideTop,
+                                height: guideHeight,
+                                borderColor: markColor,
+                                transform: `translate3d(${(marked / VIEWBOX_W) * containerWidth - 0.5}px, 0, 0)`,
+                            }}
+                        />
+                    )}
+                    <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute left-0 rounded-full bg-line-strong"
+                        style={{ width: CURSOR_WIDTH, top: guideTop, height: guideHeight, transform: `translate3d(${cursorPx - CURSOR_WIDTH / 2}px, 0, 0)`, ...move }}
+                    />
+                    {showDot &&
+                        visibleDrawn.map((s) => (
+                            <div
+                                key={s.key}
+                                aria-hidden="true"
+                                className="pointer-events-none absolute left-0 top-0 z-10 h-3 w-3 rounded-full"
+                                style={{
+                                    background: s.color,
+                                    transform: `translate3d(${cursorPx - 6}px, ${pxOfY(s.pts[active]?.y ?? baseY) - 6}px, 0)`,
+                                    boxShadow: DOT_SHADOW,
+                                    ...move,
+                                }}
+                            />
+                        ))}
+                    <div
+                        aria-hidden="true"
+                        ref={tip}
+                        className="pointer-events-none absolute left-0 top-0 z-20 grid min-w-[10rem] items-start gap-1.5 rounded-chip border border-line bg-surface-raised px-2.5 py-2 text-xs shadow-pop"
+                        style={{
+                            transform: tooltipOnLeft
+                                ? `translate3d(calc(${cursorPx}px - 100% - 14px), ${tipTop}px, 0)`
+                                : `translate3d(${cursorPx + 14}px, ${tipTop}px, 0)`,
+                            ...move,
+                        }}
+                    >
+                        <div className="font-semibold text-content-primary">{fullLabel(active)}</div>
+                        {rows.map((row) => (
+                            <div key={row.key} className="flex w-full items-center gap-2">
+                                <span className="h-2.5 w-2.5 shrink-0 rounded-[2px]" style={{ background: row.color }} />
+                                <div className="flex flex-1 items-center justify-between gap-3 leading-none">
+                                    {row.name && <span className="whitespace-nowrap text-content-muted">{row.name}</span>}
+                                    <span className="ml-auto font-semibold tabular-nums text-content-primary">{formatValue(row.value, active)}</span>
+                                </div>
+                            </div>
+                        ))}
+                        {total !== null && (
+                            <div className="mt-0.5 flex items-center justify-between gap-3 border-t border-line ps-[1.125rem] pt-1.5 leading-none">
+                                <span className="whitespace-nowrap text-content-secondary">{totalLabel}</span>
+                                <span className="font-semibold tabular-nums text-content-primary">{formatValue(total, active)}</span>
+                            </div>
+                        )}
+                        {extra.map((row) => (
+                            <div key={row.label} className="flex items-center justify-between gap-3 ps-[1.125rem] leading-none text-content-muted">
+                                <span className="whitespace-nowrap">{row.label}</span>
+                                <span className="tabular-nums text-content-secondary">{formatValue(row.value, active)}</span>
+                            </div>
+                        ))}
+                    </div>
                 </div>
-            )}
+
+                {axisVisible && (
+                    <>
+                        {showYAxis && <span aria-hidden="true" />}
+                        <div aria-hidden="true" className="relative mt-2 h-5">
+                            {tickIndices.map((i) => (
+                                <div
+                                    key={i}
+                                    className={cx(
+                                        'absolute top-0 -translate-x-1/2 whitespace-nowrap text-xs leading-none tabular-nums',
+                                        i === active ? 'font-medium text-content-primary' : 'text-content-muted',
+                                    )}
+                                    style={{ left: `${(xOf(i) / VIEWBOX_W) * 100}%` }}
+                                >
+                                    {labels[i]}
+                                </div>
+                            ))}
+                        </div>
+                    </>
+                )}
+            </div>
 
             <p id={hintId} className="sr-only">
                 Use as setas para percorrer os pontos{onSelect ? ' e Enter para escolher um' : ''}.
             </p>
             <p className="sr-only" aria-live="polite" aria-atomic="true">
                 {focused
-                    ? `${fullLabel(active.index)}: ${name ? `${name} ` : ''}${formatValue(active.value, active.index)}${extra.map((row) => `, ${row.label} ${formatValue(row.value, active.index)}`).join('')}`
+                    ? `${fullLabel(active)}: ${rows.map((r) => `${r.name ? `${r.name} ` : ''}${formatValue(r.value, active)}`).join(', ')}${
+                          total !== null ? `, ${totalLabel} ${formatValue(total, active)}` : ''
+                      }${extra.map((row) => `, ${row.label} ${formatValue(row.value, active)}`).join('')}`
                     : ''}
             </p>
         </div>

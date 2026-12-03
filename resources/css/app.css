@@ -71,6 +71,10 @@
 		--chart-4: 37 99 235; /* #2563EB */
 		--chart-5: 13 148 136; /* #0D9488 */
 		--chart-6: 124 58 237; /* #7C3AED */
+		/* Série neutra (débito em "Gastos mensais"): bem mais escura que a série 1
+		   de qualquer paleta clara, para as duas linhas se separarem pela luz,
+		   que é o que resiste ao daltonismo. Validado nas 7 paletas. */
+		--chart-neutral: 63 63 70; /* #3F3F46 */
 		--chart-grid: rgb(24 24 27 / 0.08);
 		--chart-tick: rgb(var(--content-muted));
 		--chart-area-from: rgb(var(--chart-1) / 0.2);
@@ -163,6 +167,7 @@
 		--chart-4: 96 165 250; /* #60A5FA */
 		--chart-5: 45 212 191; /* #2DD4BF */
 		--chart-6: 167 139 250; /* #A78BFA */
+		--chart-neutral: 113 113 122; /* #71717A, mais escura que a série 1 das paletas escuras */
 		--chart-grid: rgb(255 255 255 / 0.06);
 		--chart-area-from: rgb(var(--chart-1) / 0.28);
 		--chart-area-to: rgb(var(--chart-1) / 0);
@@ -176,6 +181,12 @@
 		--panel-border: rgb(var(--chart-1) / 0.18);
 		--shadow-card: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 8px 24px rgb(0 0 0 / 0.35);
 		--shadow-pop: 0 1px 0 rgb(255 255 255 / 0.05) inset, 0 16px 40px -8px rgb(0 0 0 / 0.55);
+	}
+
+	/* Paleta Preto no claro: a série 1 já é quase preta (#1F2937), então a
+	   série neutra sobe para o cinza médio (ΔE 27 contra 9 do #3F3F46). */
+	:root[data-theme='black']:not(.dark) {
+		--chart-neutral: 113 113 122; /* #71717A */
 	}
 
 	html {
@@ -960,6 +971,25 @@
 
 	.scrollbar-custom::-webkit-scrollbar-thumb:hover {
 		background-color: rgb(var(--content-subtle));
+	}
+}
+
+/* LineChart: a linha se desenha na primeira pintura e a área aparece logo depois. */
+@keyframes lc-draw {
+	from {
+		stroke-dashoffset: 1;
+	}
+	to {
+		stroke-dashoffset: 0;
+	}
+}
+
+@keyframes lc-fade {
+	from {
+		opacity: 0;
+	}
+	to {
+		opacity: 1;
 	}
 }
 
