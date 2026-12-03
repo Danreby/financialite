@@ -38,7 +38,19 @@ jobs:
           script: |
             export PATH="/opt/cpanel/composer/bin:$HOME/bin:/usr/local/bin:/usr/bin:$PATH"
             cd "$DEPLOY_PATH"
-            git pull origin main
+
+            # O servidor espelha a main do GitHub. Um pull falha quando o
+            # histórico da main é reescrito, então o deploy busca a main e
+            # alinha a cópia a ela. Antes, para se alguém editou arquivos
+            # versionados direto no servidor, para não apagar essas mudanças.
+            # Arquivos ignorados (.env, uploads em storage) não são afetados.
+            if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
+              echo "::error::Há arquivos versionados alterados no servidor. Confira com git status antes de fazer o deploy."
+              git status --short --untracked-files=no
+              exit 1
+            fi
+            git fetch origin main
+            git reset --hard origin/main
 
             # /opt/cpanel/composer/bin only exists on some cPanel accounts.
             # When composer isn't on PATH at all, fetch a local composer.phar
