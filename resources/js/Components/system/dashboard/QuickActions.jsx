@@ -8,7 +8,7 @@ import FaturaImportModal from '@/Components/system/fatura/import/FaturaImportMod
 import { useNewTransaction } from '@/Components/system/transactions/NewTransactionProvider'
 
 const TILE =
-  'group flex min-h-[5.5rem] flex-col items-center justify-center gap-2 rounded-chip border border-line bg-surface-sunken/60 px-2 py-3 text-center ' +
+  'group flex min-h-[3.25rem] min-w-0 items-center gap-2.5 rounded-chip border border-line bg-surface-sunken/60 px-2.5 py-2 text-left ' +
   'text-[13px] font-medium leading-tight text-content-secondary transition-[background-color,border-color,color] duration-150 ease-out ' +
   'hover:border-theme-accent/40 hover:bg-theme-accent/10 hover:text-content-primary'
 
@@ -16,16 +16,17 @@ function Tile({ icon: Icon, label, ...props }) {
   const Tag = props.href ? Link : 'button'
   return (
     <Tag type={props.href ? undefined : 'button'} className={TILE} {...props}>
-      <span className="icon-chip icon-chip-accent">
+      <span className="icon-chip icon-chip-accent shrink-0">
         <Icon aria-hidden="true" />
       </span>
-      <span className="text-balance">{label}</span>
+      <span className="min-w-0 text-balance">{label}</span>
     </Tag>
   )
 }
 
 /**
- * Seis atalhos em grade 3×2, ícone em cima e o rótulo inteiro embaixo.
+ * Seis atalhos compactos, com ícone e rótulo na mesma linha: duas colunas no
+ * celular e na coluna lateral do xl, três quando o card ocupa a linha (sm a lg).
  * Despesa e entrada usam os formulários globais (NewTransactionProvider).
  */
 export default function QuickActions({ categories = [], onChanged, className = '' }) {
@@ -36,7 +37,7 @@ export default function QuickActions({ categories = [], onChanged, className = '
   return (
     <>
       <Card title="Ações rápidas" className={className}>
-        <div className="grid grid-cols-2 gap-2.5 min-[480px]:grid-cols-3 xl:grid-cols-2">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-2">
           <Tile icon={Receipt} label="Nova despesa" onClick={openNewTransaction} />
           <Tile icon={TrendingUp} label="Nova entrada" onClick={openNewIncome} />
           <Tile icon={CreditCard} label="Adicionar cartão" onClick={() => setOpen('card')} />

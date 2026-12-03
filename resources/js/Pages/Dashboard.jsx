@@ -110,23 +110,24 @@ export default function Dashboard({ bankAccounts = [], categories = [] }) {
 
         <DashboardKpis stats={stats} loading={loading} />
 
-        {/* Gráfico na largura toda. xl: atividade (8) ao lado de previsão + ações empilhadas (4). Abaixo de xl: previsão | ações, depois atividade. */}
-        <div className="grid gap-4 xl:grid-cols-12 xl:gap-5">
+        {/*
+          Uma grade só, na ordem de leitura (o DOM segue a mesma ordem):
+          1. para onde foi o dinheiro: gráfico (8) ao lado de Maiores gastos (4),
+             que muda de mês pelo clique no gráfico;
+          2. o que ainda sai: previsão, próximas contas e orçamentos (4 + 4 + 4);
+          3. o que aconteceu: atividade (8) e ações rápidas (4), que não estica;
+          4. longo prazo: saúde (7) e tendências (5).
+          Em lg os pares viram duas colunas; gráfico, atividade, ações, saúde e
+          tendências ocupam a linha (a saúde corta os rótulos em meia largura).
+        */}
+        <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-12 xl:gap-5">
           <SpendingChart
             data={stats?.monthly_summary ?? []}
             loading={loading}
             selectedMonth={dashboard.selectedMonth}
             onMonthClick={dashboard.toggleMonth}
-            className="min-w-0 xl:col-span-12"
+            className="min-w-0 lg:col-span-2 xl:col-span-8"
           />
-          <div className="grid min-w-0 gap-4 lg:grid-cols-2 xl:col-span-4 xl:col-start-9 xl:row-start-2 xl:flex xl:flex-col xl:gap-5">
-            <MonthlyForecastCard stats={stats} loading={loading} />
-            <QuickActions categories={categories} onChanged={reload} className="xl:flex-1" />
-          </div>
-          <RecentActivity transactions={transactions} loading={loading} onOpen={(tx) => setDetailItem(toDetailItem(tx))} className="min-w-0 xl:col-span-8 xl:col-start-1 xl:row-start-2" />
-        </div>
-
-        <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-3 xl:gap-5">
           <TopSpendingCategories
             stats={stats}
             monthData={dashboard.monthData}
@@ -135,8 +136,10 @@ export default function Dashboard({ bankAccounts = [], categories = [] }) {
             onSelectMonth={dashboard.selectMonth}
             loading={loading}
             monthLoading={dashboard.monthLoading}
+            className="min-w-0 xl:col-span-4"
           />
-          <BudgetProgress progress={insights?.budget_progress} loading={loading || loadingBudget} onConfigure={openBudgetForm} />
+
+          <MonthlyForecastCard stats={stats} loading={loading} className="min-w-0 xl:col-span-4" />
           <UpcomingBills
             bills={insights?.upcoming_bills ?? []}
             loading={loading}
@@ -144,12 +147,25 @@ export default function Dashboard({ bankAccounts = [], categories = [] }) {
             onEdit={(bill) => setBillForm({ open: true, bill })}
             onAdd={() => setBillForm({ open: true, bill: null })}
             onToggle={toggleBill}
+            className="min-w-0 xl:col-span-4"
           />
-        </div>
+          <BudgetProgress
+            progress={insights?.budget_progress}
+            loading={loading || loadingBudget}
+            onConfigure={openBudgetForm}
+            className="min-w-0 xl:col-span-4"
+          />
 
-        <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-12 xl:gap-5">
-          <FinancialHealthScore health={insights?.financial_health} loading={loading} className="xl:col-span-7" />
-          <SpendingTrends trends={insights?.spending_trends} loading={loading} className="xl:col-span-5" />
+          <RecentActivity
+            transactions={transactions}
+            loading={loading}
+            onOpen={(tx) => setDetailItem(toDetailItem(tx))}
+            className="min-w-0 lg:col-span-2 xl:col-span-8"
+          />
+          <QuickActions categories={categories} onChanged={reload} className="min-w-0 lg:col-span-2 xl:col-span-4 xl:self-start" />
+
+          <FinancialHealthScore health={insights?.financial_health} loading={loading} className="min-w-0 lg:col-span-2 xl:col-span-7" />
+          <SpendingTrends trends={insights?.spending_trends} loading={loading} className="min-w-0 lg:col-span-2 xl:col-span-5" />
         </div>
       </div>
 
