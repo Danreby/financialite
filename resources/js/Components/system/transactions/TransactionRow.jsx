@@ -151,11 +151,12 @@ export default function TransactionRow({ transaction, onEdit, onDelete, onShowDe
         </span>
       </div>
 
-      <div className="hidden sm:flex items-center gap-1 flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
+      <div className="hidden sm:flex items-center gap-1 flex-shrink-0 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity">
         <Tooltip label="Editar">
           <button
             type="button"
             onClick={stopAnd(onEdit)}
+            aria-label={`Editar ${title}`}
             className="rounded-lg p-1.5 text-gray-400 hover:text-gray-600 hover:bg-gray-100 dark:text-gray-500 dark:hover:text-gray-300 dark:hover:bg-white/10 transition-colors"
           >
             <EditIcon type={1} size={16} />
@@ -165,6 +166,7 @@ export default function TransactionRow({ transaction, onEdit, onDelete, onShowDe
           <button
             type="button"
             onClick={stopAnd(onDelete)}
+            aria-label={`Remover ${title}`}
             className="rounded-lg p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 dark:text-gray-500 dark:hover:text-red-400 dark:hover:bg-red-900/20 transition-colors"
           >
             <RemoveIcon type={1} size={16} />

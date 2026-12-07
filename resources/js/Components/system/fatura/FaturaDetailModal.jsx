@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from "react";
 import axios from "axios";
 import { toast } from "react-toastify";
-import { Pencil, Check, Loader2, RotateCcw } from "lucide-react";
+import { Pencil, Check, Loader2, RotateCcw, Trash2 } from "lucide-react";
 import Modal from "@/Components/common/Modal";
 import AnexoSection from "@/Components/system/anexo/AnexoSection";
 import FloatLabelField from "@/Components/common/inputs/FloatLabelField";
@@ -51,10 +51,13 @@ export default function FaturaDetailModal({
   const [isEditing, setIsEditing] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [editData, setEditData] = useState({});
+  const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   useEffect(() => {
     if (!isOpen) {
       setIsEditing(false);
+      setIsConfirmingDelete(false);
     }
   }, [isOpen]);
 
@@ -70,9 +73,62 @@ export default function FaturaDetailModal({
   }, [item]);
 
   const handleClose = useCallback(() => {
+    if (isDeleting) return;
     setIsEditing(false);
+    setIsConfirmingDelete(false);
     onClose();
-  }, [onClose]);
+  }, [onClose, isDeleting]);
+
+  const handleDelete = useCallback(async () => {
+    if (!item || isDeleting) return;
+    const realId = item.transacao_id || item.id;
+    if (!realId) return;
+
+    setIsDeleting(true);
+    toast.dismiss();
+
+    try {
+      await axios.delete(route("transacoes.destroy", realId));
+
+      const undo = async () => {
+        try {
+          await axios.post(route("transacoes.restore", realId));
+          toast.success("Transação restaurada.");
+          if (onUpdated) onUpdated();
+        } catch (error) {
+          toast.error(error.response?.data?.message || "Não deu para restaurar a transação.");
+        }
+      };
+
+      toast.success(
+        ({ closeToast }) => (
+          <div className="flex items-center justify-between gap-3">
+            <span>Transação removida.</span>
+            <button
+              type="button"
+              onClick={() => {
+                closeToast();
+                undo();
+              }}
+              className="rounded-md px-2 py-1 text-xs font-semibold underline underline-offset-2 hover:opacity-80"
+            >
+              Desfazer
+            </button>
+          </div>
+        ),
+        { autoClose: 6000 }
+      );
+
+      setIsConfirmingDelete(false);
+      onClose();
+      if (onUpdated) onUpdated();
+    } catch (error) {
+      console.error(error);
+      toast.error(error.response?.data?.message || "Erro ao remover transação.");
+    } finally {
+      setIsDeleting(false);
+    }
+  }, [item, isDeleting, onClose, onUpdated]);
 
   const handleFieldChange = useCallback((field, value) => {
     setEditData((prev) => ({ ...prev, [field]: value }));
@@ -207,15 +263,26 @@ export default function FaturaDetailModal({
         </button>
       </div>
     ) : (
+      <div className="flex items-center gap-1">
+      <button
+        type="button"
+        onClick={() => setIsConfirmingDelete(true)}
+        title="Remover transação"
+        aria-label="Remover transação"
+        className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-gray-700 hover:text-red-600 hover:border-red-300 hover:bg-red-50 dark:hover:text-red-400 dark:hover:border-red-900/60 dark:hover:bg-red-900/20 transition-colors"
+      >
+        <Trash2 className="w-3 h-3 flex-shrink-0" />
+      </button>
       <button
         type="button"
         onClick={handleStartEdit}
         title="Editar transação"
+        aria-label="Editar transação"
         className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
       >
         <Pencil className="w-3 h-3 flex-shrink-0" />
-        {/* <span className="hidden sm:inline">Editar</span> */}
       </button>
+      </div>
     )
   ) : null;
 
@@ -329,13 +396,13 @@ export default function FaturaDetailModal({
 
             <FloatLabelSelect
               id="fdt_bank"
-              label="Conta / Banco"
+              label="Cartão"
               value={editData.bank_user_id || ""}
               onChange={(e) =>
                 handleFieldChange("bank_user_id", e.target.value)
               }
             >
-              <option value="">Sem conta vinculada</option>
+              <option value="">Sem cartão</option>
               {bankAccounts.map((acc) => (
                 <option key={acc.id} value={acc.id}>
                   {acc.name}
@@ -451,7 +518,7 @@ export default function FaturaDetailModal({
 
             <div className="space-y-0.5">
               <p className="text-[10px] sm:text-sm font-medium uppercase tracking-wide text-gray-600 dark:text-gray-400">
-                Banco
+                Cartão
               </p>
               <p className="text-xs sm:text-sm md:text-base truncate">
                 {bank_name || "-"}
@@ -523,6 +590,44 @@ export default function FaturaDetailModal({
               <p className="text-xs sm:text-sm md:text-base">Transação única.</p>
             )}
           </div>
+
+          {isConfirmingDelete && (
+            <div
+              role="alertdialog"
+              aria-labelledby="fdt_delete_title"
+              className="rounded-xl border border-red-200 bg-red-50 p-3 sm:p-4 dark:border-red-900/50 dark:bg-red-950/30"
+            >
+              <p id="fdt_delete_title" className="text-sm font-semibold text-red-700 dark:text-red-300">
+                Remover esta transação?
+              </p>
+              <p className="mt-1 text-xs sm:text-sm text-red-700/80 dark:text-red-300/80">
+                {hasInstallments
+                  ? `A compra inteira sai das faturas, com as ${totalInstallmentsNumber} parcelas.`
+                  : "Ela sai das faturas e dos relatórios."}{" "}
+                Dá para desfazer logo depois.
+              </p>
+              <div className="mt-3 flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setIsConfirmingDelete(false)}
+                  disabled={isDeleting}
+                  className="rounded-lg px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-white/70 dark:text-gray-200 dark:hover:bg-white/10 disabled:opacity-50"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="button"
+                  onClick={handleDelete}
+                  disabled={isDeleting}
+                  autoFocus
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-red-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-60"
+                >
+                  {isDeleting && <Loader2 className="w-4 h-4 animate-spin" />}
+                  {isDeleting ? "Removendo…" : "Remover"}
+                </button>
+              </div>
+            </div>
+          )}
 
           {realTransacaoId && (
             <div className="pt-2 sm:pt-3 border-t border-gray-100 dark:border-gray-700">

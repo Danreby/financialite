@@ -90,8 +90,10 @@ function niceScale(min, max, count) {
  * Movimento: na primeira pintura as linhas se desenham e a área aparece; quando
  * os dados ou as séries visíveis mudam, pontos e escala deslizam até os novos
  * valores. Tudo desliga com prefers-reduced-motion ou animated={false}.
- * A dica fica sempre visível: no ponto de descanso (o último ou o marcado) e
- * segue o cursor, o dedo ou as setas. Teclado: setas, Home e End.
+ * A dica, o cursor e os pontos aparecem só com o mouse (ou o dedo) sobre o
+ * gráfico ou com foco de teclado, e seguem o cursor ou as setas. Fora disso
+ * fica só a linha, mais a guia tracejada do mês marcado. Teclado: setas, Home
+ * e End.
  */
 export default function LineChart({
     series: seriesProp,
@@ -255,6 +257,8 @@ export default function LineChart({
     if (!hasPoints) return null;
 
     const active = clamp(activeIndex, 0, count - 1);
+    // Dica, cursor e pontos só aparecem com o mouse em cima ou com foco de teclado.
+    const engaged = hovering || focused;
     const activeX = xOf(active);
     const visibleDrawn = drawn.filter((s) => !s.hidden);
     const activeYs = visibleDrawn.map((s) => s.pts[active]?.y ?? baseY);
@@ -396,7 +400,7 @@ export default function LineChart({
                                     y={0}
                                     width={VIEWBOX_W}
                                     height={viewH}
-                                    style={{ transform: `scaleX(${activeXPct})`, transformOrigin: 'left center', transition: `transform ${transition}` }}
+                                    style={{ transform: `scaleX(${engaged ? activeXPct : 1})`, transformOrigin: 'left center', transition: `transform ${transition}` }}
                                 />
                             </clipPath>
                         </defs>
@@ -450,7 +454,7 @@ export default function LineChart({
                     <div
                         aria-hidden="true"
                         className="pointer-events-none absolute left-0 rounded-full bg-line-strong"
-                        style={{ width: CURSOR_WIDTH, top: guideTop, height: guideHeight, transform: `translate3d(${cursorPx - CURSOR_WIDTH / 2}px, 0, 0)`, ...move }}
+                        style={{ width: CURSOR_WIDTH, top: guideTop, height: guideHeight, transform: `translate3d(${cursorPx - CURSOR_WIDTH / 2}px, 0, 0)`, opacity: engaged ? 1 : 0, ...move }}
                     />
                     {showDot &&
                         visibleDrawn.map((s) => (
@@ -462,6 +466,7 @@ export default function LineChart({
                                     background: s.color,
                                     transform: `translate3d(${cursorPx - 6}px, ${pxOfY(s.pts[active]?.y ?? baseY) - 6}px, 0)`,
                                     boxShadow: DOT_SHADOW,
+                                    opacity: engaged ? 1 : 0,
                                     ...move,
                                 }}
                             />
@@ -474,6 +479,7 @@ export default function LineChart({
                             transform: tooltipOnLeft
                                 ? `translate3d(calc(${cursorPx}px - 100% - 14px), ${tipTop}px, 0)`
                                 : `translate3d(${cursorPx + 14}px, ${tipTop}px, 0)`,
+                            opacity: engaged ? 1 : 0,
                             ...move,
                         }}
                     >
@@ -511,7 +517,7 @@ export default function LineChart({
                                     key={i}
                                     className={cx(
                                         'absolute top-0 -translate-x-1/2 whitespace-nowrap text-xs leading-none tabular-nums',
-                                        i === active ? 'font-medium text-content-primary' : 'text-content-muted',
+                                        engaged && i === active ? 'font-medium text-content-primary' : 'text-content-muted',
                                     )}
                                     style={{ left: `${(xOf(i) / VIEWBOX_W) * 100}%` }}
                                 >

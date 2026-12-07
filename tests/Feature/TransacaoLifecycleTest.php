@@ -176,4 +176,51 @@ class TransacaoLifecycleTest extends TestCase
 
         $this->assertSame(0, Transacao::count());
     }
+
+    private function otherCard(int $closingDay, int $dueDay): CardUser
+    {
+        return CardUser::create([
+            'card_id' => Card::create(['name' => 'Cartão Verde'])->id,
+            'user_id' => $this->user->id,
+            'closing_day' => $closingDay,
+            'due_day' => $dueDay,
+        ]);
+    }
+
+    #[DataProvider('sides')]
+    public function test_moving_a_purchase_to_another_card_follows_the_new_closing_day(string $side): void
+    {
+        $transacao = $this->create($side);
+        // O cartão novo fecha no dia 25: a compra do dia 20 entra na fatura de setembro.
+        $verde = $this->otherCard(25, 2);
+
+        $this->as($side)->putJson($this->url($side, '/'.$transacao->id), ['bank_user_id' => $verde->id])
+            ->assertOk()
+            ->assertJsonPath('bank_user_id', $verde->id);
+
+        $this->assertSame(
+            [[1, '2026-09', '33.34'], [2, '2026-10', '33.33'], [3, '2026-11', '33.33']],
+            $this->schedule($transacao)
+        );
+        $this->assertSame(
+            ['2026-09-02', '2026-10-02', '2026-11-02'],
+            $transacao->parcelas()->orderBy('installment_number')->get()->map(fn ($p) => $p->due_date->toDateString())->all()
+        );
+    }
+
+    #[DataProvider('sides')]
+    public function test_moving_a_purchase_to_another_card_keeps_paid_parcelas_paid(string $side): void
+    {
+        $transacao = $this->create($side);
+        $transacao->parcelas()->where('installment_number', 1)->update(['status' => 'paid', 'paid_date' => '2026-09-20']);
+        $verde = $this->otherCard(25, 2);
+
+        $this->as($side)->putJson($this->url($side, '/'.$transacao->id), ['bank_user_id' => $verde->id])->assertOk();
+
+        $this->assertSame(
+            ['paid', 'pending', 'pending'],
+            $transacao->parcelas()->orderBy('installment_number')->get()->map(fn ($p) => $p->status->value)->all()
+        );
+        $this->assertSame(3, $transacao->parcelas()->count());
+    }
 }
