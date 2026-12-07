@@ -316,10 +316,11 @@ export default function EditTransactionModal({
           )}
 
           <div className="flex flex-col gap-1">
-            {/* <label className="text-sm font-medium text-gray-700 dark:text-gray-200">
+            <label htmlFor="edit_category_id" className="text-xs font-medium text-gray-600 dark:text-gray-300">
               Categoria
-            </label> */}
+            </label>
             <select
+              id="edit_category_id"
               value={categoryId}
               onChange={(e) => setCategoryId(e.target.value)}
               className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm md:text-base shadow-sm dark:border-gray-700 dark:bg-[#0f0f0f] dark:text-gray-100"
@@ -334,15 +335,16 @@ export default function EditTransactionModal({
           </div>
 
           <div className="flex flex-col gap-1">
-            {/* <label className="text-sm font-medium text-gray-700 dark:text-gray-200">
-              Conta / Banco
-            </label> */}
+            <label htmlFor="edit_bank_user_id" className="text-xs font-medium text-gray-600 dark:text-gray-300">
+              Cartão
+            </label>
             <select
+              id="edit_bank_user_id"
               value={bankUserId}
               onChange={(e) => setBankUserId(e.target.value)}
               className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm md:text-base shadow-sm dark:border-gray-700 dark:bg-[#0f0f0f] dark:text-gray-100"
             >
-              <option value="">Sem conta vinculada</option>
+              <option value="">Sem cartão</option>
               {bankAccounts.map((account) => (
                 <option key={account.id} value={account.id}>
                   {account.name}
