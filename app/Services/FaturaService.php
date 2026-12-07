@@ -85,8 +85,11 @@ class FaturaService implements FaturaServiceInterface
             $oldInstallments = (int) $fatura->total_installments;
             $wasPaid = $fatura->paid_date !== null;
             $wasRecurring = (bool) $fatura->is_recurring;
+            $oldBankUserId = $fatura->bank_user_id;
 
             $fatura->update($data);
+            // A relação carregada ainda aponta para o cartão antigo.
+            $fatura->unsetRelation('bankUser');
 
             if ($fatura->is_recurring) {
                 $fatura->total_installments = 1;
@@ -101,6 +104,8 @@ class FaturaService implements FaturaServiceInterface
             if ($oldAmountCents !== $newAmountCents || $oldInstallments !== $newInstallments) {
                 $fatura->parcelas()->delete();
                 $this->createParcelas($fatura);
+            } elseif ($oldBankUserId !== $fatura->bank_user_id) {
+                $this->rescheduleParcelas($fatura);
             }
 
             if ($wasPaid && $fatura->paid_date === null && ! $wasRecurring) {
@@ -250,6 +255,30 @@ class FaturaService implements FaturaServiceInterface
         }
 
         return $parcelas;
+    }
+
+    /**
+     * Recalcula mês de fatura e vencimento das parcelas pelo cartão atual, sem
+     * mexer em valor nem em status. Usado quando a compra muda de cartão: a
+     * parcela que já foi paga continua paga, só passa para a fatura certa.
+     */
+    private function rescheduleParcelas(Transacao $transacao): void
+    {
+        if ($transacao->is_recurring) {
+            return;
+        }
+
+        if (max((int) $transacao->total_installments, 1) === 1) {
+            $transacao->parcelas()->update(['month_key' => $this->billing->resolveBillingMonthKey($transacao)]);
+
+            return;
+        }
+
+        foreach ($this->buildInstallmentSchedule($transacao) as $row) {
+            $transacao->parcelas()
+                ->where('installment_number', $row['installment_number'])
+                ->update(['month_key' => $row['month_key'], 'due_date' => $row['due_date']]);
+        }
     }
 
     public function deleteForUser(Transacao $fatura): bool
