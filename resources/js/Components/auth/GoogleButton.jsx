@@ -1,7 +1,7 @@
 import React from 'react'
 
 const GoogleLogo = () => (
-  <svg className="w-6 h-6" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+  <svg className="h-[18px] w-[18px] shrink-0" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
     <path
       d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 01-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"
       fill="#4285F4"
@@ -22,64 +22,62 @@ const GoogleLogo = () => (
 )
 
 /**
- * Moldura redonda do login com Google. O botão clicável é o oficial do Google,
- * desenhado pelo useGoogleAuth dentro de `containerRef`. Enquanto ele carrega
- * aparece só o logo; se o Google não carregar, o logo vira um botão que explica
- * o problema.
+ * Botão de login com Google na largura da coluna. O botão clicável é o oficial
+ * do Google, desenhado pelo useGoogleAuth dentro de `containerRef` (pílula
+ * escura, 44px). Enquanto ele carrega aparece uma pílula do mesmo tamanho com o
+ * mesmo texto, para a página não pular; se o Google não carregar, essa pílula
+ * vira um botão que explica o problema.
  */
 export default function GoogleButton({
   containerRef,
   status = 'loading',
   isLoading = false,
   disabled = false,
-  label = 'Continuar com Google',
+  label = 'Fazer login com o Google',
   onUnavailable,
   className = '',
 }) {
   const ready = status === 'ready'
+  const placeholder =
+    'inline-flex h-11 w-full items-center justify-center gap-2.5 rounded-full border border-white/10 bg-[#131314] px-4 text-sm font-medium text-[#e3e3e3]'
 
   return (
-    <div
-      role="group"
-      aria-label={label}
-      title={label}
-      aria-busy={isLoading || status === 'loading' || undefined}
-      className={`neu-surface neu-outset relative inline-flex h-14 w-14 items-center justify-center rounded-full ${className}`}
-    >
+    <div className={`relative h-11 w-full max-w-[400px] ${className}`} aria-busy={isLoading || status === 'loading' || undefined}>
       <div
         ref={containerRef}
-        className={ready ? 'flex items-center justify-center' : 'pointer-events-none absolute opacity-0'}
+        className={`flex h-11 w-full items-center justify-center ${ready ? '' : 'pointer-events-none absolute inset-0 opacity-0'}`}
       />
 
       {status === 'loading' && (
-        <span aria-hidden="true" className="absolute inset-0 inline-flex items-center justify-center opacity-60">
+        <div aria-hidden="true" className={`${placeholder} absolute inset-0 animate-pulse`}>
           <GoogleLogo />
-        </span>
+          <span>{label}</span>
+        </div>
       )}
 
       {status === 'error' && (
         <button
           type="button"
           onClick={onUnavailable}
-          aria-label={label}
-          className="absolute inset-0 inline-flex items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
+          className={`${placeholder} absolute inset-0 transition-colors hover:bg-[#1f1f20] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[#1e1b1e]`}
         >
           <GoogleLogo />
+          <span>{label}</span>
         </button>
       )}
 
       {(isLoading || (disabled && ready)) && (
-        <span className="absolute inset-0 z-10 inline-flex items-center justify-center rounded-full bg-[#1e1b1e]/80">
+        <div className="absolute inset-0 z-10 inline-flex items-center justify-center gap-2 rounded-full bg-[#131314]/90 text-sm text-[#e3e3e3]">
           {isLoading && (
             <>
-              <svg className="h-5 w-5 animate-spin text-gray-300" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <svg className="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                 <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
               </svg>
-              <span className="sr-only">Conectando com o Google</span>
+              <span role="status">Conectando com o Google…</span>
             </>
           )}
-        </span>
+        </div>
       )}
     </div>
   )

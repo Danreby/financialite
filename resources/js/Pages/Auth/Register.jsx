@@ -35,7 +35,7 @@ export default function Register() {
 
   const [showPassword, setShowPassword] = useState(false)
   const [showPasswordConfirmation, setShowPasswordConfirmation] = useState(false)
-  const { containerRef: googleContainerRef, isLoading: googleLoading, status: googleStatus, reportUnavailable } = useGoogleAuth('login')
+  const { containerRef: googleContainerRef, isLoading: googleLoading, status: googleStatus, reportUnavailable } = useGoogleAuth('register')
   const { isGoogleOnly, isDuplicateGoogle, isDuplicateEmail, emailMessage, humanizeError } = useAuthErrors(errors)
 
   const emailHasInlineAlert = isDuplicateGoogle || isDuplicateEmail
@@ -89,12 +89,14 @@ export default function Register() {
             status={googleStatus}
             onUnavailable={reportUnavailable}
             isLoading={googleLoading}
-            label="Cadastrar com Google"
+            label="Inscrever-se no Google"
             disabled={processing}
           />
 
-          <p className="text-gray-400 text-sm mt-6 mb-7 font-medium opacity-80">
-            ou use seus dados
+          <p className="my-7 flex w-full items-center gap-3 text-xs font-medium text-gray-400">
+            <span aria-hidden="true" className="h-px flex-1 bg-white/10" />
+            <span>ou use seus dados</span>
+            <span aria-hidden="true" className="h-px flex-1 bg-white/10" />
           </p>
 
           <motion.form

@@ -64,6 +64,13 @@ function errorMessage(error) {
  * status: 'loading' | 'ready' | 'error' (script do Google não carregou ou
  * falta o Client ID).
  */
+// Texto que o próprio Google escreve no botão, por tela.
+const BUTTON_TEXT = {
+    login: 'signin_with',
+    register: 'signup_with',
+    link: 'continue_with',
+};
+
 export default function useGoogleAuth(mode = 'login') {
     const [isLoading, setIsLoading] = useState(false);
     const [status, setStatus] = useState(GOOGLE_CLIENT_ID ? 'loading' : 'error');
@@ -88,11 +95,16 @@ export default function useGoogleAuth(mode = 'login') {
         if (!container) return;
 
         container.replaceChildren();
+        // Botão completo, com o texto, na largura da coluna (o Google aceita até 400px).
         window.google.accounts.id.renderButton(container, {
-            type: 'icon',
-            shape: 'circle',
+            type: 'standard',
+            shape: 'pill',
             size: 'large',
             theme: 'filled_black',
+            text: BUTTON_TEXT[modeRef.current] ?? BUTTON_TEXT.login,
+            logo_alignment: 'center',
+            locale: 'pt-BR',
+            width: Math.min(400, Math.max(200, Math.floor(container.clientWidth))),
             click_listener: () => setIsLoading(true),
         });
         setStatus('ready');
@@ -112,7 +124,7 @@ export default function useGoogleAuth(mode = 'login') {
             const endpoint = modeRef.current === 'link' ? route('google.link') : route('google.token');
             const { data } = await axios.post(endpoint, { credential: response.credential });
 
-            if (modeRef.current === 'login' && data?.redirect) {
+            if (modeRef.current !== 'link' && data?.redirect) {
                 toast.success('Login com Google realizado!');
                 window.location.href = data.redirect;
                 return;
