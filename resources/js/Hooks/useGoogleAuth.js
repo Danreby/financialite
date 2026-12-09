@@ -32,41 +32,84 @@ function loadGsi() {
     return gsiLoadPromise;
 }
 
+function errorMessage(error) {
+    const status = error?.response?.status;
+    const backendMsg = error?.response?.data?.message;
+
+    if (backendMsg) return backendMsg;
+    if (status === 401 || status === 403) return 'Não foi possível autenticar com o Google. Tente novamente.';
+    if (status === 409) return 'Este email do Google já está vinculado a outra conta.';
+    if (status === 422) {
+        const errors = error?.response?.data?.errors;
+        return (errors && Object.values(errors).flat()[0]) || 'Dados inválidos recebidos do Google.';
+    }
+    if (status >= 500) return 'Erro no servidor. Tente novamente mais tarde.';
+    if (error?.message?.includes('Network Error') || error?.message?.includes('timeout')) {
+        return 'Erro de conexão. Verifique sua internet e tente novamente.';
+    }
+    return error?.message || 'Erro ao conectar com o Google.';
+}
+
+/**
+ * Login e vínculo com Google pelo Google Identity Services.
+ *
+ * O botão oficial do Google é desenhado dentro de `containerRef` e recebe o
+ * clique de verdade da pessoa. Não dá para clicar nele por código: o Google
+ * desenha o botão dentro de um iframe de outro domínio, e o navegador só abre
+ * a janela de login a partir de um clique real.
+ *
+ * Cada nonce vale para uma única tentativa: depois de cada resposta o hook
+ * busca outro no servidor e desenha o botão de novo com ele.
+ *
+ * status: 'loading' | 'ready' | 'error' (script do Google não carregou ou
+ * falta o Client ID).
+ */
 export default function useGoogleAuth(mode = 'login') {
     const [isLoading, setIsLoading] = useState(false);
+    const [status, setStatus] = useState(GOOGLE_CLIENT_ID ? 'loading' : 'error');
     const containerRef = useRef(null);
-    const initializedRef = useRef(false);
     const modeRef = useRef(mode);
     modeRef.current = mode;
+    const handleCredentialRef = useRef(null);
+    const submittingRef = useRef(false);
 
-    // Cada nonce vale para uma única tentativa. Busca um novo no servidor e
-    // reinicializa o Google Identity Services com ele.
-    const initializeWithNonce = useCallback(async (callback) => {
+    const renderButton = useCallback(async () => {
         const { data } = await axios.get(route('google.nonce'));
 
         window.google.accounts.id.initialize({
             client_id: GOOGLE_CLIENT_ID,
-            callback,
+            callback: (response) => handleCredentialRef.current?.(response),
             ux_mode: 'popup',
             auto_select: false,
             nonce: data.nonce,
         });
+
+        const container = containerRef.current;
+        if (!container) return;
+
+        container.replaceChildren();
+        window.google.accounts.id.renderButton(container, {
+            type: 'icon',
+            shape: 'circle',
+            size: 'large',
+            theme: 'filled_black',
+            click_listener: () => setIsLoading(true),
+        });
+        setStatus('ready');
     }, []);
 
-    const handleCredentialResponseRef = useRef(null);
-
-    const handleCredentialResponse = useCallback(async (response) => {
+    const handleCredential = useCallback(async (response) => {
         if (!response?.credential) {
             setIsLoading(false);
             toast.error('Nenhuma credencial recebida do Google.');
             return;
         }
 
-        try {
-            const endpoint = modeRef.current === 'link'
-                ? route('google.link')
-                : route('google.token');
+        setIsLoading(true);
+        submittingRef.current = true;
 
+        try {
+            const endpoint = modeRef.current === 'link' ? route('google.link') : route('google.token');
             const { data } = await axios.post(endpoint, { credential: response.credential });
 
             if (modeRef.current === 'login' && data?.redirect) {
@@ -80,92 +123,41 @@ export default function useGoogleAuth(mode = 'login') {
                 router.reload({ only: ['auth'] });
             }
         } catch (error) {
-            const status = error?.response?.status;
-            const backendMsg = error?.response?.data?.message;
-
-            let msg;
-            if (backendMsg) {
-                msg = backendMsg;
-            } else if (status === 401 || status === 403) {
-                msg = 'Não foi possível autenticar com o Google. Tente novamente.';
-            } else if (status === 409) {
-                msg = 'Este email do Google já está vinculado a outra conta.';
-            } else if (status === 422) {
-                const firstError = error?.response?.data?.errors
-                    ? Object.values(error.response.data.errors).flat()[0]
-                    : null;
-                msg = firstError ?? 'Dados inválidos recebidos do Google.';
-            } else if (status >= 500) {
-                msg = 'Erro no servidor. Tente novamente mais tarde.';
-            } else if (error?.message?.includes('Network Error') || error?.message?.includes('timeout')) {
-                msg = 'Erro de conexão. Verifique sua internet e tente novamente.';
-            } else {
-                msg = error?.message || 'Erro ao conectar com o Google.';
-            }
-
-            toast.error(msg);
+            toast.error(errorMessage(error));
         } finally {
+            submittingRef.current = false;
             setIsLoading(false);
             // O nonce foi consumido (com sucesso ou não): renova para a próxima tentativa.
-            initializeWithNonce((r) => handleCredentialResponseRef.current?.(r)).catch(() => {});
+            renderButton().catch(() => setStatus('error'));
         }
-    }, [initializeWithNonce]);
+    }, [renderButton]);
 
-    handleCredentialResponseRef.current = handleCredentialResponse;
-
-    // Pre-renders Google's own sign-in button into an off-screen container as
-    // soon as the page loads. Doing this ahead of time (instead of reacting to
-    // the async One Tap "not displayed" notification) means our custom
-    // button's onClick can forward a *synchronous* click to it, which keeps
-    // the browser's user-activation/popup permission intact. Browsers with
-    // stricter popup-trust rules (Firefox and forks like Zen) reject popups
-    // opened from a click that happens after an async gap, which is why the
-    // previous "click a hidden button inside the prompt() callback" approach
-    // worked in Chromium browsers but silently failed there.
-    const setupGoogle = useCallback(async () => {
-        if (!GOOGLE_CLIENT_ID) return;
-
-        try {
-            await loadGsi();
-            if (!window.google?.accounts?.id) return;
-
-            if (!initializedRef.current) {
-                initializedRef.current = true;
-                try {
-                    await initializeWithNonce((r) => handleCredentialResponseRef.current?.(r));
-                } catch (error) {
-                    initializedRef.current = false;
-                    throw error;
-                }
-            }
-
-            if (containerRef.current && !containerRef.current.hasChildNodes()) {
-                window.google.accounts.id.renderButton(containerRef.current, {
-                    type: 'standard',
-                    size: 'large',
-                    width: 240,
-                });
-            }
-        } catch (error) {
-            if (error?.message === 'Falha ao carregar o Google Sign-In.') {
-                // triggerGoogleLogin() surfaces this failure when the user clicks.
-                return;
-            }
-            toast.error('Não foi possível iniciar o login com Google. Recarregue a página.');
-        }
-    }, [initializeWithNonce]);
+    handleCredentialRef.current = handleCredential;
 
     useEffect(() => {
-        setupGoogle();
-    }, [setupGoogle]);
+        if (!GOOGLE_CLIENT_ID) return undefined;
+        let cancelled = false;
 
-    // The Google popup gives us no direct "closed/cancelled" event in this
-    // flow, so treat regaining window focus as a signal the popup is gone and
-    // clear a stuck spinner if no credential arrived shortly after.
+        loadGsi()
+            .then(() => {
+                if (cancelled || !window.google?.accounts?.id) return undefined;
+                return renderButton();
+            })
+            .catch(() => {
+                if (!cancelled) setStatus('error');
+            });
+
+        return () => {
+            cancelled = true;
+        };
+    }, [renderButton]);
+
+    // O Google não avisa quando a janela de login é fechada sem escolher conta.
+    // Ao voltar o foco para a página, some com o indicador se nada chegou.
     useEffect(() => {
         const onFocus = () => {
             window.setTimeout(() => {
-                setIsLoading((prev) => (prev ? false : prev));
+                if (!submittingRef.current) setIsLoading(false);
             }, 1500);
         };
 
@@ -173,27 +165,13 @@ export default function useGoogleAuth(mode = 'login') {
         return () => window.removeEventListener('focus', onFocus);
     }, []);
 
-    const triggerGoogleLogin = useCallback(() => {
-        if (isLoading) return;
+    const reportUnavailable = useCallback(() => {
+        toast.error(
+            GOOGLE_CLIENT_ID
+                ? 'Não foi possível carregar o login com Google. Recarregue a página.'
+                : 'Login com Google não está configurado.'
+        );
+    }, []);
 
-        if (!GOOGLE_CLIENT_ID) {
-            toast.error('Google Client ID não configurado.');
-            return;
-        }
-
-        const realButton = containerRef.current?.querySelector('div[role="button"]');
-
-        if (!realButton) {
-            if (!initializedRef.current) {
-                setupGoogle();
-            }
-            toast.error('Google Sign-In ainda está carregando. Tente novamente em instantes.');
-            return;
-        }
-
-        setIsLoading(true);
-        realButton.click();
-    }, [isLoading, setupGoogle]);
-
-    return { triggerGoogleLogin, isLoading, containerRef };
+    return { containerRef, isLoading, status, reportUnavailable };
 }

@@ -38,7 +38,7 @@ export default function Login({ status, canResetPassword }) {
 
   const [showPassword, setShowPassword] = useState(false)
   const googleButtonRef = useRef(null)
-  const { triggerGoogleLogin, isLoading: googleLoading, containerRef: googleContainerRef } = useGoogleAuth('login')
+  const { containerRef: googleContainerRef, isLoading: googleLoading, status: googleStatus, reportUnavailable } = useGoogleAuth('login')
   const { isGoogleOnly, isThrottle, emailMessage, humanizeError } = useAuthErrors(errors)
 
   useEffect(() => {
@@ -89,11 +89,12 @@ export default function Login({ status, canResetPassword }) {
 
           <div ref={googleButtonRef}>
             <GoogleButton
-              onClick={triggerGoogleLogin}
+              containerRef={googleContainerRef}
+              status={googleStatus}
+              onUnavailable={reportUnavailable}
               isLoading={googleLoading}
               label="Entrar com Google"
               disabled={processing}
-              containerRef={googleContainerRef}
             />
           </div>
 
