@@ -14,7 +14,7 @@ export default function GoogleSettingsCard({ itemVariants }) {
   const avatar = auth.user?.avatar
 
   const [unlinking, setUnlinking] = useState(false)
-  const { triggerGoogleLogin, isLoading: linking, containerRef: googleContainerRef } = useGoogleAuth('link')
+  const { containerRef: googleContainerRef, isLoading: linking, status: googleStatus, reportUnavailable } = useGoogleAuth('link')
 
   const handleUnlink = async () => {
     if (!hasPassword) {
@@ -167,10 +167,11 @@ export default function GoogleSettingsCard({ itemVariants }) {
 
           <div className="pt-2">
             <GoogleButton
-              onClick={triggerGoogleLogin}
+              containerRef={googleContainerRef}
+              status={googleStatus}
+              onUnavailable={reportUnavailable}
               isLoading={linking}
               label="Vincular conta Google"
-              containerRef={googleContainerRef}
             />
           </div>
         </motion.div>

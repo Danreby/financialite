@@ -35,7 +35,7 @@ export default function Register() {
 
   const [showPassword, setShowPassword] = useState(false)
   const [showPasswordConfirmation, setShowPasswordConfirmation] = useState(false)
-  const { triggerGoogleLogin, isLoading: googleLoading } = useGoogleAuth('login')
+  const { containerRef: googleContainerRef, isLoading: googleLoading, status: googleStatus, reportUnavailable } = useGoogleAuth('login')
   const { isGoogleOnly, isDuplicateGoogle, isDuplicateEmail, emailMessage, humanizeError } = useAuthErrors(errors)
 
   const emailHasInlineAlert = isDuplicateGoogle || isDuplicateEmail
@@ -85,7 +85,9 @@ export default function Register() {
           <p className="text-gray-400 text-sm mb-8">Cadastre-se para começar</p>
 
           <GoogleButton
-            onClick={triggerGoogleLogin}
+            containerRef={googleContainerRef}
+            status={googleStatus}
+            onUnavailable={reportUnavailable}
             isLoading={googleLoading}
             label="Cadastrar com Google"
             disabled={processing}
