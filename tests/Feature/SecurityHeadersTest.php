@@ -134,4 +134,10 @@ class SecurityHeadersTest extends TestCase
 
         $this->assertStringContainsString('https://*.googleusercontent.com', $this->get('/login')->headers->get('Content-Security-Policy'));
     }
+
+    public function test_opener_policy_keeps_the_google_login_popup_connected(): void
+    {
+        // Com same-origin o popup do Google perde a janela que o abriu e fica em branco.
+        $this->get('/login')->assertHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
+    }
 }

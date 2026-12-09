@@ -171,7 +171,7 @@ export default function GoogleSettingsCard({ itemVariants }) {
               status={googleStatus}
               onUnavailable={reportUnavailable}
               isLoading={linking}
-              label="Vincular conta Google"
+              label="Continuar com o Google"
             />
           </div>
         </motion.div>

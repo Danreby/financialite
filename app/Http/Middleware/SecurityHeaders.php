@@ -30,7 +30,10 @@ class SecurityHeaders
 
         $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
         $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), interest-cohort=()');
-        $response->headers->set('Cross-Origin-Opener-Policy', 'same-origin');
+        // same-origin-allow-popups, não same-origin: o login com Google abre um
+        // popup que devolve a credencial para esta janela. Com same-origin o
+        // navegador corta essa ligação e o popup fica em branco.
+        $response->headers->set('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
         $response->headers->set('Cross-Origin-Resource-Policy', 'same-origin');
         $response->headers->set('X-Permitted-Cross-Domain-Policies', 'none');
         $response->headers->set('X-DNS-Prefetch-Control', 'off');

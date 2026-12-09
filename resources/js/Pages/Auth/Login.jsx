@@ -87,19 +87,21 @@ export default function Login({ status, canResetPassword }) {
             Entrar
           </h1>
 
-          <div ref={googleButtonRef}>
+          <div ref={googleButtonRef} className="flex w-full justify-center">
             <GoogleButton
               containerRef={googleContainerRef}
               status={googleStatus}
               onUnavailable={reportUnavailable}
               isLoading={googleLoading}
-              label="Entrar com Google"
+              label="Fazer login com o Google"
               disabled={processing}
             />
           </div>
 
-          <p className="text-gray-400 text-sm mt-6 mb-7 font-medium opacity-80">
-            ou use sua conta
+          <p className="my-7 flex w-full items-center gap-3 text-xs font-medium text-gray-400">
+            <span aria-hidden="true" className="h-px flex-1 bg-white/10" />
+            <span>ou use sua conta</span>
+            <span aria-hidden="true" className="h-px flex-1 bg-white/10" />
           </p>
 
           <motion.form
