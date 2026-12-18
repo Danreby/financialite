@@ -103,6 +103,8 @@ export default function SpendingChart({ data: allMonths = [], loading = false, s
     [credit, debit, shown],
   )
   const selectedIndex = selectedMonth ? data.findIndex((m) => m.month_key === selectedMonth) : -1
+  // Mês escolhido em Maiores gastos que ficou de fora ao voltar para 6 meses.
+  const selectedOutside = selectedMonth && selectedIndex < 0 ? allMonths.find((m) => m.month_key === selectedMonth) : null
   const visibleNames = SERIES.filter((s) => shown[s.key]).map((s) => s.name.toLowerCase()).join(' e ')
 
   const toggle = useCallback((key) => {
@@ -142,7 +144,9 @@ export default function SpendingChart({ data: allMonths = [], loading = false, s
             <p className="text-xs text-content-muted">
               {selectedIndex >= 0
                 ? `${data[selectedIndex].month_label} em Maiores gastos. Clique de novo para voltar ao mês atual.`
-                : 'Clique num mês para ver os maiores gastos dele.'}
+                : selectedOutside
+                  ? `${selectedOutside.month_label} em Maiores gastos, fora deste período.`
+                  : 'Clique num mês para ver os maiores gastos dele.'}
             </p>
           </div>
           <LineChart
