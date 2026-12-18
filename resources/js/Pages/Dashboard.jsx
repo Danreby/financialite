@@ -108,12 +108,15 @@ export default function Dashboard({ bankAccounts = [], categories = [] }) {
           }
         />
 
+        {/* Atalhos logo abaixo do título: o primeiro bloco que se vê. */}
+        <QuickActions categories={categories} onChanged={reload} className="-mt-1" />
+
         <DashboardKpis stats={stats} loading={loading} />
 
         {/*
           Duas colunas independentes no xl, cada card na altura do próprio
           conteúdo (antes as linhas da grade esticavam cards meio vazios):
-          - principal (8): gráfico, atividade, orçamentos, saúde e atalhos;
+          - principal (8): gráfico, atividade, orçamentos e saúde;
           - lateral (4): Maiores gastos ao lado do gráfico que escolhe o mês,
             depois previsão, próximas contas e tendências.
           Abaixo do xl as colunas viram `contents` e a ordem (order-*) segue a
@@ -145,9 +148,8 @@ export default function Dashboard({ bankAccounts = [], categories = [] }) {
             <FinancialHealthScore
               health={insights?.financial_health}
               loading={loading}
-              className="order-9 min-w-0 lg:col-span-2 xl:order-none"
+              className="order-8 min-w-0 lg:col-span-2 xl:order-none"
             />
-            <QuickActions categories={categories} onChanged={reload} className="order-8 min-w-0 xl:order-none" />
           </div>
 
           <div className="contents xl:col-span-4 xl:flex xl:min-w-0 xl:flex-col xl:gap-5">
@@ -171,7 +173,7 @@ export default function Dashboard({ bankAccounts = [], categories = [] }) {
               onToggle={toggleBill}
               className="order-4 min-w-0 xl:order-none"
             />
-            <SpendingTrends trends={insights?.spending_trends} loading={loading} className="order-7 min-w-0 xl:order-none" />
+            <SpendingTrends trends={insights?.spending_trends} loading={loading} className="order-7 min-w-0 lg:col-span-2 xl:order-none" />
           </div>
         </div>
       </div>

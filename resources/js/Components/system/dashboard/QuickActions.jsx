@@ -1,51 +1,50 @@
 import { useState } from 'react'
 import { Link, router } from '@inertiajs/react'
-import { CalendarRange, CreditCard, FileSpreadsheet, Receipt, Tag, TrendingUp } from 'lucide-react'
-import { Card } from '@/Components/ui'
+import { CalendarRange, CreditCard, FileSpreadsheet, Tag, TrendingUp } from 'lucide-react'
 import CardForm from '@/Components/system/CardForm'
 import CategoryForm from '@/Components/system/CategoryForm'
 import FaturaImportModal from '@/Components/system/fatura/import/FaturaImportModal'
 import { useNewTransaction } from '@/Components/system/transactions/NewTransactionProvider'
 
-const TILE =
-  'group flex min-h-[3.25rem] min-w-0 items-center gap-2.5 rounded-chip border border-line bg-surface-sunken/60 px-2.5 py-2 text-left ' +
-  'text-[13px] font-medium leading-tight text-content-secondary transition-[background-color,border-color,color] duration-150 ease-out ' +
-  'hover:border-theme-accent/40 hover:bg-theme-accent/10 hover:text-content-primary'
+const ACTION =
+  'group inline-flex h-10 shrink-0 snap-start items-center gap-2 rounded-chip border border-line bg-surface-raised px-3 ' +
+  'text-[13px] font-medium text-content-secondary shadow-card transition-[background-color,border-color,color] duration-150 ease-out ' +
+  'hover:border-theme-accent/40 hover:bg-theme-accent/10 hover:text-content-primary ' +
+  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-theme-accent active:translate-y-px'
 
-function Tile({ icon: Icon, label, ...props }) {
+function Action({ icon: Icon, label, ...props }) {
   const Tag = props.href ? Link : 'button'
   return (
-    <Tag type={props.href ? undefined : 'button'} className={TILE} {...props}>
-      <span className="icon-chip icon-chip-accent shrink-0">
-        <Icon aria-hidden="true" />
-      </span>
-      <span className="min-w-0 text-balance">{label}</span>
+    <Tag type={props.href ? undefined : 'button'} className={ACTION} {...props}>
+      <Icon aria-hidden="true" className="h-4 w-4 text-theme-accent-text" />
+      {label}
     </Tag>
   )
 }
 
 /**
- * Seis atalhos compactos, com ícone e rótulo na mesma linha: duas colunas no
- * celular e na meia largura do lg, três quando o card é largo (sm e xl).
- * Despesa e entrada usam os formulários globais (NewTransactionProvider).
+ * Atalhos do dashboard numa linha logo abaixo do título, antes dos
+ * indicadores: é o primeiro bloco que se vê. "Nova despesa" fica de fora
+ * porque já é o botão principal do cabeçalho. No celular a linha rola para o
+ * lado em vez de quebrar em várias; do sm em diante, quebra se faltar espaço.
+ * Entrada usa o formulário global (NewTransactionProvider).
  */
 export default function QuickActions({ categories = [], onChanged, className = '' }) {
-  const { openNewTransaction, openNewIncome } = useNewTransaction()
+  const { openNewIncome } = useNewTransaction()
   const [open, setOpen] = useState(null)
   const close = () => setOpen(null)
 
   return (
     <>
-      <Card title="Ações rápidas" className={className}>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3">
-          <Tile icon={Receipt} label="Nova despesa" onClick={openNewTransaction} />
-          <Tile icon={TrendingUp} label="Nova entrada" onClick={openNewIncome} />
-          <Tile icon={CreditCard} label="Adicionar cartão" onClick={() => setOpen('card')} />
-          <Tile icon={Tag} label="Adicionar categoria" onClick={() => setOpen('category')} />
-          <Tile icon={CalendarRange} label="Resumo mensal" href={route('resumo-mensal.index')} />
-          <Tile icon={FileSpreadsheet} label="Importar planilha" onClick={() => setOpen('import')} />
+      <section aria-label="Ações rápidas" className={className}>
+        <div className="-mx-3 flex snap-x scroll-px-3 gap-2 overflow-x-auto px-3 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0 [&::-webkit-scrollbar]:hidden">
+          <Action icon={TrendingUp} label="Nova entrada" onClick={openNewIncome} />
+          <Action icon={CreditCard} label="Adicionar cartão" onClick={() => setOpen('card')} />
+          <Action icon={Tag} label="Adicionar categoria" onClick={() => setOpen('category')} />
+          <Action icon={FileSpreadsheet} label="Importar planilha" onClick={() => setOpen('import')} />
+          <Action icon={CalendarRange} label="Resumo mensal" href={route('resumo-mensal.index')} />
         </div>
-      </Card>
+      </section>
 
       <CardForm
         isOpen={open === 'card'}
