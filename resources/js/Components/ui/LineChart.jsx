@@ -19,6 +19,7 @@ const CORNER_RADIUS = 2.5;
 const CURSOR_WIDTH = 2;
 const TRANSITION = '200ms cubic-bezier(0.16, 1, 0.3, 1)';
 const TWEEN_MS = 650; // escala e pontos deslizam juntos quando os dados mudam
+const DRAW_MS = 900; // a linha se desenha da esquerda para a direita
 const DOT_SHADOW = '0 0 0 2px rgb(var(--surface-raised)), 0 0 8px 2px rgb(0 0 0 / 0.12)';
 
 const compactBRL = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', notation: 'compact', maximumFractionDigits: 1 });
@@ -87,9 +88,12 @@ function niceScale(min, max, count) {
  * - maxHeight: altura máxima da área do gráfico em px; em contêiner largo a
  *   proporção alarga (o gráfico achata) em vez de crescer sem fim.
  *
- * Movimento: na primeira pintura as linhas se desenham e a área aparece; quando
- * os dados ou as séries visíveis mudam, pontos e escala deslizam até os novos
- * valores. Tudo desliga com prefers-reduced-motion ou animated={false}.
+ * Movimento: na primeira pintura as linhas se desenham da esquerda para a
+ * direita, a área aparece, a grade e os rótulos entram em sequência e, no fim
+ * do traço, surge o ponto do último valor. Quando os dados ou as séries
+ * visíveis mudam, pontos e escala deslizam até os novos valores; quando muda a
+ * quantidade de pontos (6 ↔ 12 meses), a linha se redesenha e a escala
+ * desliza. A guia do ponto marcado cresce da base. Tudo desliga com prefers-reduced-motion ou animated={false}.
  * A dica, o cursor e os pontos aparecem só com o mouse (ou o dedo) sobre o
  * gráfico ou com foco de teclado, e seguem o cursor ou as setas. Fora disso
  * fica só a linha, mais a guia tracejada do mês marcado. Teclado: setas, Home
@@ -166,10 +170,13 @@ export default function LineChart({
         const to = { min: target.min, max: target.max, values: series.map((s) => s.values) };
         const from = shownRef.current;
         const sameShape = from.values.length === to.values.length && from.values.every((v, i) => v.length === to.values[i].length);
-        if (!motion || !sameShape) {
+        if (!motion) {
             setShown(to);
             return undefined;
         }
+        // Com outra quantidade de pontos (6 ↔ 12 meses) não há par para
+        // interpolar: os valores trocam de uma vez (a linha se redesenha, ver
+        // drawKey) e só a escala desliza.
         let frame;
         const start = performance.now();
         const step = (now) => {
@@ -178,7 +185,7 @@ export default function LineChart({
             setShown({
                 min: mix(from.min, to.min),
                 max: mix(from.max, to.max),
-                values: to.values.map((vals, si) => vals.map((v, i) => mix(from.values[si][i], v))),
+                values: sameShape ? to.values.map((vals, si) => vals.map((v, i) => mix(from.values[si][i], v))) : to.values,
             });
             if (t < 1) frame = requestAnimationFrame(step);
         };
@@ -320,8 +327,15 @@ export default function LineChart({
     const guideTop = `${(PAD_Y_TOP / viewH) * 100}%`;
     const guideHeight = `${((viewH - PAD_Y_TOP - PAD_Y_BOTTOM) / viewH) * 100}%`;
     const move = { transition: `transform ${transition}, opacity ${transition}`, willChange: 'transform' };
-    const drawIn = motion ? { animation: 'lc-draw 900ms cubic-bezier(0.16, 1, 0.3, 1) both' } : undefined;
+    const drawIn = motion ? { animation: `lc-draw ${DRAW_MS}ms cubic-bezier(0.16, 1, 0.3, 1) both` } : undefined;
     const fadeIn = motion ? { animation: 'lc-fade 600ms ease-out 250ms both' } : undefined;
+    // Grade, valores e meses entram em sequência (só opacidade: a posição já usa transform).
+    const stagger = (i, base = 0) => (motion ? { animation: `lc-fade 420ms ease-out ${base + i * 45}ms both` } : undefined);
+    // Ponto do último mês: aparece quando a linha termina de se desenhar.
+    const popIn = motion ? { animation: `lc-pop 420ms cubic-bezier(0.34, 1.56, 0.64, 1) ${DRAW_MS - 250}ms both` } : undefined;
+    const growIn = motion ? { animation: 'lc-grow 380ms cubic-bezier(0.16, 1, 0.3, 1) both' } : undefined;
+    // A linha se redesenha quando muda a quantidade de pontos (6 ↔ 12 meses).
+    const drawKey = count;
     const longestTick = target.ticks.map((t) => formatAxis(t)).reduce((a, b) => (b.length > a.length ? b : a), '');
 
     const strokeProps = (s) => ({
@@ -339,11 +353,11 @@ export default function LineChart({
                 {showYAxis && (
                     <div aria-hidden="true" className="relative">
                         <span className="invisible block h-0 overflow-hidden whitespace-nowrap text-xs tabular-nums">{longestTick}</span>
-                        {target.ticks.map((t) => (
+                        {target.ticks.map((t, i) => (
                             <span
-                                key={t}
+                                key={`${t}-${drawKey}`}
                                 className="absolute right-0 top-0 whitespace-nowrap text-xs leading-none tabular-nums text-content-muted"
-                                style={{ transform: `translateY(calc(${pxOfY(yOf(t))}px - 50%))` }}
+                                style={{ transform: `translateY(calc(${pxOfY(yOf(t))}px - 50%))`, ...stagger(target.ticks.length - 1 - i) }}
                             >
                                 {formatAxis(t)}
                             </span>
@@ -406,22 +420,22 @@ export default function LineChart({
                         </defs>
 
                         {showYAxis &&
-                            target.ticks.map((t) => (
+                            target.ticks.map((t, i) => (
                                 <line
-                                    key={t}
+                                    key={`${t}-${drawKey}`}
                                     x1={0}
                                     x2={VIEWBOX_W}
                                     y1={yOf(t)}
                                     y2={yOf(t)}
                                     strokeWidth={unit}
-                                    style={{ stroke: t === 0 ? 'rgb(var(--line-strong))' : 'var(--chart-grid)' }}
+                                    style={{ stroke: t === 0 ? 'rgb(var(--line-strong))' : 'var(--chart-grid)', ...stagger(target.ticks.length - 1 - i) }}
                                 />
                             ))}
 
                         {/* Ordem inversa: a primeira série (a principal) fica por cima. */}
                         {[...drawn].reverse().map((s) => (
                             <g
-                                key={s.key}
+                                key={`${s.key}-${drawKey}`}
                                 style={{ opacity: s.hidden ? 0 : 1, transition: `opacity ${motion ? '300ms ease-out' : '0ms'}` }}
                             >
                                 {s.fill && <path d={s.fillPath} fill={`url(#${reactId}-fill-${s.key})`} style={fadeIn} />}
@@ -442,15 +456,39 @@ export default function LineChart({
                     {marked !== null && (
                         <div
                             aria-hidden="true"
-                            className="pointer-events-none absolute left-0 border-l border-dashed opacity-70"
+                            className="pointer-events-none absolute left-0"
                             style={{
                                 top: guideTop,
                                 height: guideHeight,
-                                borderColor: markColor,
                                 transform: `translate3d(${(marked / VIEWBOX_W) * containerWidth - 0.5}px, 0, 0)`,
                             }}
-                        />
+                        >
+                            <div
+                                key={`${selectedIndex}-${drawKey}`}
+                                className="h-full origin-bottom border-l border-dashed opacity-70"
+                                style={{ borderColor: markColor, ...growIn }}
+                            />
+                        </div>
                     )}
+                    {showDot &&
+                        visibleDrawn.map((s) => {
+                            const last = s.pts[count - 1];
+                            if (!last) return null;
+                            return (
+                                <div
+                                    key={`end-${s.key}-${drawKey}`}
+                                    aria-hidden="true"
+                                    className="pointer-events-none absolute left-0 top-0 h-2.5 w-2.5"
+                                    style={{
+                                        transform: `translate3d(${(last.x / VIEWBOX_W) * containerWidth - 5}px, ${pxOfY(last.y) - 5}px, 0)`,
+                                        opacity: engaged ? 0 : 1,
+                                        transition: `opacity ${transition}`,
+                                    }}
+                                >
+                                    <span className="block h-full w-full rounded-full" style={{ background: s.color, boxShadow: DOT_SHADOW, ...popIn }} />
+                                </div>
+                            );
+                        })}
                     <div
                         aria-hidden="true"
                         className="pointer-events-none absolute left-0 rounded-full bg-line-strong"
@@ -512,14 +550,14 @@ export default function LineChart({
                     <>
                         {showYAxis && <span aria-hidden="true" />}
                         <div aria-hidden="true" className="relative mt-2 h-5">
-                            {tickIndices.map((i) => (
+                            {tickIndices.map((i, n) => (
                                 <div
-                                    key={i}
+                                    key={`${i}-${drawKey}`}
                                     className={cx(
-                                        'absolute top-0 -translate-x-1/2 whitespace-nowrap text-xs leading-none tabular-nums',
+                                        'absolute top-0 -translate-x-1/2 whitespace-nowrap text-xs leading-none tabular-nums transition-colors duration-150',
                                         engaged && i === active ? 'font-medium text-content-primary' : 'text-content-muted',
                                     )}
-                                    style={{ left: `${(xOf(i) / VIEWBOX_W) * 100}%` }}
+                                    style={{ left: `${(xOf(i) / VIEWBOX_W) * 100}%`, ...stagger(n, 120) }}
                                 >
                                     {labels[i]}
                                 </div>
