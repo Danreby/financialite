@@ -77,7 +77,7 @@ class FaturaDashboardService
             $userId,
             $bankUserId,
             $categoryId,
-            $today->copy()->startOfMonth()->subMonthsNoOverflow(5),
+            $today->copy()->startOfMonth()->subMonthsNoOverflow(11),
             $today->copy()->endOfMonth(),
             $paidByMonth
         );

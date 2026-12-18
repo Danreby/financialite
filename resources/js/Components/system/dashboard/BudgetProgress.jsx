@@ -51,7 +51,7 @@ export default function BudgetProgress({ progress, loading, onConfigure, classNa
           </p>
 
           {budgets.length > 0 && (
-            <ul className="mt-5 flex flex-col gap-3.5 border-t border-line pt-4">
+            <ul className="mt-5 grid gap-x-8 gap-y-3.5 border-t border-line pt-4 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
               {budgets.map((b) => {
                 const limit = num(b.limit)
                 const used = num(b.spent)

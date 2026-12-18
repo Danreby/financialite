@@ -12,6 +12,48 @@
         "current_month_debit_total": 120,
         "monthly_summary": [
             {
+                "month_key": "2025-12",
+                "month_label": "Dez 2025",
+                "invoice_total": 0,
+                "credit_total": 0,
+                "debit_total": 0
+            },
+            {
+                "month_key": "2026-01",
+                "month_label": "Jan 2026",
+                "invoice_total": 0,
+                "credit_total": 0,
+                "debit_total": 0
+            },
+            {
+                "month_key": "2026-02",
+                "month_label": "Fev 2026",
+                "invoice_total": 0,
+                "credit_total": 0,
+                "debit_total": 0
+            },
+            {
+                "month_key": "2026-03",
+                "month_label": "Mar 2026",
+                "invoice_total": 0,
+                "credit_total": 0,
+                "debit_total": 0
+            },
+            {
+                "month_key": "2026-04",
+                "month_label": "Abr 2026",
+                "invoice_total": 0,
+                "credit_total": 0,
+                "debit_total": 0
+            },
+            {
+                "month_key": "2026-05",
+                "month_label": "Mai 2026",
+                "invoice_total": 0,
+                "credit_total": 0,
+                "debit_total": 0
+            },
+            {
                 "month_key": "2026-06",
                 "month_label": "Jun 2026",
                 "invoice_total": 0,
