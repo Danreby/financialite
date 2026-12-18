@@ -22,8 +22,8 @@ const RANGES = [6, 12].map((value) => ({
   value,
   label: (
     <>
-      {value}
-      <span className="sr-only sm:not-sr-only"> meses</span>
+      {`${value} `}
+      <span className="sr-only sm:not-sr-only sm:ms-1">meses</span>
     </>
   ),
 }))

@@ -71,7 +71,17 @@ const BUTTON_TEXT = {
     link: 'continue_with',
 };
 
-export default function useGoogleAuth(mode = 'login') {
+/** Modo da página agora: o `dark` no <html> vem do ThemeContext. */
+const pageAppearance = () => (document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+
+/**
+ * theme: 'dark' (login e cadastro, que são sempre escuros), 'light' ou 'auto'
+ * (segue o tema do app; usado em Configurações). No escuro o Google desenha a
+ * pílula preta (filled_black); no claro, a branca com contorno (outline).
+ */
+export default function useGoogleAuth(mode = 'login', { theme = 'dark' } = {}) {
+    const resolveAppearance = useCallback(() => (theme === 'auto' ? pageAppearance() : theme), [theme]);
+    const [appearance, setAppearance] = useState(() => (theme === 'auto' && typeof document !== 'undefined' ? pageAppearance() : theme === 'auto' ? 'dark' : theme));
     const [isLoading, setIsLoading] = useState(false);
     const [status, setStatus] = useState(GOOGLE_CLIENT_ID ? 'loading' : 'error');
     const containerRef = useRef(null);
@@ -79,6 +89,33 @@ export default function useGoogleAuth(mode = 'login') {
     modeRef.current = mode;
     const handleCredentialRef = useRef(null);
     const submittingRef = useRef(false);
+
+    // Desenha o botão com a configuração já feita no initialize: usado de novo
+    // quando o tema ou a largura mudam, sem gastar outro nonce.
+    const lastDrawRef = useRef({ width: 0, appearance: null });
+    const drawButton = useCallback(() => {
+        const container = containerRef.current;
+        if (!container || !window.google?.accounts?.id) return;
+
+        const look = resolveAppearance();
+        const width = Math.min(400, Math.max(200, Math.floor(container.clientWidth)));
+        lastDrawRef.current = { width, appearance: look };
+        setAppearance(look);
+
+        container.replaceChildren();
+        // Botão completo, com o texto, na largura da coluna (o Google aceita até 400px).
+        window.google.accounts.id.renderButton(container, {
+            type: 'standard',
+            shape: 'pill',
+            size: 'large',
+            theme: look === 'dark' ? 'filled_black' : 'outline',
+            text: BUTTON_TEXT[modeRef.current] ?? BUTTON_TEXT.login,
+            logo_alignment: 'center',
+            locale: 'pt-BR',
+            width,
+            click_listener: () => setIsLoading(true),
+        });
+    }, [resolveAppearance]);
 
     const renderButton = useCallback(async () => {
         const { data } = await axios.get(route('google.nonce'));
@@ -91,24 +128,10 @@ export default function useGoogleAuth(mode = 'login') {
             nonce: data.nonce,
         });
 
-        const container = containerRef.current;
-        if (!container) return;
-
-        container.replaceChildren();
-        // Botão completo, com o texto, na largura da coluna (o Google aceita até 400px).
-        window.google.accounts.id.renderButton(container, {
-            type: 'standard',
-            shape: 'pill',
-            size: 'large',
-            theme: 'filled_black',
-            text: BUTTON_TEXT[modeRef.current] ?? BUTTON_TEXT.login,
-            logo_alignment: 'center',
-            locale: 'pt-BR',
-            width: Math.min(400, Math.max(200, Math.floor(container.clientWidth))),
-            click_listener: () => setIsLoading(true),
-        });
+        if (!containerRef.current) return;
+        drawButton();
         setStatus('ready');
-    }, []);
+    }, [drawButton]);
 
     const handleCredential = useCallback(async (response) => {
         if (!response?.credential) {
@@ -164,6 +187,35 @@ export default function useGoogleAuth(mode = 'login') {
         };
     }, [renderButton]);
 
+    // Redesenha quando a coluna muda de largura (o Google fixa a largura em px)
+    // ou, no tema 'auto', quando o app troca entre claro e escuro.
+    useEffect(() => {
+        if (status !== 'ready') return undefined;
+        const container = containerRef.current;
+        if (!container) return undefined;
+
+        let frame = 0;
+        const redrawIfNeeded = () => {
+            cancelAnimationFrame(frame);
+            frame = requestAnimationFrame(() => {
+                const width = Math.min(400, Math.max(200, Math.floor(container.clientWidth)));
+                const last = lastDrawRef.current;
+                if (Math.abs(width - last.width) > 4 || resolveAppearance() !== last.appearance) drawButton();
+            });
+        };
+
+        const resize = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(redrawIfNeeded);
+        resize?.observe(container);
+        const themeWatch = theme === 'auto' ? new MutationObserver(redrawIfNeeded) : null;
+        themeWatch?.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+
+        return () => {
+            cancelAnimationFrame(frame);
+            resize?.disconnect();
+            themeWatch?.disconnect();
+        };
+    }, [status, theme, drawButton, resolveAppearance]);
+
     // O Google não avisa quando a janela de login é fechada sem escolher conta.
     // Ao voltar o foco para a página, some com o indicador se nada chegou.
     useEffect(() => {
@@ -185,5 +237,5 @@ export default function useGoogleAuth(mode = 'login') {
         );
     }, []);
 
-    return { containerRef, isLoading, status, reportUnavailable };
+    return { containerRef, isLoading, status, appearance, reportUnavailable };
 }

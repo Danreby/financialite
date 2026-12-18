@@ -14,7 +14,7 @@ export default function GoogleSettingsCard({ itemVariants }) {
   const avatar = auth.user?.avatar
 
   const [unlinking, setUnlinking] = useState(false)
-  const { containerRef: googleContainerRef, isLoading: linking, status: googleStatus, reportUnavailable } = useGoogleAuth('link')
+  const { containerRef: googleContainerRef, isLoading: linking, status: googleStatus, appearance: googleAppearance, reportUnavailable } = useGoogleAuth('link', { theme: 'auto' })
 
   const handleUnlink = async () => {
     if (!hasPassword) {
@@ -57,17 +57,17 @@ export default function GoogleSettingsCard({ itemVariants }) {
 
       {isLinked ? (
         <motion.div variants={itemVariants} className="space-y-4">
-          <div className="flex items-center gap-4 p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
+          <div className="flex items-center gap-4 p-4 rounded-xl bg-success-soft border border-success/30">
             {avatar && (
               <img
                 src={avatar}
                 alt="Avatar Google"
-                className="w-10 h-10 rounded-full ring-2 ring-emerald-500/30"
+                className="w-10 h-10 rounded-full ring-2 ring-success/30"
                 referrerPolicy="no-referrer"
               />
             )}
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium text-emerald-400 flex items-center gap-1.5">
+              <p className="text-sm font-medium text-success-strong flex items-center gap-1.5">
                 <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
                   <path
                     fillRule="evenodd"
@@ -77,7 +77,7 @@ export default function GoogleSettingsCard({ itemVariants }) {
                 </svg>
                 Conta Google vinculada
               </p>
-              <p className="text-xs text-gray-400 mt-0.5">
+              <p className="text-xs text-content-muted mt-0.5">
                 Você pode fazer login usando sua conta Google
               </p>
             </div>
@@ -85,7 +85,7 @@ export default function GoogleSettingsCard({ itemVariants }) {
 
           <div className="pt-2">
             {!hasPassword && (
-              <p className="text-xs text-amber-400 mb-3 flex items-center gap-1.5">
+              <p className="text-xs text-warning-strong mb-3 flex items-center gap-1.5">
                 <svg className="w-4 h-4 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
                   <path
                     fillRule="evenodd"
@@ -105,8 +105,8 @@ export default function GoogleSettingsCard({ itemVariants }) {
                 border transition-colors duration-150
                 ${
                   hasPassword
-                    ? 'border-red-500/30 text-red-400 hover:bg-red-500/10 hover:border-red-500/50'
-                    : 'border-gray-700 text-gray-500 cursor-not-allowed'
+                    ? 'border-danger/40 text-danger-strong hover:bg-danger-soft hover:border-danger/60'
+                    : 'border-line text-content-muted cursor-not-allowed'
                 }
                 disabled:opacity-50
               `}
@@ -148,9 +148,9 @@ export default function GoogleSettingsCard({ itemVariants }) {
         </motion.div>
       ) : (
         <motion.div variants={itemVariants} className="space-y-4">
-          <div className="flex items-center gap-4 p-4 rounded-xl bg-gray-500/5 border border-gray-700/50">
-            <div className="w-10 h-10 rounded-full bg-gray-800 flex items-center justify-center">
-              <svg className="w-5 h-5 text-gray-500" viewBox="0 0 24 24" fill="currentColor">
+          <div className="flex items-center gap-4 p-4 rounded-xl bg-surface-sunken border border-line">
+            <div className="w-10 h-10 rounded-full bg-surface-raised border border-line flex items-center justify-center">
+              <svg className="w-5 h-5 text-content-muted" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 01-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" />
                 <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
                 <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" />
@@ -158,8 +158,8 @@ export default function GoogleSettingsCard({ itemVariants }) {
               </svg>
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium text-gray-300">Nenhuma conta vinculada</p>
-              <p className="text-xs text-gray-500 mt-0.5">
+              <p className="text-sm font-medium text-content-primary">Nenhuma conta vinculada</p>
+              <p className="text-xs text-content-muted mt-0.5">
                 Vincule para acessar rapidamente sem digitar senha
               </p>
             </div>
@@ -172,6 +172,7 @@ export default function GoogleSettingsCard({ itemVariants }) {
               onUnavailable={reportUnavailable}
               isLoading={linking}
               label="Continuar com o Google"
+              appearance={googleAppearance}
             />
           </div>
         </motion.div>
