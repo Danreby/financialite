@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react'
 import { LineChart as LineChartIcon } from 'lucide-react'
-import { Card, EmptyState, LineChart, MoneyText, Skeleton } from '@/Components/ui'
+import { Card, EmptyState, LineChart, MoneyText, SegmentedControl, Skeleton } from '@/Components/ui'
 import { creditOf, debitOf } from '@/Lib/dashboard'
 
 /*
@@ -14,6 +14,28 @@ const SERIES = [
 ]
 
 const shortMonth = (label = '') => label.split(' ')[0]
+
+// Quantos meses o gráfico mostra. A escolha fica salva no navegador. No
+// celular aparece só o número, para não apertar o título; o leitor de tela
+// ouve "6 meses" sempre.
+const RANGES = [6, 12].map((value) => ({
+  value,
+  label: (
+    <>
+      {value}
+      <span className="sr-only sm:not-sr-only"> meses</span>
+    </>
+  ),
+}))
+const RANGE_KEY = 'dashboard.spendingRange'
+
+function readRange() {
+  try {
+    return Number(window.localStorage.getItem(RANGE_KEY)) === 12 ? 12 : 6
+  } catch {
+    return 6
+  }
+}
 
 /** Legenda que liga e desliga cada série. Pelo menos uma fica sempre visível. */
 function SeriesLegend({ shown, onToggle }) {
@@ -56,10 +78,21 @@ function SeriesLegend({ shown, onToggle }) {
  * "Gastos mensais": crédito e débito em duas linhas (LineChart do kit), com
  * grade de valores e o total na dica. A legenda liga e desliga cada série; a
  * escala se ajusta às visíveis. Clicar num mês (ou Enter) escolhe o mês de
- * "Maiores gastos"; clicar de novo volta ao mês vigente.
+ * "Maiores gastos"; clicar de novo volta ao mês vigente. O seletor de período
+ * mostra os últimos 6 ou 12 meses (o servidor manda 12).
  */
-export default function SpendingChart({ data = [], loading = false, selectedMonth, onMonthClick, className = '' }) {
+export default function SpendingChart({ data: allMonths = [], loading = false, selectedMonth, onMonthClick, className = '' }) {
   const [shown, setShown] = useState({ credit: true, debit: true })
+  const [range, setRange] = useState(readRange)
+  const data = useMemo(() => allMonths.slice(-range), [allMonths, range])
+  const changeRange = useCallback((value) => {
+    setRange(value)
+    try {
+      window.localStorage.setItem(RANGE_KEY, String(value))
+    } catch {
+      /* navegador sem localStorage: vale só nesta visita */
+    }
+  }, [])
 
   const labels = useMemo(() => data.map((m) => shortMonth(m.month_label)), [data])
   const fullLabels = useMemo(() => data.map((m) => m.month_label), [data])
@@ -87,7 +120,11 @@ export default function SpendingChart({ data = [], loading = false, selectedMont
     <Card
       title="Gastos mensais"
       subtitle={data.length ? `Crédito e débito nos últimos ${data.length} meses` : 'Evolução dos seus gastos'}
-      actions={data.length && !loading ? <SeriesLegend shown={shown} onToggle={toggle} /> : null}
+      actions={
+        allMonths.length > 6 && !loading ? (
+          <SegmentedControl size="sm" label="Período do gráfico" options={RANGES} value={range} onChange={changeRange} />
+        ) : null
+      }
       className={className}
       aria-busy={loading || undefined}
     >
@@ -100,11 +137,14 @@ export default function SpendingChart({ data = [], loading = false, selectedMont
         <EmptyState icon={LineChartIcon} title="Sem gastos para mostrar" text="Registre transações para acompanhar a evolução mês a mês." />
       ) : (
         <>
-          <p className="mb-4 text-xs text-content-muted">
-            {selectedIndex >= 0
-              ? `${data[selectedIndex].month_label} está em Maiores gastos. Escolha o mesmo mês de novo para voltar ao atual.`
-              : 'Clique num mês (ou use as setas e Enter) para ver os maiores gastos dele.'}
-          </p>
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+            <SeriesLegend shown={shown} onToggle={toggle} />
+            <p className="text-xs text-content-muted">
+              {selectedIndex >= 0
+                ? `${data[selectedIndex].month_label} em Maiores gastos. Clique de novo para voltar ao mês atual.`
+                : 'Clique num mês para ver os maiores gastos dele.'}
+            </p>
+          </div>
           <LineChart
             series={series}
             labels={labels}
@@ -114,7 +154,7 @@ export default function SpendingChart({ data = [], loading = false, selectedMont
             selectedIndex={selectedIndex}
             onSelect={onMonthClick ? select : undefined}
             tickCount={12}
-            maxHeight={260}
+            maxHeight={300}
             zeroBaseline
           />
           <table className="sr-only">
