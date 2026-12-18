@@ -21,12 +21,28 @@ const GoogleLogo = () => (
   </svg>
 )
 
+// Pílula provisória (carregando ou sem Google) nas cores do botão oficial:
+// preta no escuro (filled_black), branca com contorno no claro (outline).
+const PLACEHOLDER = {
+  dark: 'border-white/10 bg-[#131314] text-[#e3e3e3]',
+  light: 'border-[#747775] bg-white text-[#1f1f1f]',
+}
+const PLACEHOLDER_HOVER = { dark: 'hover:bg-[#1f1f20]', light: 'hover:bg-[#f2f2f2]' }
+const OVERLAY = { dark: 'bg-[#131314]/90 text-[#e3e3e3]', light: 'bg-white/90 text-[#1f1f1f]' }
+
 /**
  * Botão de login com Google na largura da coluna. O botão clicável é o oficial
- * do Google, desenhado pelo useGoogleAuth dentro de `containerRef` (pílula
- * escura, 44px). Enquanto ele carrega aparece uma pílula do mesmo tamanho com o
- * mesmo texto, para a página não pular; se o Google não carregar, essa pílula
- * vira um botão que explica o problema.
+ * do Google, desenhado pelo useGoogleAuth dentro de `containerRef` (pílula de
+ * 44px, preta no escuro e branca no claro: `appearance`). Enquanto ele carrega
+ * aparece uma pílula do mesmo tamanho com o mesmo texto, para a página não
+ * pular; se o Google não carregar, essa pílula vira um botão que explica o
+ * problema.
+ *
+ * O contêiner do botão declara `color-scheme: light`. Em produção o Google
+ * desenha o botão num iframe de página clara; dentro de uma página com
+ * `color-scheme: dark`, o Chrome pinta o fundo desse iframe de branco e aparece
+ * um retângulo branco em volta da pílula. Com o mesmo esquema dos dois lados o
+ * iframe fica transparente.
  */
 export default function GoogleButton({
   containerRef,
@@ -34,18 +50,19 @@ export default function GoogleButton({
   isLoading = false,
   disabled = false,
   label = 'Fazer login com o Google',
+  appearance = 'dark',
   onUnavailable,
   className = '',
 }) {
   const ready = status === 'ready'
-  const placeholder =
-    'inline-flex h-11 w-full items-center justify-center gap-2.5 rounded-full border border-white/10 bg-[#131314] px-4 text-sm font-medium text-[#e3e3e3]'
+  const look = appearance === 'light' ? 'light' : 'dark'
+  const placeholder = `inline-flex h-11 w-full items-center justify-center gap-2.5 rounded-full border px-4 text-sm font-medium ${PLACEHOLDER[look]}`
 
   return (
     <div className={`relative h-11 w-full max-w-[400px] ${className}`} aria-busy={isLoading || status === 'loading' || undefined}>
       <div
         ref={containerRef}
-        className={`flex h-11 w-full items-center justify-center ${ready ? '' : 'pointer-events-none absolute inset-0 opacity-0'}`}
+        className={`flex h-11 w-full items-center justify-center [color-scheme:light] ${ready ? '' : 'pointer-events-none absolute inset-0 opacity-0'}`}
       />
 
       {status === 'loading' && (
@@ -59,7 +76,7 @@ export default function GoogleButton({
         <button
           type="button"
           onClick={onUnavailable}
-          className={`${placeholder} absolute inset-0 transition-colors hover:bg-[#1f1f20] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[#1e1b1e]`}
+          className={`${placeholder} ${PLACEHOLDER_HOVER[look]} absolute inset-0 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-theme-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface-raised`}
         >
           <GoogleLogo />
           <span>{label}</span>
@@ -67,7 +84,7 @@ export default function GoogleButton({
       )}
 
       {(isLoading || (disabled && ready)) && (
-        <div className="absolute inset-0 z-10 inline-flex items-center justify-center gap-2 rounded-full bg-[#131314]/90 text-sm text-[#e3e3e3]">
+        <div className={`absolute inset-0 z-10 inline-flex items-center justify-center gap-2 rounded-full text-sm ${OVERLAY[look]}`}>
           {isLoading && (
             <>
               <svg className="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true">
