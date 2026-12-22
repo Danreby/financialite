@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import ScrollArea from '../ScrollArea'
+import { useField } from '@/Components/ui/Field'
 
 export default function Autocomplete({
   options = [],
@@ -16,6 +17,7 @@ export default function Autocomplete({
   error,
   className = '',
 }) {
+  const field = useField()
   const [isOpen, setIsOpen] = useState(false)
   const [search, setSearch] = useState('')
   const [highlightIndex, setHighlightIndex] = useState(-1)
@@ -204,6 +206,9 @@ export default function Autocomplete({
         ref={inputRef}
         type="text"
         role="combobox"
+        id={field?.id}
+        aria-describedby={field?.describedBy}
+        aria-invalid={Boolean(error || field?.invalid) || undefined}
         aria-expanded={isOpen}
         aria-autocomplete="list"
         aria-haspopup="listbox"
@@ -217,9 +222,9 @@ export default function Autocomplete({
         onKeyDown={handleKeyDown}
         placeholder={placeholder}
         disabled={disabled}
-        className={`w-full rounded-md border bg-surface-raised p-2 text-sm shadow-sm transition-colors
+        className={`w-full h-10 rounded-chip border bg-surface-raised px-3 text-sm transition-colors
  text-content-primary
-          ${error
+          ${error || field?.invalid
             ? 'border-danger/30 focus:border-danger/30 focus:ring-danger/30'
             : 'border-line focus:border-theme-accent focus:ring-theme-accent'
           }

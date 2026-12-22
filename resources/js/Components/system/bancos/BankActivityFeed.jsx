@@ -1,160 +1,48 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Activity, Landmark } from 'lucide-react';
-import EmptyState from '@/Components/common/EmptyState';
-import { LedgerTypeIcon } from '@/Utils/bankLedgerIcons';
-import { formatCurrencyBRL } from '@/Lib/formatters';
+import { useEffect, useState } from 'react'
+import { ReceiptText } from 'lucide-react'
+import { toast } from 'react-toastify'
+import LedgerRow from './LedgerRow'
+import { Button, Card, EmptyState } from '@/Components/ui'
+import { errorMessage } from '@/Lib/formErrors'
+import { bankAccountService } from '@/Services/bankService'
 
-const formatDateTime = (value) => {
-  if (!value) return '';
-  return new Intl.DateTimeFormat('pt-BR', {
-    day: '2-digit',
-    month: 'short',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(new Date(value));
-};
+/** Primeira página vem da tela; as seguintes são buscadas sob demanda. */
+export default function BankActivityFeed({ activity }) {
+  const [older, setOlder] = useState({ entries: [], page: 1 })
+  const [loading, setLoading] = useState(false)
 
-export default function BankActivityFeed({ initialEntries = [], initialPagination = null, refreshKey = 0 }) {
-  const [entries, setEntries] = useState(initialEntries);
-  const [pagination, setPagination] = useState(initialPagination);
-  const [loadingMore, setLoadingMore] = useState(false);
-  const isFirstRun = useRef(true);
+  useEffect(() => setOlder({ entries: [], page: 1 }), [activity])
 
-  const hasMore = pagination && pagination.current_page < pagination.last_page;
+  const entries = [...(activity?.data ?? []), ...older.entries]
+  const total = activity?.total ?? entries.length
 
-  useEffect(() => {
-    if (isFirstRun.current) {
-      isFirstRun.current = false;
-      return;
-    }
-
-    let cancelled = false;
-
-    (async () => {
-      try {
-        const { bankAccountService } = await import('@/Services/bankService');
-        const data = await bankAccountService.activity({ page: 1 });
-        if (cancelled) return;
-        setEntries(data?.data || []);
-        setPagination({
-          current_page: data.current_page,
-          last_page: data.last_page,
-          total: data.total,
-        });
-      } catch {
-        // keep previous entries on failure
-      }
-    })();
-
-    return () => {
-      cancelled = true;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [refreshKey]);
-
-  const handleLoadMore = useCallback(async () => {
-    if (!hasMore || loadingMore) return;
-    setLoadingMore(true);
+  const loadMore = async () => {
+    setLoading(true)
     try {
-      const { bankAccountService } = await import('@/Services/bankService');
-      const data = await bankAccountService.activity({ page: pagination.current_page + 1 });
-      setEntries((prev) => [...prev, ...(data?.data || [])]);
-      setPagination({
-        current_page: data.current_page,
-        last_page: data.last_page,
-        total: data.total,
-      });
-    } catch {
-      // silently ignore, user can retry
+      const page = older.page + 1
+      const data = await bankAccountService.activity({ page, per_page: 15 })
+      setOlder((current) => ({ entries: [...current.entries, ...(data?.data ?? [])], page }))
+    } catch (error) {
+      toast.error(errorMessage(error, 'Não foi possível carregar mais movimentações.'))
     } finally {
-      setLoadingMore(false);
+      setLoading(false)
     }
-  }, [hasMore, loadingMore, pagination]);
+  }
 
   return (
-    <section className="p-4 sm:p-5 surface-card relative overflow-hidden">
-      <div className="flex items-center gap-2.5 mb-4">
-        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-theme-accent/10 dark:bg-theme-accent/20 flex-shrink-0">
-          <Activity className="h-4 w-4 text-theme-accent" strokeWidth={1.75} aria-hidden="true" />
-        </div>
-        <div>
-          <h2 className="text-base sm:text-lg font-semibold text-content-primary">
-            Atividade Recente
-          </h2>
-          <p className="text-xs text-content-muted">
-            {pagination?.total ?? entries.length} {(pagination?.total ?? entries.length) === 1 ? 'evento registrado' : 'eventos registrados'}
-          </p>
-        </div>
-      </div>
-
+    <Card title="Atividade recente" subtitle={total > 0 ? `${total} ${total === 1 ? 'movimentação' : 'movimentações'}` : undefined}>
       {entries.length === 0 ? (
-        <EmptyState
-          icon="🧾"
-          title="Nenhuma movimentação ainda"
-          description="Assim que você receber, gastar ou transferir dinheiro, a atividade aparece aqui."
-        />
+        <EmptyState icon={ReceiptText} title="Nenhuma movimentação ainda" text="Quando entrar, sair ou for transferido dinheiro, aparece aqui." />
       ) : (
         <>
-          <div className="space-y-2">
-            <AnimatePresence initial={false}>
-              {entries.map((entry) => {
-                const isCredit = parseFloat(entry.amount) >= 0;
-                return (
-                  <motion.div
-                    key={entry.id}
-                    layout
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    className="flex items-center gap-3 rounded-xl px-3 py-2.5 border border-line hover:bg-surface-sunken transition-colors"
-                  >
-                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-theme-accent/10 dark:bg-theme-accent/20 flex-shrink-0 text-theme-accent">
-                      <LedgerTypeIcon type={entry.type} />
-                    </div>
-
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium text-content-primary truncate">
-                        {entry.description || entry.type_label}
-                      </p>
-                      <div className="flex items-center gap-1.5 mt-0.5 text-xs text-content-muted">
-                        {entry.bank_name && (
-                          <span className="inline-flex items-center gap-1 truncate">
-                            <Landmark className="h-2.5 w-2.5 flex-shrink-0" strokeWidth={2} />
-                            {entry.bank_name}
-                          </span>
-                        )}
-                        <span className="flex-shrink-0">{formatDateTime(entry.created_at)}</span>
-                      </div>
-                    </div>
-
-                    <p
-                      className={`text-sm font-semibold flex-shrink-0 tabular-nums ${
-                        isCredit ? 'text-success-strong' : 'text-danger-strong'
-                      }`}
-                    >
-                      {isCredit ? '+' : ''}
-                      {formatCurrencyBRL(entry.amount)}
-                    </p>
-                  </motion.div>
-                );
-              })}
-            </AnimatePresence>
-          </div>
-
-          {hasMore && (
-            <div className="mt-3 flex justify-center">
-              <button
-                type="button"
-                onClick={handleLoadMore}
-                disabled={loadingMore}
-                className="rounded-full px-4 py-1.5 text-xs font-medium text-theme-accent hover:bg-theme-accent/10 transition-colors disabled:opacity-50"
-              >
-                {loadingMore ? 'Carregando...' : 'Carregar mais'}
-              </button>
-            </div>
+          <ul className="divide-y divide-line">
+            {entries.map((entry) => <LedgerRow key={entry.id} entry={entry} />)}
+          </ul>
+          {older.page < (activity?.last_page ?? 1) && (
+            <Button variant="secondary" size="sm" className="mt-3" loading={loading} onClick={loadMore}>Carregar mais</Button>
           )}
         </>
       )}
-    </section>
-  );
+    </Card>
+  )
 }
