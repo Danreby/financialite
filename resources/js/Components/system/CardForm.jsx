@@ -1,346 +1,121 @@
-﻿import { useEffect, useState } from "react";
-import { Calendar, CreditCard } from "lucide-react";
-import axios from "axios";
-import { toast } from "react-toastify";
-import Modal from "../common/Modal";
-import PrimaryButton from "@/Components/common/buttons/PrimaryButton";
-import SecondaryButton from "@/Components/common/buttons/SecondaryButton";
-import Autocomplete from "@/Components/common/inputs/Autocomplete";
-import { useNumericInput } from "@/Hooks/useNumericInput";
+import { useEffect, useState } from 'react'
+import axios from 'axios'
+import { toast } from 'react-toastify'
+import Autocomplete from '@/Components/common/inputs/Autocomplete'
+import Modal from '@/Components/common/Modal'
+import { Button, Field, Input, MoneyInput, Select } from '@/Components/ui'
+import { CARD_BRANDS } from '@/Constants/cardBrands'
+import { errorMessage, fieldErrors } from '@/Lib/formErrors'
 
-const BRAND_OPTIONS = [
-	{ value: '', label: 'Sem bandeira' },
-	{ value: 'visa', label: 'Visa' },
-	{ value: 'mastercard', label: 'Mastercard' },
-	{ value: 'elo', label: 'Elo' },
-	{ value: 'hipercard', label: 'Hipercard' },
-	{ value: 'american_express', label: 'American Express' },
-	{ value: 'diners_club', label: 'Diners Club' },
-	{ value: 'aura', label: 'Aura' },
-	{ value: 'cabal', label: 'Cabal' },
-	{ value: 'sorocred', label: 'Sorocred' },
-	{ value: 'banescard', label: 'Banescard' },
-	{ value: 'banricompras', label: 'BanriCompras' },
-	{ value: 'jcb', label: 'JCB' },
-	{ value: 'unionpay', label: 'UnionPay' },
-];
+const initialForm = (card) => ({
+  card_id: '',
+  due_day: card?.due_day ?? '',
+  closing_day: card?.closing_day ?? '',
+  brand: card?.brand ?? '',
+  credit_limit: card?.credit_limit != null ? Number(card.credit_limit) : '',
+  description: card?.description ?? '',
+})
 
-export default function CardForm({ isOpen, onClose, onSuccess }) {
-	const [cards, setCards] = useState([]);
-	const [selectedCardId, setSelectedCardId] = useState("");
-	const [brand, setBrand] = useState("");
-	const [description, setDescription] = useState("");
-	const [dueDay, setDueDay] = useState("");
-	const [closingDay, setClosingDay] = useState("");
-	const [creditLimit, setCreditLimit] = useState("");
-	const [isSubmitting, setIsSubmitting] = useState(false);
+const validDay = (value) => Number.isInteger(Number(value)) && value >= 1 && value <= 31
 
-	const handleNumericKeyDown = useNumericInput();
+/** Vincula um cartão ou, com `card`, edita um já vinculado. */
+export default function CardForm({ isOpen, onClose, onSuccess, card = null }) {
+  const editing = Boolean(card)
+  const [cards, setCards] = useState([])
+  const [form, setForm] = useState(() => initialForm(card))
+  const [errors, setErrors] = useState({})
+  const [saving, setSaving] = useState(false)
+  const bind = (key) => ({ value: form[key], onChange: (event) => setForm((current) => ({ ...current, [key]: event.target.value })) })
+  const bindDay = (key) => ({ ...bind(key), onChange: (event) => setForm((current) => ({ ...current, [key]: event.target.value.replace(/\D/g, '').slice(0, 2) })) })
+  const setValue = (key) => (value) => setForm((current) => ({ ...current, [key]: value }))
 
-	useEffect(() => {
-		if (!isOpen) return;
+  useEffect(() => {
+    if (!isOpen) return undefined
+    setForm(initialForm(card))
+    setErrors({})
+    if (editing) return undefined
+    let cancelled = false
+    axios
+      .get(route('cards.list'))
+      .then(({ data }) => !cancelled && setCards((data ?? []).map((item) => ({ value: String(item.id), label: item.name }))))
+      .catch(() => !cancelled && toast.error('Não foi possível carregar a lista de cartões.'))
+    return () => {
+      cancelled = true
+    }
+  }, [isOpen, card, editing])
 
-		let cancelled = false;
+  const submit = async (event) => {
+    event.preventDefault()
+    if (saving) return
 
-		const loadCards = async () => {
-			try {
-				const response = await axios.get(route("cards.list"));
-				if (!cancelled) {
-					setCards(
-						(response.data || []).map((c) => ({
-							value: String(c.id),
-							label: c.name,
-						}))
-					);
-				}
-			} catch (error) {
-				console.error(error);
-				toast.error("Não foi possível carregar os cartões.");
-			}
-		};
+    const found = {}
+    if (!editing && !form.card_id) found.card_id = 'Escolha um cartão.'
+    for (const key of ['due_day', 'closing_day']) {
+      const empty = form[key] === ''
+      if ((empty && !editing) || (!empty && !validDay(form[key]))) found[key] = 'Informe um dia de 1 a 31.'
+    }
+    setErrors(found)
+    if (Object.keys(found).length > 0) return
 
-		loadCards();
+    const payload = {
+      due_day: form.due_day === '' ? null : Number(form.due_day),
+      closing_day: form.closing_day === '' ? null : Number(form.closing_day),
+      brand: form.brand || null,
+      description: form.description.trim() || null,
+      credit_limit: Number(form.credit_limit) || null,
+    }
 
-		return () => {
-			cancelled = true;
-		};
-	}, [isOpen]);
+    setSaving(true)
+    try {
+      const { data } = editing
+        ? await axios.patch(route('cards.update-due-day', card.id), payload)
+        : await axios.post(route('cards.attach'), { ...payload, card_id: form.card_id })
+      if (data?.already_attached) toast.info(data.message || 'Este cartão já está na sua conta.')
+      else toast.success(editing ? 'Cartão atualizado.' : 'Cartão adicionado.')
+      onClose?.()
+      onSuccess?.(data?.card_user ?? data)
+    } catch (error) {
+      const fields = fieldErrors(error)
+      setErrors(fields)
+      if (Object.keys(fields).length === 0) toast.error(errorMessage(error, 'Não foi possível salvar o cartão.'))
+    } finally {
+      setSaving(false)
+    }
+  }
 
-	useEffect(() => {
-		if (!isOpen) {
-			setSelectedCardId("");
-			setBrand("");
-			setDescription("");
-			setDueDay("");
-			setClosingDay("");
-			setCreditLimit("");
-		}
-	}, [isOpen]);
-
-	const handleDayChange = (setter) => (e) => {
-		let v = e.target.value.replace(/\D/g, "").slice(0, 2);
-		if (v !== "") {
-			let n = parseInt(v, 10);
-			if (Number.isNaN(n)) {
-				v = "";
-			} else {
-				if (n > 31) n = 31;
-				if (n < 1) n = 1;
-				v = String(n);
-			}
-		}
-		setter(v);
-	};
-
-	const handleCreditLimitChange = (e) => {
-		let v = e.target.value;
-		v = v.replace(/[^0-9.]/g, "");
-		const parts = v.split(".");
-		const intPart = (parts[0] || "").slice(0, 10); 
-		let fracPart = parts[1] ?? "";
-		if (parts.length > 2) {
-			fracPart = parts.slice(1).join("").slice(0, 2);
-		} else {
-			fracPart = fracPart.slice(0, 2);
-		}
-		const final = fracPart !== "" ? `${intPart}.${fracPart}` : intPart;
-		setCreditLimit(final);
-	};
-
-	const handleSubmit = (e) => {
-		e.preventDefault();
-		if (isSubmitting) return;
-		setIsSubmitting(true);
-
-		toast.dismiss();
-
-		if (!selectedCardId) {
-			toast.error("Selecione um cartão.");
-			setIsSubmitting(false);
-			return;
-		}
-
-		if (!dueDay || dueDay.trim() === "") {
-			toast.error("O dia de vencimento é obrigatório.");
-			document.getElementById("due_day")?.focus();
-			setIsSubmitting(false);
-			return;
-		}
-		const dueDayParsed = parseInt(dueDay, 10);
-		if (Number.isNaN(dueDayParsed) || dueDayParsed < 1 || dueDayParsed > 31) {
-			toast.error("Informe um dia de vencimento entre 1 e 31.");
-			document.getElementById("due_day")?.focus();
-			setIsSubmitting(false);
-			return;
-		}
-
-		if (!closingDay || closingDay.trim() === "") {
-			toast.error("O dia de fechamento é obrigatório.");
-			document.getElementById("closing_day")?.focus();
-			setIsSubmitting(false);
-			return;
-		}
-		const closingDayParsed = parseInt(closingDay, 10);
-		if (Number.isNaN(closingDayParsed) || closingDayParsed < 1 || closingDayParsed > 31) {
-			toast.error("Informe um dia de fechamento entre 1 e 31.");
-			document.getElementById("closing_day")?.focus();
-			setIsSubmitting(false);
-			return;
-		}
-
-		if (creditLimit) {
-			const cleaned = creditLimit.replace(/[^0-9]/g, ""); 
-			if (cleaned.length > 10) {
-				toast.error("O limite de crédito deve possuir no máximo 10 dígitos.");
-				document.getElementById("credit_limit")?.focus();
-				setIsSubmitting(false);
-				return;
-			}
-		}
-
-		if (description && description.trim().length > 255) {
-			toast.error("A descrição deve ter no máximo 255 caracteres.");
-			document.getElementById("card_description")?.focus();
-			setIsSubmitting(false);
-			return;
-		}
-
-		axios
-			.post(route("cards.attach"), {
-				card_id: selectedCardId,
-				due_day: dueDayParsed,
-				brand: brand || null,
-				description: description.trim() || null,
-				closing_day: closingDayParsed,
-				credit_limit: creditLimit ? parseFloat(creditLimit) : null,
-			})
-			.then((response) => {
-				toast.dismiss();
-				const payload = response.data || {};
-				if (payload.already_attached) {
-					toast.info(payload.message || "Este cartão já está vinculado ao usuário.");
-				} else {
-					toast.success("Cartão vinculado com sucesso.");
-				}
-				setSelectedCardId("");
-				setBrand("");
-				setDescription("");
-				setDueDay("");
-				setClosingDay("");
-				setCreditLimit("");
-				setIsSubmitting(false);
-				if (onSuccess) onSuccess(payload.card_user || payload);
-				if (onClose) onClose();
-			})
-			.catch((error) => {
-				toast.dismiss();
-				setIsSubmitting(false);
-				if (error.response && error.response.status === 422) {
-					const data = error.response.data || {};
-					const errors = data.errors ?? {};
-					const firstError =
-						errors.due_day?.[0] ||
-						errors.closing_day?.[0] ||
-						errors.card_id?.[0] ||
-						data.message ||
-						"Erro de validação ao vincular cartão.";
-					toast.error(firstError);
-					return;
-				}
-				toast.error("Erro ao vincular cartão.");
-			});
-	};
-
-	return (
-		<Modal isOpen={isOpen} onClose={onClose} maxWidth="md" title="Adicionar Cartão">
-			<form className="space-y-5" onSubmit={handleSubmit} noValidate>
-
-				<div>
-					<label className="block text-sm font-medium text-content-secondary mb-1.5">
-						<CreditCard className="inline w-4 h-4 mr-1.5 mb-0.5 text-content-muted" />
-						Cartão <span className="text-danger-strong">*</span>
-					</label>
-					<Autocomplete
-						options={cards}
-						value={selectedCardId}
-						onChange={setSelectedCardId}
-						placeholder="Pesquisar cartão..."
-						labelKey="label"
-						valueKey="value"
-						name="card_id"
-					/>
-				</div>
-
-				<div className="grid grid-cols-2 gap-3">
-					<div>
-						<label htmlFor="due_day" className="block text-sm font-medium text-content-secondary mb-1.5">
-							Vencimento <span className="text-danger-strong">*</span>
-						</label>
-						<div className="relative">
-							<span className="absolute inset-y-0 left-3 flex items-center pointer-events-none">
-								<Calendar className="w-4 h-4 text-content-muted" />
-							</span>
-							<input
-								id="due_day"
-								type="text"
-								value={dueDay}
-								onChange={handleDayChange(setDueDay)}
-								onKeyDown={handleNumericKeyDown}
-								maxLength={2}
-								inputMode="numeric"
-								pattern="\\d{1,2}"
-								placeholder="Ex: 10"
-								className="w-full rounded-xl border border-line bg-surface-raised pl-9 pr-3 py-2.5 text-sm shadow-sm themed-focus text-content-primary"
-							/>
-						</div>
-						<p className="mt-1 text-xs text-content-muted">Dia 1 a 31</p>
-					</div>
-					<div>
-						<label htmlFor="closing_day" className="block text-sm font-medium text-content-secondary mb-1.5">
-							Fechamento <span className="text-danger-strong">*</span>
-						</label>
-						<div className="relative">
-							<span className="absolute inset-y-0 left-3 flex items-center pointer-events-none">
-								<Calendar className="w-4 h-4 text-content-muted" />
-							</span>
-							<input
-								id="closing_day"
-								type="text"
-								value={closingDay}
-								onChange={handleDayChange(setClosingDay)}
-								onKeyDown={handleNumericKeyDown}
-								maxLength={2}
-								inputMode="numeric"
-								pattern="\\d{1,2}"
-								placeholder="Ex: 3"
-								className="w-full rounded-xl border border-line bg-surface-raised pl-9 pr-3 py-2.5 text-sm shadow-sm themed-focus text-content-primary"
-							/>
-						</div>
-						<p className="mt-1 text-xs text-content-muted">Dia 1 a 31</p>
-					</div>
-				</div>
-
-				<div>
-					<label className="block text-sm font-medium text-content-secondary mb-1.5">
-						Bandeira
-					</label>
-					<Autocomplete
-						options={BRAND_OPTIONS}
-						value={brand}
-						onChange={setBrand}
-						placeholder="Bandeira do cartão..."
-						labelKey="label"
-						valueKey="value"
-						name="brand"
-					/>
-				</div>
-
-				<div>
-					<label htmlFor="credit_limit" className="block text-sm font-medium text-content-secondary mb-1.5">
-						Limite de crédito <span className="text-xs font-normal text-content-muted">(opcional)</span>
-					</label>
-					<div className="relative">
-						<span className="absolute inset-y-0 left-3 flex items-center pointer-events-none text-sm font-semibold text-content-muted">
-							R$
-						</span>
-						<input
-							id="credit_limit"
-							type="text"
-							value={creditLimit}
-							onChange={handleCreditLimitChange}
-							onKeyDown={handleNumericKeyDown}
-							inputMode="decimal"
-							placeholder="0.00"
-							className="w-full rounded-xl border border-line bg-surface-raised pl-10 pr-3 py-2.5 text-sm shadow-sm themed-focus text-content-primary"
-						/>
-					</div>
-				</div>
-
-				<div>
-					<label htmlFor="card_description" className="block text-sm font-medium text-content-secondary mb-1.5">
-						Observações <span className="text-xs font-normal text-content-muted">(opcional)</span>
-					</label>
-					<textarea
-						id="card_description"
-						name="card_description"
-						value={description}
-						onChange={(e) => setDescription(e.target.value.slice(0, 255))}
-						placeholder="Notas sobre este cartão..."
-						maxLength={255}
-						rows={2}
-						className="w-full rounded-xl border border-line bg-surface-raised p-2.5 text-sm shadow-sm resize-none themed-focus text-content-primary"
-					/>
-				</div>
-
-				<div className="flex items-center justify-end gap-3 pt-1">
-					<SecondaryButton type="button" onClick={onClose}>
-						Cancelar
-					</SecondaryButton>
-					<PrimaryButton type="submit" disabled={isSubmitting}>
-						{isSubmitting ? "Salvando..." : "Vincular Cartão"}
-					</PrimaryButton>
-				</div>
-			</form>
-		</Modal>
-	);
+  return (
+    <Modal isOpen={isOpen} onClose={saving ? undefined : onClose} maxWidth="md" title={editing ? 'Editar cartão' : 'Adicionar cartão'} description={card?.name}>
+      <form className="space-y-4" onSubmit={submit} noValidate>
+        {!editing && (
+          <Field label="Cartão" required error={errors.card_id}>
+            <Autocomplete options={cards} value={form.card_id} onChange={setValue('card_id')} placeholder="Buscar cartão" name="card_id" />
+          </Field>
+        )}
+        <div className="grid grid-cols-2 gap-3">
+          <Field label="Dia do fechamento" required={!editing} error={errors.closing_day}>
+            <Input inputMode="numeric" placeholder="3" {...bindDay('closing_day')} />
+          </Field>
+          <Field label="Dia do vencimento" required={!editing} error={errors.due_day}>
+            <Input inputMode="numeric" placeholder="10" {...bindDay('due_day')} />
+          </Field>
+        </div>
+        <Field label="Limite" optional error={errors.credit_limit} helper="Com o limite, a tela mostra quanto dele já está comprometido.">
+          <MoneyInput value={form.credit_limit} onValueChange={setValue('credit_limit')} />
+        </Field>
+        <Field label="Bandeira" optional error={errors.brand}>
+          <Select {...bind('brand')}>
+            <option value="">Sem bandeira</option>
+            {Object.entries(CARD_BRANDS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          </Select>
+        </Field>
+        <Field label="Observações" optional error={errors.description}>
+          <Input maxLength={255} {...bind('description')} />
+        </Field>
+        <div className="flex justify-end gap-2 pt-1">
+          <Button variant="secondary" onClick={onClose} disabled={saving}>Cancelar</Button>
+          <Button type="submit" loading={saving}>{editing ? 'Salvar' : 'Adicionar cartão'}</Button>
+        </div>
+      </form>
+    </Modal>
+  )
 }
