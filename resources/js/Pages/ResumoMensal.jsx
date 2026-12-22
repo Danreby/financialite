@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Head } from '@inertiajs/react'
-import { Calculator, CalendarDays, ChevronLeft, ChevronRight, CloudOff, CreditCard, Landmark, LayoutDashboard, Receipt, Wallet } from 'lucide-react'
+import { Calculator, CalendarDays, ChevronLeft, ChevronRight, CloudOff, CreditCard, Landmark, LayoutDashboard, Receipt, Target, Wallet } from 'lucide-react'
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout'
 import FadeInContainer, { FadeInItem } from '@/Components/common/FadeInContainer'
 import CalendarSummaryPanel from '@/Components/system/resumo/CalendarSummaryPanel'
@@ -9,6 +9,7 @@ import ResumoCategoryAverages from '@/Components/system/resumo/ResumoCategoryAve
 import ResumoExpensesByAccount from '@/Components/system/resumo/ResumoExpensesByAccount'
 import ResumoExpensesByCategory from '@/Components/system/resumo/ResumoExpensesByCategory'
 import ResumoIncomeSection from '@/Components/system/resumo/ResumoIncomeSection'
+import ResumoMetasTab from '@/Components/system/resumo/ResumoMetasTab'
 import ResumoPrevisaoTab from '@/Components/system/resumo/ResumoPrevisaoTab'
 import ResumoReceitasTab from '@/Components/system/resumo/ResumoReceitasTab'
 import ResumoSummaryCards from '@/Components/system/resumo/ResumoSummaryCards'
@@ -22,9 +23,10 @@ const TABS = [
   { value: 'calendario', label: 'Calendário', icon: CalendarDays },
   { value: 'previsao', label: 'Previsão', icon: Calculator },
   { value: 'receitas', label: 'Receitas', icon: Wallet },
+  { value: 'metas', label: 'Metas', icon: Target },
 ]
 // Abas que não dependem do mês escolhido.
-const FIXED_TABS = ['receitas']
+const FIXED_TABS = ['receitas', 'metas']
 
 /** A aba fica na URL (?aba=receitas) para dar para abrir direto nela. */
 function initialTab() {
@@ -59,7 +61,7 @@ function Loading() {
   )
 }
 
-export default function ResumoMensal({ bankAccounts = [], bankAccountsList = [], incomes = [], totalMonthly = 0 }) {
+export default function ResumoMensal({ bankAccounts = [], bankAccountsList = [], incomes = [], totalMonthly = 0, savingsGoals = [], savingsSummary = {} }) {
   const [monthKey, setMonthKey] = useState(() => currentMonthKey())
   const [tab, setTab] = useState(initialTab)
   const fixed = FIXED_TABS.includes(tab)
@@ -77,6 +79,7 @@ export default function ResumoMensal({ bankAccounts = [], bankAccountsList = [],
 
   const content = () => {
     if (tab === 'receitas') return <ResumoReceitasTab incomes={incomes} totalMonthly={totalMonthly} bankAccounts={bankAccounts} bankAccountsList={bankAccountsList} />
+    if (tab === 'metas') return <ResumoMetasTab goals={savingsGoals} summary={savingsSummary} />
     if (source.error) {
       return (
         <section className="surface-card">

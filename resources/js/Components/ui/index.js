@@ -11,6 +11,7 @@ export { default as LineChart } from './LineChart';
 export { default as MoneyInput } from './MoneyInput';
 export { default as MoneyText } from './MoneyText';
 export { default as PageHeader } from './PageHeader';
+export { default as PasswordField } from './PasswordField';
 export { default as ProgressBar } from './ProgressBar';
 export { default as SearchInput } from './SearchInput';
 export { default as SegmentedControl } from './SegmentedControl';

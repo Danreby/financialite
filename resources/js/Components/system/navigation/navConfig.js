@@ -10,9 +10,12 @@ import {
   ReceiptText,
   ScrollText,
   Settings,
+  ShieldCheck,
   Tags,
+  Target,
   TrendingUp,
   UserRound,
+  Wallet,
   WalletCards,
 } from 'lucide-react'
 import { toPathname } from '@/Utils/url'
@@ -20,8 +23,8 @@ import { toPathname } from '@/Utils/url'
 /**
  * Mapa da navegação do app. A mesma lista alimenta o menu lateral, a gaveta
  * do celular, a paleta de comandos (Ctrl K) e o título da página no celular.
- * Orçamentos e Metas ainda não têm página (as rotas budgets.* e savings.*
- * só respondem JSON), por isso não aparecem em Planejamento.
+ * Orçamentos ainda não têm página (as rotas budgets.* só respondem JSON).
+ * Receitas e Metas são abas do Resumo mensal: ver EXTRA_DESTINATIONS.
  */
 export const NAV_GROUPS = [
   {
@@ -65,10 +68,15 @@ export const NAV_FOOTER = [
   { route: 'about', label: 'Sobre', icon: Info, keywords: 'ajuda versão' },
 ]
 
-/** Destinos que não ficam no menu, mas a busca e o título do celular conhecem. */
+/** Partes de uma página que não ficam no menu, mas a busca abre direto (params vira query, hash rola até a seção). */
 const EXTRA_DESTINATIONS = [
-  { route: 'profile.edit', label: 'Perfil', icon: UserRound, keywords: 'conta senha e-mail' },
+  { route: 'resumo-mensal.index', params: { aba: 'receitas' }, label: 'Receitas', icon: Wallet, keywords: 'renda salário salario' },
+  { route: 'resumo-mensal.index', params: { aba: 'metas' }, label: 'Metas', icon: Target, keywords: 'economia guardar poupança poupanca' },
+  { route: 'settings', hash: '#perfil', label: 'Perfil', icon: UserRound, keywords: 'conta nome e-mail telefone' },
+  { route: 'settings', hash: '#seguranca', label: 'Segurança', icon: ShieldCheck, keywords: 'senha google sessões sessoes' },
 ]
+
+export const destinationUrl = ({ route: name, params, hash = '' }) => route(name, params) + hash
 
 const hasRoute = (name) => {
   try {

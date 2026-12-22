@@ -47,5 +47,14 @@
             "bank_account_name": null
         }
     ],
-    "totalMonthly": 5000
+    "totalMonthly": 5000,
+    "savingsGoals": [],
+    "savingsSummary": {
+        "total_saved": 0,
+        "total_target": 0,
+        "overall_progress": 0,
+        "completed_count": 0,
+        "active_count": 0,
+        "goals_count": 0
+    }
 }

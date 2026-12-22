@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\Auth\UserSessions;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -18,13 +19,22 @@ class SettingsController extends Controller
         $this->middleware('auth');
     }
 
-    public function index(Request $request): InertiaResponse
+    public function index(Request $request, UserSessions $sessions): InertiaResponse
     {
         $user = $request->user();
 
         return Inertia::render('Config', [
-            'userTheme' => $user->theme ?? 'brasa',
+            'memberSince' => $user->created_at?->toDateString(),
+            'sessions' => $sessions->listFor($user, $request->session()->getId()),
         ]);
+    }
+
+    /** Encerra o acesso em todos os outros aparelhos, inclusive no aplicativo. */
+    public function endOtherSessions(Request $request, UserSessions $sessions): JsonResponse
+    {
+        $sessions->endOthers($request->user(), $request);
+
+        return response()->json(['message' => 'Você saiu dos outros aparelhos.']);
     }
 
     /**

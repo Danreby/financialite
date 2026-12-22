@@ -1,3 +1,4 @@
+import { maskPhone } from '../../resources/js/Lib/masks.js'
 import { applySimulations } from '../../resources/js/Lib/simulations.js'
 import { billStats, defaultDueDate, filterBills, groupBills } from '../../resources/js/Lib/bills.js'
 import { groupByCategory, periodDays } from '../../resources/js/Lib/statement.js'
@@ -78,4 +79,12 @@ test('simulação parcelada acaba na última parcela e a recorrente não acaba',
   const recurring = { id: 'b', title: 'Academia', amount: 90, installments: 1, recurring: true, startMonth: '2027-01' }
   assert.deepEqual(applySimulations(months, [installments, recurring]).map((month) => month.total), [100, 250, 340, 190])
   assert.equal(months[1].total, 100)
+})
+
+test('máscara de telefone aceita fixo, celular e valor já formatado', () => {
+  assert.equal(maskPhone('1'), '(1')
+  assert.equal(maskPhone('1191'), '(11) 91')
+  assert.equal(maskPhone('1132654321'), '(11) 3265-4321')
+  assert.equal(maskPhone('(11) 91234-5678'), '(11) 91234-5678')
+  assert.equal(maskPhone(null), '')
 })

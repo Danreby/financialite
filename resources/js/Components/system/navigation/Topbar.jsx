@@ -215,7 +215,7 @@ export default function Topbar({ user, onToggleNotifications, onOpenMobileNav, m
                 <p className="truncate text-sm font-semibold text-content-primary">{user?.name}</p>
                 <p className="truncate text-xs text-content-muted">{user?.email}</p>
               </div>
-              <Link href={route('profile.edit')} role="menuitem" tabIndex={-1} className={menuItemClass} onClick={() => setUserMenuOpen(false)}>
+              <Link href={`${route('settings')}#perfil`} role="menuitem" tabIndex={-1} className={menuItemClass} onClick={() => setUserMenuOpen(false)}>
                 <UserRound className="h-4 w-4" aria-hidden="true" />
                 Perfil
               </Link>

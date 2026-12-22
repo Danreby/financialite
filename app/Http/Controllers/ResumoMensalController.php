@@ -5,9 +5,11 @@ namespace App\Http\Controllers;
 use App\Contracts\Services\IncomeServiceInterface;
 use App\Contracts\Services\PrevisaoMensalServiceInterface;
 use App\Contracts\Services\ResumoMensalServiceInterface;
+use App\Contracts\Services\SavingsGoalServiceInterface;
 use App\Models\BankUser;
 use App\Models\CardUser;
 use App\Models\Income;
+use App\Models\SavingsGoal;
 use App\Models\Transacao;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -20,6 +22,7 @@ class ResumoMensalController extends Controller
         private ResumoMensalServiceInterface $resumoService,
         private IncomeServiceInterface $incomeService,
         private PrevisaoMensalServiceInterface $previsaoService,
+        private SavingsGoalServiceInterface $savingsService,
     ) {
         $this->middleware('auth');
     }
@@ -72,11 +75,29 @@ class ResumoMensalController extends Controller
 
         $totalMonthly = $this->incomeService->totalMonthlyIncome($user->id);
 
+        // Aba Metas.
+        $savingsGoals = $this->savingsService->listForUser($user->id)
+            ->map(fn (SavingsGoal $goal) => [
+                'id' => $goal->id,
+                'title' => $goal->title,
+                'description' => $goal->description,
+                'target_amount' => (float) $goal->target_amount,
+                'current_amount' => (float) $goal->current_amount,
+                'icon' => $goal->icon,
+                'color' => $goal->color,
+                'is_active' => $goal->is_active,
+                'progress' => $goal->progress,
+                'remaining' => $goal->remaining,
+                'is_completed' => $goal->is_completed,
+            ]);
+
         return Inertia::render('ResumoMensal', [
             'bankAccounts' => $bankAccounts,
             'bankAccountsList' => $bankAccountsList,
             'incomes' => $incomes->values(),
             'totalMonthly' => (float) $totalMonthly,
+            'savingsGoals' => $savingsGoals->values(),
+            'savingsSummary' => $this->savingsService->summaryForUser($user->id),
         ]);
     }
 

@@ -66,6 +66,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/about', [SettingsController::class, 'about'])->name('about');
     Route::get('/settings', [SettingsController::class, 'index'])->name('settings');
     Route::patch('/settings/theme', [SettingsController::class, 'updateTheme'])->name('settings.theme');
+    Route::delete('/settings/sessions', [SettingsController::class, 'endOtherSessions'])->name('settings.sessions.destroy');
 
     Route::get('/cards/list', [CardController::class, 'list'])
         ->middleware('cache.api:30')

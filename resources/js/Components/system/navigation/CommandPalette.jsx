@@ -5,7 +5,7 @@ import { ArrowDownLeft, CornerDownLeft, Plus, Search } from 'lucide-react'
 import { Kbd } from '@/Components/ui'
 import cx from '@/Components/ui/cx'
 import { useFocusTrap } from '@/Hooks/useFocusTrap'
-import { allDestinations } from '@/Components/system/navigation/navConfig'
+import { allDestinations, destinationUrl } from '@/Components/system/navigation/navConfig'
 
 const normalize = (text) =>
   String(text ?? '')
@@ -45,12 +45,12 @@ export default function CommandPalette({ open, onClose, initialQuery = '', onNew
   const entries = useMemo(() => {
     if (!open) return []
     const destinations = allDestinations().map((item) => ({
-      key: item.route,
+      key: destinationUrl(item),
       label: item.label,
       group: item.group,
       icon: item.icon,
       haystack: normalize(`${item.label} ${item.group} ${item.keywords ?? ''}`),
-      run: () => router.visit(route(item.route)),
+      run: () => router.visit(destinationUrl(item)),
     }))
     const actions = []
     if (onNewExpense) {

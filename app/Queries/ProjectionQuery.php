@@ -89,8 +89,7 @@ class ProjectionQuery
         return match ($bill->recurrence_type) {
             'monthly' => true,
             'yearly' => $bill->start_date?->month === $month->month,
-            'none' => $bill->start_date?->format('Y-m') === $key,
-            default => false,
+            default => $bill->start_date?->format('Y-m') === $key,
         };
     }
 
