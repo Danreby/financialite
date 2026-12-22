@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\Auth\UserSessions;
+use App\Support\AndroidApp;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -81,6 +82,6 @@ class SettingsController extends Controller
 
     public function about(): InertiaResponse
     {
-        return Inertia::render('About');
+        return Inertia::render('About', ['app' => AndroidApp::info()]);
     }
 }
