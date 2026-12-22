@@ -8,7 +8,7 @@ import { toPathname } from '@/Utils/url'
 const SHORTCUTS = [
   { route: 'dashboard', label: 'Início', icon: House },
   { route: 'transactions.index', label: 'Transações', icon: ArrowLeftRight },
-  { route: 'transacoes.index', label: 'Fatura', icon: ReceiptText },
+  { route: 'fatura.index', label: 'Fatura', icon: ReceiptText },
 ]
 
 const itemClass =

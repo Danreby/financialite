@@ -1,3 +1,4 @@
+import { toISODate } from '@/Lib/dates'
 import React, { useState, useCallback } from "react";
 import axios from "axios";
 import { toast } from "react-toastify";
@@ -15,7 +16,7 @@ export default function BillPaymentForm({
   bill = null,
 }) {
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const today = new Date().toISOString().split("T")[0];
+  const today = toISODate();
   const [paidDate, setPaidDate] = useState(today);
 
   const handlePaidDateChange = useCallback((date) => {
@@ -119,12 +120,12 @@ export default function BillPaymentForm({
       title="Registrar Pagamento"
     >
       <form onSubmit={handleSubmit} noValidate className="space-y-6">
-        <div className="bg-gray-50 dark:bg-gray-900/30 rounded-lg p-4 space-y-3">
-          <h4 className="font-medium text-gray-900 dark:text-gray-100 text-base">
+        <div className="bg-surface-sunken rounded-lg p-4 space-y-3">
+          <h4 className="font-medium text-content-primary text-base">
             {bill.title || bill.description}
           </h4>
 
-          <div className="flex flex-wrap items-center gap-4 text-sm text-gray-600 dark:text-gray-400">
+          <div className="flex flex-wrap items-center gap-4 text-sm text-content-secondary">
             <span className="flex items-center gap-1.5">
               <Calendar className="w-4 h-4" />
               Vencimento:{" "}
@@ -141,7 +142,7 @@ export default function BillPaymentForm({
           </div>
 
           {isOverdue && (
-            <div className="flex items-center gap-2 text-sm text-red-600 dark:text-red-400 font-medium bg-red-50 dark:bg-red-900/20 rounded-lg px-3 py-2">
+            <div className="flex items-center gap-2 text-sm text-danger-strong font-medium bg-danger-soft rounded-lg px-3 py-2">
               <AlertTriangle className="w-4 h-4 flex-shrink-0" />
               Esta conta está em atraso
             </div>
@@ -187,7 +188,7 @@ export default function BillPaymentForm({
           />
         </div>
 
-        <div className="flex flex-col-reverse sm:flex-row gap-3 justify-end pt-4 border-t border-gray-200 dark:border-gray-700">
+        <div className="flex flex-col-reverse sm:flex-row gap-3 justify-end pt-4 border-t border-line">
           <SecondaryButton
             type="button"
             onClick={onClose}

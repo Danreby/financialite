@@ -73,7 +73,7 @@ const FloatLabelField = forwardRef(
             <div className={`w-full ${containerClassName}`}>
                 <div className="wave-group">
                     {prefix && (
-                        <span className="pointer-events-none absolute left-1 top-2.5 text-sm font-semibold text-gray-400 dark:text-gray-500">
+                        <span className="pointer-events-none absolute left-1 top-2.5 text-sm font-semibold text-content-muted">
                             {prefix}
                         </span>
                     )}
@@ -128,7 +128,7 @@ const FloatLabelField = forwardRef(
                             </span>
                         ))}
                         {isRequired && (
-                            <span style={{ '--index': chars.length }} className="wave-char ml-0.5 text-red-400">
+                            <span style={{ '--index': chars.length }} className="wave-char ml-0.5 text-danger-strong">
                                 *
                             </span>
                         )}
@@ -139,13 +139,13 @@ const FloatLabelField = forwardRef(
                 </div>
 
                 {helperText && !error && (
-                    <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                    <p className="mt-1 text-xs text-content-muted">
                         {helperText}
                     </p>
                 )}
 
                 {error && (
-                    <p className="mt-1 text-xs font-medium text-red-500">
+                    <p className="mt-1 text-xs font-medium text-danger-strong">
                         {error}
                     </p>
                 )}

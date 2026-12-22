@@ -35,7 +35,7 @@ export default function FaturaProgressRing({
 					r={RADIUS}
 					fill="none"
 					strokeWidth={STROKE}
-					className="stroke-gray-100 dark:stroke-gray-800"
+					className="stroke-surface-sunken"
 				/>
 				{totalSpent > 0 && (
 					<circle
@@ -49,8 +49,8 @@ export default function FaturaProgressRing({
 						strokeLinecap="round"
 						className={
 							isPaid
-								? 'stroke-emerald-500 dark:stroke-emerald-400'
-								: 'stroke-[var(--theme-accent)]'
+								? 'stroke-success'
+								: 'stroke-theme-accent'
 						}
 						style={{ transition: 'stroke-dashoffset 0.7s cubic-bezier(0.4,0,0.2,1)' }}
 					/>

@@ -1,135 +1,38 @@
-import React from 'react'
+import { ArrowDown, ArrowUp, Minus } from 'lucide-react'
+import { Card } from '@/Components/ui'
 import { formatCurrencyBRL } from '@/Lib/formatters'
 
-function DeltaChip({ value, inverted = false }) {
-  if (value === null || value === undefined) return null
-  const positive = inverted ? value < 0 : value > 0
-  const neutral = value === 0
-  const pct = Math.abs(value).toFixed(1)
-
-  if (neutral) {
-    return (
-      <span className="inline-flex items-center gap-0.5 rounded-full bg-gray-100 dark:bg-gray-800 px-2 py-0.5 text-[10px] font-semibold text-gray-500 dark:text-gray-400">
-        ↔ 0%
-      </span>
-    )
-  }
+function Delta({ current, previous }) {
+  if (!previous) return null
+  const change = ((current - previous) / previous) * 100
+  const Icon = change > 0 ? ArrowUp : change < 0 ? ArrowDown : Minus
+  const tone = change > 0 ? 'text-danger-strong' : change < 0 ? 'text-success-strong' : 'text-content-muted'
 
   return (
-    <span
-      className={`inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-        positive
-          ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300'
-          : 'bg-rose-100 dark:bg-rose-900/30 text-rose-700 dark:text-rose-300'
-      }`}
-    >
-      {positive ? '↑' : '↓'} {pct}%
+    <span className={`inline-flex items-center gap-1 text-xs font-semibold tabular-nums ${tone}`}>
+      <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+      {change === 0 ? 'Igual' : `${Math.abs(change).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}% ${change > 0 ? 'a mais' : 'a menos'}`}
     </span>
   )
 }
 
-export default function ReportsMonthComparison({ monthlySummary = [] }) {
-  if (monthlySummary.length < 2) return null
-
-  const sorted = [...monthlySummary].sort((a, b) =>
-    (a.year_month || '').localeCompare(b.year_month || '')
-  )
-
-  const current = sorted[sorted.length - 1]
-  const previous = sorted[sorted.length - 2]
-
-  if (!current || !previous) return null
-
-  const pctChange = (cur, prev) => {
-    if (!prev || prev === 0) return null
-    return ((cur - prev) / prev) * 100
-  }
-
-  const debitDelta = pctChange(current.total_debit, previous.total_debit)
-  const creditDelta = pctChange(current.total_credit, previous.total_credit)
-  const totalDelta = pctChange(current.total_amount, previous.total_amount)
-
-  const rows = [
-    {
-      label: 'Total geral',
-      cur: current.total_amount,
-      prev: previous.total_amount,
-      delta: totalDelta,
-      inverted: true,
-    },
-    {
-      label: 'Débito',
-      cur: current.total_debit,
-      prev: previous.total_debit,
-      delta: debitDelta,
-      inverted: true,
-    },
-    {
-      label: 'Crédito (parcela)',
-      cur: current.total_credit,
-      prev: previous.total_credit,
-      delta: creditDelta,
-      inverted: true,
-    },
-  ]
+/** Os dois últimos meses já iniciados, lado a lado. */
+export default function ReportsMonthComparison({ months = [], currentMonth }) {
+  const [previous, current] = months.filter((month) => month.key <= currentMonth).slice(-2)
+  if (!previous || !current) return null
 
   return (
-    <div className="rounded-2xl p-3 shadow-md themed-card sm:p-3 lg:p-4">
-      <div className="mb-3">
-        <h2 className="text-base sm:text-lg font-semibold text-gray-900 dark:text-gray-100">
-          Comparativo de meses
-        </h2>
-        <p className="text-[10px] sm:text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-          {previous.month_label} → {current.month_label}
-        </p>
-      </div>
-
-      <div className="space-y-3">
-        {rows.map((row) => {
-          const max = Math.max(row.cur, row.prev, 1)
-          const curPct = (row.cur / max) * 100
-          const prevPct = (row.prev / max) * 100
-
-          return (
-            <div key={row.label}>
-              <div className="flex items-center justify-between mb-1">
-                <span className="text-xs text-gray-600 dark:text-gray-400 font-medium">{row.label}</span>
-                <DeltaChip value={row.delta} inverted={row.inverted} />
-              </div>
-              <div className="space-y-1">
-                <div className="flex items-center gap-2">
-                  <span className="text-[10px] w-14 text-gray-400 dark:text-gray-500 flex-shrink-0 truncate">
-                    {previous.month_label?.split(' ')[0]}
-                  </span>
-                  <div className="flex-1 h-2 rounded-full bg-gray-100 dark:bg-gray-800 overflow-hidden">
-                    <div
-                      className="h-full rounded-full bg-gray-300 dark:bg-gray-600 transition-all duration-500"
-                      style={{ width: `${prevPct}%` }}
-                    />
-                  </div>
-                  <span className="text-[10px] font-medium text-gray-600 dark:text-gray-400 w-20 text-right flex-shrink-0">
-                    {formatCurrencyBRL(row.prev)}
-                  </span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="text-[10px] w-14 text-gray-500 dark:text-gray-400 flex-shrink-0 truncate font-semibold">
-                    {current.month_label?.split(' ')[0]}
-                  </span>
-                  <div className="flex-1 h-2 rounded-full bg-gray-100 dark:bg-gray-800 overflow-hidden">
-                    <div
-                      className="h-full rounded-full bg-[var(--theme-accent)] transition-all duration-500"
-                      style={{ width: `${curPct}%` }}
-                    />
-                  </div>
-                  <span className="text-[10px] font-semibold text-gray-900 dark:text-gray-100 w-20 text-right flex-shrink-0">
-                    {formatCurrencyBRL(row.cur)}
-                  </span>
-                </div>
-              </div>
-            </div>
-          )
-        })}
-      </div>
-    </div>
+    <Card title="Comparativo de meses" subtitle={`${previous.label} e ${current.label}`}>
+      <dl className="grid gap-4 sm:grid-cols-3">
+        {[['Total', 'total'], ['Débito', 'debit'], ['Crédito', 'credit']].map(([label, key]) => (
+          <div key={key}>
+            <dt className="text-sm text-content-muted">{label}</dt>
+            <dd className="mt-0.5 text-lg font-semibold tabular-nums text-content-primary">{formatCurrencyBRL(current[key])}</dd>
+            <dd className="text-xs text-content-muted">Antes: {formatCurrencyBRL(previous[key])}</dd>
+            <dd className="mt-1"><Delta current={current[key]} previous={previous[key]} /></dd>
+          </div>
+        ))}
+      </dl>
+    </Card>
   )
 }

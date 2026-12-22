@@ -24,6 +24,9 @@ class GoogleAuthController extends Controller
     {
         $nonce = Str::random(40);
         $request->session()->put('google_nonce', $nonce);
+        // Este pedido corre em paralelo com a página: sem isto ele consumiria a
+        // mensagem de erro que o login acabou de deixar para a tela seguinte.
+        $request->session()->reflash();
 
         return response()->json(['nonce' => $nonce]);
     }

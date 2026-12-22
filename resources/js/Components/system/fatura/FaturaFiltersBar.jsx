@@ -1,79 +1,37 @@
-import React from "react";
-import FaturaMonthDropdownGrid from "@/Components/system/fatura/FaturaMonthDropdownGrid";
+import FaturaMonthDropdownGrid from '@/Components/system/fatura/FaturaMonthDropdownGrid'
+import { Select } from '@/Components/ui'
 
-export default function FaturaFiltersBar({
-  bankAccounts = [],
-  categories = [],
-  filters = {},
-  months = [],
-  monthValue,
-  onFiltersChange,
-  onMonthChange,
-}) {
-  const selectedBankId = filters?.bank_user_id ?? "";
-  const selectedCategoryId = filters?.category_id ?? "";
-
-  const handleBankChange = (event) => {
-    const value = event.target.value || undefined;
-    if (onFiltersChange) {
-      onFiltersChange({
-        bank_user_id: value,
-        category_id: selectedCategoryId || undefined,
-      });
-    }
-  };
-
-  const handleCategoryChange = (event) => {
-    const value = event.target.value || undefined;
-    if (onFiltersChange) {
-      onFiltersChange({
-        bank_user_id: selectedBankId || undefined,
-        category_id: value,
-      });
-    }
-  };
-
-  const handleMonthChange = (key) => {
-    if (!key || !onMonthChange) return;
-    onMonthChange(key);
-  };
-
+export default function FaturaFiltersBar({ bankAccounts = [], categories = [], filters, onFilterChange, months = [], monthValue, onMonthChange }) {
   return (
-		<div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm lg:text-sm 2xl:text-sm">
-      <select
-        value={selectedBankId || ""}
-        onChange={handleBankChange}
-				className="min-w-[190px] sm:min-w-[210px] lg:min-w-[230px] 2xl:min-w-[230px] rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-xs sm:text-sm 2xl:text-sm shadow-sm themed-focus dark:border-gray-700 dark:bg-[#0f0f0f] dark:text-gray-100"
+    <div className="grid grid-cols-1 gap-2 sm:flex sm:flex-wrap sm:items-center">
+      <Select
+        aria-label="Filtrar por cartão"
+        value={filters.bank_user_id}
+        onChange={(event) => onFilterChange('bank_user_id', event.target.value)}
+        className="sm:min-w-[230px]"
       >
-        <option value="">Todos os bancos</option>
+        <option value="">Todos os cartões</option>
         {bankAccounts.map((account) => (
           <option key={account.id} value={account.id}>
             {account.name}
-            {account.due_day ? ` - vence todo dia ${account.due_day}` : ""}
+            {account.due_day ? ` (vence dia ${account.due_day})` : ''}
           </option>
         ))}
-      </select>
+      </Select>
 
-      <select
-        value={selectedCategoryId || ""}
-        onChange={handleCategoryChange}
-				className="min-w-[190px] sm:min-w-[210px] lg:min-w-[230px] 2xl:min-w-[230px] rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-xs sm:text-sm 2xl:text-sm shadow-sm themed-focus dark:border-gray-700 dark:bg-[#0f0f0f] dark:text-gray-100"
+      <Select
+        aria-label="Filtrar por categoria"
+        value={filters.category_id}
+        onChange={(event) => onFilterChange('category_id', event.target.value)}
+        className="sm:min-w-[210px]"
       >
         <option value="">Todas as categorias</option>
         {categories.map((category) => (
-          <option key={category.id} value={category.id}>
-            {category.name}
-          </option>
+          <option key={category.id} value={category.id}>{category.name}</option>
         ))}
-      </select>
+      </Select>
 
-      {months && months.length > 0 && (
-        <FaturaMonthDropdownGrid
-          months={months}
-          value={monthValue}
-          onChange={handleMonthChange}
-        />
-      )}
+      {months.length > 0 && <FaturaMonthDropdownGrid months={months} value={monthValue} onChange={onMonthChange} />}
     </div>
-  );
+  )
 }

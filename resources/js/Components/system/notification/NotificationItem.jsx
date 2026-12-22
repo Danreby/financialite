@@ -23,10 +23,10 @@ function formatRelativeTime(dateString) {
 }
 
 const TYPE_BORDER = {
-  warning: 'border-l-amber-400 dark:border-l-amber-500',
-  error:   'border-l-red-400 dark:border-l-red-500',
-  success: 'border-l-emerald-400 dark:border-l-emerald-500',
-  info:    'border-l-blue-400 dark:border-l-blue-500',
+  warning: 'border-l-warning',
+  error:   'border-l-danger',
+  success: 'border-l-success',
+  info:    'border-l-info',
 }
 
 export default function NotificationItem({ notification, onMarkAsRead }) {
@@ -51,9 +51,9 @@ export default function NotificationItem({ notification, onMarkAsRead }) {
         'transition-colors duration-150',
         borderColor,
         isUnread
-          ? 'cursor-pointer bg-white shadow-sm hover:bg-gray-50 dark:bg-[#111] dark:hover:bg-[#191919]'
-          : 'bg-gray-50/60 dark:bg-[#0e0e0e] opacity-70',
-        'border border-gray-100 dark:border-gray-800/60',
+          ? 'cursor-pointer bg-surface-raised shadow-sm hover:bg-surface-sunken'
+          : 'bg-surface-sunken opacity-70',
+        'border border-line',
       ].join(' ')}
     >
       <NotificationIcon type={notification.type} />
@@ -62,7 +62,7 @@ export default function NotificationItem({ notification, onMarkAsRead }) {
         <div className="flex items-start justify-between gap-2">
           <p
             className={`text-[0.75rem] font-semibold leading-snug ${
-              isUnread ? 'text-gray-900 dark:text-gray-100' : 'text-gray-500 dark:text-gray-400'
+              isUnread ? 'text-content-primary' : 'text-content-muted'
             }`}
           >
             {notification.title}
@@ -76,15 +76,15 @@ export default function NotificationItem({ notification, onMarkAsRead }) {
         </div>
 
         {notification.message && (
-          <p className="mt-0.5 text-[0.7rem] leading-relaxed text-gray-500 dark:text-gray-400">
+          <p className="mt-0.5 text-[0.7rem] leading-relaxed text-content-muted">
             {notification.message}
           </p>
         )}
 
-        <p className="mt-1 text-[0.63rem] text-gray-400 dark:text-gray-600">
+        <p className="mt-1 text-[0.63rem] text-content-muted">
           {formatRelativeTime(notification.created_at)}
           {isUnread && (
-            <span className="ml-1 text-[0.63rem] text-[var(--theme-accentText)]">
+            <span className="ml-1 text-[0.63rem] text-theme-accent">
               · toque para marcar como lida
             </span>
           )}

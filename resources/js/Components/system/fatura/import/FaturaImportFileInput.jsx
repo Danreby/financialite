@@ -6,17 +6,17 @@ export default function FaturaImportFileInput({ isLoading, fileName, onChange })
 
   return (
     <div className="space-y-1.5">
-      <label className="block text-sm font-medium text-gray-700 dark:text-gray-200">
+      <label className="block text-sm font-medium text-content-secondary">
         Arquivo Excel
       </label>
       <div
         onClick={() => !isLoading && inputRef.current?.click()}
         className={`relative flex flex-col items-center justify-center gap-2.5 rounded-xl border-2 border-dashed p-8 text-center transition-all ${
           isLoading
-            ? 'border-gray-300 bg-gray-50 dark:border-gray-700 dark:bg-gray-900/30 cursor-not-allowed opacity-60'
+            ? 'border-line bg-surface-sunken cursor-not-allowed opacity-60'
             : fileName
             ? 'border-theme-accent bg-theme-accent-light dark:bg-[rgba(var(--theme-accent-rgb),0.08)] cursor-pointer'
-            : 'border-gray-300 bg-gray-50 hover:border-theme-accent hover:bg-theme-accent-light/40 dark:border-gray-700 dark:bg-gray-900/30 dark:hover:border-theme-accent cursor-pointer'
+            : 'border-line bg-surface-sunken hover:border-theme-accent hover:bg-theme-accent-light/40 dark:hover:border-theme-accent cursor-pointer'
         }`}
       >
         <input
@@ -32,18 +32,18 @@ export default function FaturaImportFileInput({ isLoading, fileName, onChange })
           <>
             <FileSpreadsheet className="w-9 h-9 text-theme-accent" />
             <div>
-              <p className="text-sm font-semibold text-gray-900 dark:text-gray-100 break-all">{fileName}</p>
-              <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Clique para trocar o arquivo</p>
+              <p className="text-sm font-semibold text-content-primary break-all">{fileName}</p>
+              <p className="text-xs text-content-muted mt-0.5">Clique para trocar o arquivo</p>
             </div>
           </>
         ) : (
           <>
-            <Upload className="w-9 h-9 text-gray-400 dark:text-gray-500" />
+            <Upload className="w-9 h-9 text-content-muted" />
             <div>
-              <p className="text-sm font-semibold text-gray-700 dark:text-gray-300">
+              <p className="text-sm font-semibold text-content-secondary">
                 Clique para selecionar
               </p>
-              <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+              <p className="text-xs text-content-muted mt-0.5">
                 Formatos aceitos: <span className="font-medium">.xlsx, .xls, .csv</span>
               </p>
             </div>

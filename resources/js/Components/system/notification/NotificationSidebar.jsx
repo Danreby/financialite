@@ -112,6 +112,7 @@ export default function NotificationSidebar({ open, onClose }) {
     <div
       className={`fixed inset-0 z-40 flex justify-end ${open ? 'pointer-events-auto' : 'pointer-events-none'}`}
       aria-modal={open}
+      inert={open ? undefined : ''}
       role="dialog"
       aria-label="Painel de notificações"
     >
@@ -124,14 +125,14 @@ export default function NotificationSidebar({ open, onClose }) {
       />
 
       <aside
-        className={`relative flex h-full w-full max-w-sm flex-col bg-white dark:bg-[#0b0b0b] shadow-2xl ring-1 ring-black/10 dark:ring-white/5 transform transition-transform duration-300 ease-out sm:max-w-md ${
+        className={`relative flex h-full w-full max-w-sm flex-col bg-surface-raised shadow-2xl ring-1 ring-black/10 ring-line transform transition-transform duration-300 ease-out sm:max-w-md ${
           open ? 'translate-x-0' : 'translate-x-full'
         }`}
       >
-        <header className="flex flex-shrink-0 items-center justify-between gap-3 border-b border-gray-100 dark:border-gray-800 px-4 py-3">
+        <header className="flex flex-shrink-0 items-center justify-between gap-3 border-b border-line px-4 py-3">
           <div className="flex items-center gap-2.5">
-            <Bell size={18} className="text-gray-500 dark:text-gray-400" aria-hidden="true" />
-            <h2 className="text-sm font-semibold text-gray-900 dark:text-gray-100">
+            <Bell size={18} className="text-content-muted" aria-hidden="true" />
+            <h2 className="text-sm font-semibold text-content-primary">
               Notificações
             </h2>
             {unreadCount > 0 && (
@@ -149,7 +150,7 @@ export default function NotificationSidebar({ open, onClose }) {
               <BareButton
                 type="button"
                 onClick={handleMarkAllAsRead}
-                className="hidden sm:inline-flex rounded-md px-2 py-1 text-xs font-medium text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800"
+                className="hidden sm:inline-flex rounded-md px-2 py-1 text-xs font-medium text-content-muted hover:bg-surface-sunken"
               >
                 Marcar todas como lidas
               </BareButton>
@@ -158,7 +159,7 @@ export default function NotificationSidebar({ open, onClose }) {
               <BareButton
                 type="button"
                 onClick={handleClearAll}
-                className="hidden sm:inline-flex rounded-md px-2 py-1 text-xs font-medium text-red-500 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-900/20"
+                className="hidden sm:inline-flex rounded-md px-2 py-1 text-xs font-medium text-danger-strong hover:bg-danger-soft"
               >
                 Limpar
               </BareButton>
@@ -166,7 +167,7 @@ export default function NotificationSidebar({ open, onClose }) {
             <BareButton
               type="button"
               onClick={onClose}
-              className="flex h-8 w-8 items-center justify-center rounded-full text-gray-500 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
+              className="flex h-8 w-8 items-center justify-center rounded-full text-content-muted hover:bg-surface-sunken"
               aria-label="Fechar painel de notificações"
             >
               <span className="text-base leading-none" aria-hidden="true">✕</span>
@@ -175,12 +176,12 @@ export default function NotificationSidebar({ open, onClose }) {
         </header>
 
         {(unreadCount > 0 || notifications.length > 0) && (
-          <div className="flex sm:hidden gap-2 border-b border-gray-100 dark:border-gray-800 px-4 py-2">
+          <div className="flex sm:hidden gap-2 border-b border-line px-4 py-2">
             {unreadCount > 0 && (
               <BareButton
                 type="button"
                 onClick={handleMarkAllAsRead}
-                className="flex-1 rounded-md py-1.5 text-xs font-medium text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800 border border-gray-200 dark:border-gray-700"
+                className="flex-1 rounded-md py-1.5 text-xs font-medium text-content-secondary hover:bg-surface-sunken border border-line"
               >
                 Marcar todas como lidas
               </BareButton>
@@ -189,7 +190,7 @@ export default function NotificationSidebar({ open, onClose }) {
               <BareButton
                 type="button"
                 onClick={handleClearAll}
-                className="flex-1 rounded-md py-1.5 text-xs font-medium text-red-500 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-900/20 border border-red-100 dark:border-red-900/30"
+                className="flex-1 rounded-md py-1.5 text-xs font-medium text-danger-strong hover:bg-danger-soft border border-danger/30"
               >
                 Limpar tudo
               </BareButton>
@@ -199,7 +200,7 @@ export default function NotificationSidebar({ open, onClose }) {
 
         <div className="flex-1 overflow-y-auto scrollbar-custom px-3 py-3">
           {loading && (
-            <div className="flex flex-col items-center justify-center gap-3 py-16 text-gray-400 dark:text-gray-600">
+            <div className="flex flex-col items-center justify-center gap-3 py-16 text-content-muted">
               <span className="h-5 w-5 animate-spin rounded-full border-2 border-current border-t-transparent" />
               <p className="text-xs">Carregando…</p>
             </div>
@@ -207,12 +208,12 @@ export default function NotificationSidebar({ open, onClose }) {
 
           {!loading && notifications.length === 0 && (
             <div className="flex flex-col items-center justify-center gap-4 py-20 text-center">
-              <BellOff size={40} className="text-gray-300 dark:text-gray-700" aria-hidden="true" />
+              <BellOff size={40} className="text-content-muted" aria-hidden="true" />
               <div>
-                <p className="text-sm font-medium text-gray-500 dark:text-gray-400">
+                <p className="text-sm font-medium text-content-muted">
                   Nenhuma notificação
                 </p>
-                <p className="mt-0.5 text-xs text-gray-400 dark:text-gray-600">
+                <p className="mt-0.5 text-xs text-content-muted">
                   Fique tranquilo, avisaremos quando algo precisar de atenção.
                 </p>
               </div>
@@ -223,7 +224,7 @@ export default function NotificationSidebar({ open, onClose }) {
             <div className="space-y-5">
               {groups.map(([label, items]) => (
                 <section key={label} aria-label={label}>
-                  <p className="mb-2 px-1 text-[0.65rem] font-semibold uppercase tracking-widest text-gray-400 dark:text-gray-600">
+                  <p className="mb-2 px-1 text-[0.65rem] font-semibold text-content-muted">
                     {label}
                   </p>
                   <ul className="space-y-2" role="list">
@@ -242,8 +243,8 @@ export default function NotificationSidebar({ open, onClose }) {
         </div>
 
         {notifications.length > 0 && (
-          <footer className="flex-shrink-0 border-t border-gray-100 dark:border-gray-800 px-4 py-2.5 text-center">
-            <p className="text-[0.65rem] text-gray-400 dark:text-gray-600">
+          <footer className="flex-shrink-0 border-t border-line px-4 py-2.5 text-center">
+            <p className="text-[0.65rem] text-content-muted">
               {notifications.length} notificaç{notifications.length === 1 ? 'ão' : 'ões'} ·{' '}
               {unreadCount === 0 ? 'todas lidas' : `${unreadCount} não lida${unreadCount > 1 ? 's' : ''}`}
             </p>

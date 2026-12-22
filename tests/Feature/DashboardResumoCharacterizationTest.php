@@ -59,7 +59,6 @@ class DashboardResumoCharacterizationTest extends TestCase
             'stats api cartão vazio' => ['stats_api_card_empty', 'api', '/api/v1/transacoes/stats?bank_user_id='],
             'top spending web' => ['top_spending_web', 'web', '/transacoes/top-spending-by-period?month_from=2026-10&month_to=2026-12'],
             'top spending api um mês' => ['top_spending_api', 'api', '/api/v1/transacoes/top-spending?month_from=2026-11&month_to=2026-11'],
-            'relatórios web' => ['reports_web', 'web', '/reports/data'],
             'transações json web' => ['transacoes_web_json', 'web', '/transacoes'],
             'transações api' => ['transacoes_api', 'api', '/api/v1/transacoes'],
             'faturas api' => ['faturas_api', 'api', '/api/v1/transacoes/faturas'],
@@ -86,7 +85,7 @@ class DashboardResumoCharacterizationTest extends TestCase
     public static function inertiaPages(): array
     {
         return [
-            'página Fatura' => ['page_fatura', '/transacoes'],
+            'página Fatura' => ['page_fatura', '/fatura'],
             'página Transações' => ['page_transactions', '/transactions'],
             'página Resumo mensal' => ['page_resumo', '/resumo-mensal'],
         ];

@@ -7,23 +7,26 @@
         }
     ],
     "bankAccountsList": [],
-    "categories": [
+    "incomes": [
         {
             "id": 2,
-            "name": "Lazer",
-            "icon": "film",
-            "color": "#aa00aa",
-            "type": "expense"
+            "title": "Pix recebido",
+            "description": null,
+            "amount": 300,
+            "type": "pix",
+            "type_label": "Pix",
+            "payment_day_type": "fixed",
+            "payment_day_value": 1,
+            "payment_day_label": "Dia 1",
+            "is_active": true,
+            "is_recurring": false,
+            "auto_deposit": true,
+            "received_at": "2026-11-12",
+            "bank_user_id": null,
+            "bank_account_id": null,
+            "bank_name": null,
+            "bank_account_name": null
         },
-        {
-            "id": 1,
-            "name": "Mercado",
-            "icon": "cart",
-            "color": "#00aa00",
-            "type": "expense"
-        }
-    ],
-    "incomes": [
         {
             "id": 1,
             "title": "Salário",
@@ -36,6 +39,7 @@
             "payment_day_label": "Dia 5",
             "is_active": true,
             "is_recurring": true,
+            "auto_deposit": true,
             "received_at": null,
             "bank_user_id": null,
             "bank_account_id": null,
@@ -44,12 +48,13 @@
         }
     ],
     "totalMonthly": 5000,
-    "incomesByType": [
-        {
-            "type": "salary",
-            "label": "Salário",
-            "total": 5000,
-            "count": 1
-        }
-    ]
+    "savingsGoals": [],
+    "savingsSummary": {
+        "total_saved": 0,
+        "total_target": 0,
+        "overall_progress": 0,
+        "completed_count": 0,
+        "active_count": 0,
+        "goals_count": 0
+    }
 }

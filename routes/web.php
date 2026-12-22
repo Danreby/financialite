@@ -37,6 +37,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/reports/data', [ReportController::class, 'data'])
         ->middleware('cache.api:15')
         ->name('reports.data');
+    Route::get('/reports/mes', [ReportController::class, 'month'])
+        ->name('reports.month');
 
     // Planilhas geradas no servidor (OpenSpout, em blocos).
     Route::middleware('throttle:10,1')->group(function () {
@@ -48,17 +50,23 @@ Route::middleware(['auth', 'verified'])->group(function () {
             ->name('faturas.export.pending');
     });
 
-    Route::get('/accounts', [CardController::class, 'accounts'])->name('accounts.index');
+    Route::get('/fatura', [TransacaoController::class, 'index'])->name('fatura.index');
+
+    Route::get('/cartoes', [CardController::class, 'accounts'])->name('accounts.index');
+    // Endereço antigo, que pode estar nos favoritos de alguém.
+    Route::permanentRedirect('/accounts', '/cartoes');
     Route::get('/categorias', [CategoryController::class, 'page'])->name('categorias.index');
     Route::get('/parcelamentos', [TransacaoController::class, 'installments'])->name('parcelamentos.index');
     Route::get('/transactions', [TransacaoController::class, 'transactionsList'])->name('transactions.index');
     Route::get('/contas', [BillController::class, 'page'])->name('contas.index');
     Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
     Route::get('/projecao', [ProjecaoController::class, 'index'])->name('projecao.index');
+    Route::get('/projecao/data', [ProjecaoController::class, 'data'])->name('projecao.data');
     Route::get('/bancos', [BankController::class, 'page'])->name('bancos.index');
     Route::get('/about', [SettingsController::class, 'about'])->name('about');
     Route::get('/settings', [SettingsController::class, 'index'])->name('settings');
     Route::patch('/settings/theme', [SettingsController::class, 'updateTheme'])->name('settings.theme');
+    Route::delete('/settings/sessions', [SettingsController::class, 'endOtherSessions'])->name('settings.sessions.destroy');
 
     Route::get('/cards/list', [CardController::class, 'list'])
         ->middleware('cache.api:30')

@@ -10,6 +10,7 @@ use App\Http\Requests\Card\AttachCardToUserRequest;
 use App\Http\Requests\Card\UpdateCardDueDayRequest;
 use App\Models\Card;
 use App\Models\CardUser;
+use App\Queries\CardUsedLimitQuery;
 use App\Services\NotificationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -76,13 +77,18 @@ class CardController extends Controller
         return $this->success($cardUser->load('card'), 201);
     }
 
-    public function accounts(Request $request): InertiaResponse
+    public function accounts(Request $request, CardUsedLimitQuery $usedLimit): InertiaResponse
     {
+        $userId = $request->user()->id;
+        $used = $usedLimit->get($userId);
+
         $bankAccounts = CardUser::with('card')
-            ->forUser($request->user()->id)
+            ->forUser($userId)
             ->orderBy('id')
-            ->paginate(10, ['*'], 'accounts_page')
-            ->through(fn (CardUser $cardUser) => $this->mapCardUser($cardUser));
+            ->get()
+            ->map(fn (CardUser $cardUser) => $this->mapCardUser($cardUser) + [
+                'used_limit' => $used[$cardUser->id] ?? 0.0,
+            ]);
 
         return Inertia::render('Cartoes', [
             'bankAccounts' => $bankAccounts,

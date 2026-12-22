@@ -1,101 +1,62 @@
-import { useState, useCallback, useEffect, useRef } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import axios from 'axios'
-import { toast } from 'react-toastify'
+import { monthToDate } from '@/Lib/dates'
 import { sanitizeFilterParams } from '@/Utils/security'
 
-export function useExtratoData(initialFilters = {}) {
-  const [filters, setFilters] = useState(initialFilters)
-  const [transactions, setTransactions] = useState([])
-  const [incomes, setIncomes] = useState([])
-  const [summary, setSummary] = useState(null)
+const defaultFilters = () => ({ ...monthToDate(), bankUserId: '', categoryId: '', type: '' })
+
+/** Extrato do período. Começa no mês atual; cada troca de filtro cancela a busca anterior. */
+export function useExtratoData() {
+  const [filters, setFilters] = useState(defaultFilters)
+  const [data, setData] = useState({ days: [], incomes: [], summary: null })
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
-  const abortControllerRef = useRef(null)
+  const [tick, setTick] = useState(0)
 
-  const fetchData = useCallback(async () => {
-    if (abortControllerRef.current) {
-      abortControllerRef.current.abort()
-    }
-    abortControllerRef.current = new AbortController()
-
+  useEffect(() => {
+    const controller = new AbortController()
     setLoading(true)
     setError(null)
 
-    try {
-      const sanitizedParams = sanitizeFilterParams({
-        start_date: filters.startDate,
-        end_date: filters.endDate,
-        bank_user_id: filters.bankUserId,
-        category_id: filters.categoryId,
-        type: filters.type,
-      })
-
-      const response = await axios.get(route('extrato.data'), {
-        params: sanitizedParams,
-        timeout: 10000,
-        signal: abortControllerRef.current.signal,
-      })
-
-      const data = response.data || {}
-
-      setTransactions(data.transactions || [])
-      setIncomes(data.incomes || [])
-      setSummary(data.summary || null)
-    } catch (err) {
-      if (axios.isCancel(err) || err.name === 'AbortError' || err.name === 'CanceledError') return
-      console.error('Erro ao carregar extrato:', err)
-      setError(err.response?.data?.message || 'Erro ao carregar extrato.')
-      toast.error('Erro ao carregar dados do extrato.')
-    } finally {
-      setLoading(false)
-    }
-  }, [filters])
-
-  useEffect(() => {
-    const timeout = setTimeout(() => {
-      fetchData()
+    const timer = setTimeout(async () => {
+      try {
+        const response = await axios.get(route('extrato.data'), {
+          params: sanitizeFilterParams({
+            start_date: filters.startDate,
+            end_date: filters.endDate,
+            bank_user_id: filters.bankUserId,
+            category_id: filters.categoryId,
+            type: filters.type,
+          }),
+          timeout: 10000,
+          signal: controller.signal,
+        })
+        setData({ days: response.data?.transactions ?? [], incomes: response.data?.incomes ?? [], summary: response.data?.summary ?? null })
+        setLoading(false)
+      } catch (err) {
+        if (axios.isCancel(err)) return
+        setError(err.response?.data?.message ?? 'Confira sua conexão e tente outra vez.')
+        setLoading(false)
+      }
     }, 300)
 
     return () => {
-      clearTimeout(timeout)
-      if (abortControllerRef.current) {
-        abortControllerRef.current.abort()
-      }
+      clearTimeout(timer)
+      controller.abort()
     }
-  }, [fetchData])
+  }, [filters, tick])
 
-  const updateFilters = useCallback((newFilters) => {
-    setFilters((prev) => ({ ...prev, ...newFilters }))
-  }, [])
-
-  const resetFilters = useCallback(() => {
-    const now = new Date()
-    const firstDay = new Date(now.getFullYear(), now.getMonth(), 1)
-    
-    setFilters({
-      startDate: firstDay.toISOString().split('T')[0],
-      endDate: now.toISOString().split('T')[0],
-      bankUserId: '',
-      categoryId: '',
-      type: '',
-    })
-  }, [])
-
-  const totalTransactions = transactions.reduce(
-    (sum, group) => sum + (group.transactions?.length || 0),
-    0
-  )
+  const defaults = defaultFilters()
 
   return {
-    transactions,
-    incomes,
-    summary,
+    ...data,
     loading,
     error,
     filters,
-    totalTransactions,
-    updateFilters,
-    resetFilters,
-    refetch: fetchData,
+    isDefault: Object.keys(defaults).every((key) => filters[key] === defaults[key]),
+    count: data.days.reduce((sum, day) => sum + (day.transactions?.length ?? 0), 0),
+    updateFilters: useCallback((changes) => setFilters((current) => ({ ...current, ...changes })), []),
+    resetFilters: useCallback(() => setFilters(defaultFilters()), []),
+    refetch: useCallback(() => setTick((value) => value + 1), []),
   }
 }

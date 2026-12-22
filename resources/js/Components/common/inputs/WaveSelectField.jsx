@@ -18,7 +18,7 @@ export default function WaveSelectField({
       <div className="wave-group">
         <label htmlFor={fieldId} className="wave-select-label">
           {label}
-          {required && <span className="ml-0.5 text-red-400">*</span>}
+          {required && <span className="ml-0.5 text-danger-strong">*</span>}
         </label>
 
         <select
@@ -34,9 +34,9 @@ export default function WaveSelectField({
       </div>
 
       {helperText && !error && (
-        <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">{helperText}</p>
+        <p className="mt-1 text-xs text-content-muted">{helperText}</p>
       )}
-      {error && <p className="mt-1 text-xs font-medium text-red-500">{error}</p>}
+      {error && <p className="mt-1 text-xs font-medium text-danger-strong">{error}</p>}
     </div>
   )
 }

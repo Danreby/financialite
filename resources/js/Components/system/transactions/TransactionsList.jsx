@@ -1,6 +1,7 @@
 import React, { useMemo } from "react";
 import { Receipt } from "lucide-react";
 import TransactionRow from "@/Components/system/transactions/TransactionRow";
+import { Button, EmptyState } from "@/Components/ui";
 import { formatCurrencyBRL } from "@/Lib/formatters";
 
 function groupByDate(transactions) {
@@ -25,22 +26,17 @@ function formatGroupLabel(dateKey) {
   }
 }
 
-export default function TransactionsList({ transactions = [], onEdit, onDelete, onShowDetails }) {
+export default function TransactionsList({ transactions = [], filtered = false, onClearFilters, onEdit, onDelete, onShowDetails }) {
   const groups = useMemo(() => groupByDate(transactions), [transactions]);
 
   if (!transactions.length) {
     return (
-      <div className="flex flex-col items-center justify-center py-14 text-center">
-        <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-gray-100 dark:bg-white/5">
-          <Receipt className="h-7 w-7 text-gray-300 dark:text-gray-600" />
-        </div>
-        <p className="text-sm font-semibold text-gray-600 dark:text-gray-300">
-          Nenhuma transação encontrada
-        </p>
-        <p className="mt-1 text-xs text-gray-400 dark:text-gray-500">
-          Tente ajustar os filtros ou selecionar outro período.
-        </p>
-      </div>
+      <EmptyState
+        icon={Receipt}
+        title={filtered ? "Nada encontrado com esses filtros" : "Nenhuma transação ainda"}
+        text={filtered ? "Tente outro período ou limpe os filtros." : "Use o botão + para registrar a primeira."}
+        action={filtered && <Button variant="secondary" onClick={onClearFilters}>Limpar filtros</Button>}
+      />
     );
   }
 
@@ -48,21 +44,18 @@ export default function TransactionsList({ transactions = [], onEdit, onDelete, 
     <div className="space-y-4">
       {groups.map(([dateKey, txList]) => {
         const dayTotal = txList.reduce((sum, tx) => sum + Number(tx.amount || 0), 0);
-        const debitTotal = txList
-          .filter((tx) => tx.type !== "credit")
-          .reduce((sum, tx) => sum + Number(tx.amount || 0), 0);
 
         return (
           <div key={dateKey}>
             <div className="flex items-center justify-between px-1 mb-1">
-              <span className="text-[11px] font-semibold capitalize text-gray-500 dark:text-gray-400">
+              <span className="text-xs font-semibold text-content-muted first-letter:uppercase inline-block">
                 {formatGroupLabel(dateKey)}
               </span>
-              <span className="text-[11px] font-semibold tabular-nums text-red-500 dark:text-red-400">
-                -{formatCurrencyBRL(debitTotal)}
+              <span className="text-xs font-semibold tabular-nums text-content-secondary">
+                {formatCurrencyBRL(dayTotal)}
               </span>
             </div>
-            <div className="rounded-xl border border-gray-100 dark:border-gray-800/60 divide-y divide-gray-100 dark:divide-gray-800/40 overflow-hidden">
+            <div className="rounded-xl border border-line divide-y divide-line overflow-hidden">
               {txList.map((tx) => (
                 <TransactionRow
                   key={tx.id}

@@ -14,7 +14,7 @@ export default function ReportExportButtons({ filters = {} }) {
       <ServerExportButton
         routeName="reports.export.detailed"
         params={filters}
-        label="Exportar relatório detalhado e completo com 8 abas de análises"
+        label="Exportar relatório detalhado"
         icon={DetailedReportIcon}
         fallbackName="relatorio_financeiro_detalhado.xlsx"
       />

@@ -1,3 +1,4 @@
+import { toISODate } from '@/Lib/dates'
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { toast } from "react-toastify";
@@ -86,7 +87,7 @@ export default function BillForm({
         amount: amount,
         recurrence_type: recurrenceType,
         due_day: parseInt(dueDay),
-        start_date: new Date().toISOString().split('T')[0],
+        start_date: toISODate(),
         color: selectedColor,
         icon: selectedIcon,
         status: 'active',
@@ -250,7 +251,7 @@ export default function BillForm({
                         name="recurrence_type"
                         value={recurrenceType}
                         onChange={(e) => setRecurrenceType(e.target.value)}
-                        className="w-full rounded-lg border border-gray-300 px-3 py-2 themed-focus dark:border-gray-700 dark:bg-[#0f0f0f] dark:text-gray-100 transition-colors"
+                        className="w-full rounded-lg border border-line px-3 py-2 themed-focus bg-surface-raised text-content-primary transition-colors"
                         required
                     >
                         <option value="monthly">Mensal</option>
@@ -265,7 +266,7 @@ export default function BillForm({
                     key={`category-${bill?.id || 'new'}`}
                     name="category_id"
                     defaultValue={bill?.category_id || ''}
-                    className="w-full rounded-lg border border-gray-300 px-3 py-2 themed-focus dark:border-gray-700 dark:bg-[#0f0f0f] dark:text-gray-100 transition-colors"
+                    className="w-full rounded-lg border border-line px-3 py-2 themed-focus bg-surface-raised text-content-primary transition-colors"
                     >
                     <option value="">Sem categoria</option>
                     {categories.map((category) => (
@@ -279,10 +280,10 @@ export default function BillForm({
 
             <div className="pt-4 space-y-5">
             <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
+                <label className="block text-sm font-medium text-content-secondary mb-3">
                 Ícone
                 </label>
-                <div className="grid grid-cols-6 sm:grid-cols-8 md:grid-cols-10 lg:grid-cols-12 gap-2 max-h-48 overflow-y-auto scrollbar-custom p-2 bg-gray-50 dark:bg-gray-900/30 rounded-lg">
+                <div className="grid grid-cols-6 sm:grid-cols-8 md:grid-cols-10 lg:grid-cols-12 gap-2 max-h-48 overflow-y-auto scrollbar-custom p-2 bg-surface-sunken rounded-lg">
                 {AVAILABLE_ICONS.map((iconItem) => (
                     <button
                     key={iconItem.name}
@@ -291,7 +292,7 @@ export default function BillForm({
                     className={`flex items-center justify-center p-2.5 rounded-lg border-2 transition-all hover:scale-105 ${
                         selectedIcon === iconItem.name
                         ? 'themed-selected border-theme-accent shadow-sm'
-                        : 'border-gray-300 bg-white hover:border-gray-400 hover:bg-gray-50 dark:border-gray-700 dark:bg-[#0f0f0f] dark:hover:bg-gray-800'
+                        : 'border-line bg-surface-raised hover:border-line hover:bg-surface-sunken'
                     }`}
                     title={iconItem.label}
                     >
@@ -302,7 +303,7 @@ export default function BillForm({
             </div>
 
                 <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
+                    <label className="block text-sm font-medium text-content-secondary mb-3">
                     Cor
                     </label>
                     <div className="grid grid-cols-7 sm:grid-cols-10 md:grid-cols-12 lg:grid-cols-14 gap-2">
@@ -313,8 +314,8 @@ export default function BillForm({
                         onClick={() => setSelectedColor(colorItem.hex)}
                         className={`w-full aspect-square rounded-lg border-2 transition-all hover:scale-105 ${
                             selectedColor === colorItem.hex
-                            ? 'border-gray-900 dark:border-white ring-2 ring-theme-accent ring-offset-2 dark:ring-offset-gray-900'
-                            : 'border-gray-300 hover:border-gray-400 dark:border-gray-700 dark:hover:border-gray-600'
+                            ? 'border-line ring-2 ring-theme-accent ring-offset-2 ring-offset-surface-raised'
+                            : 'border-line hover:border-line'
                         }`}
                         title={colorItem.name}
                         style={{ backgroundColor: colorItem.hex }}
@@ -324,7 +325,7 @@ export default function BillForm({
                 </div>
             </div>
 
-            <div className="flex flex-col-reverse sm:flex-row gap-3 justify-end pt-4 border-t border-gray-200 dark:border-gray-700 mt-2">
+            <div className="flex flex-col-reverse sm:flex-row gap-3 justify-end pt-4 border-t border-line mt-2">
                 <SecondaryButton type="button" onClick={handleClose} className="w-full sm:w-auto">
                     Cancelar
                 </SecondaryButton>

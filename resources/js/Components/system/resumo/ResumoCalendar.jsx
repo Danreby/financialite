@@ -1,240 +1,69 @@
-import React, { useState, useMemo } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
-import { Calendar, X } from 'lucide-react'
+import { useMemo, useState } from 'react'
+import { Card } from '@/Components/ui'
 import { formatCurrencyBRL } from '@/Lib/formatters'
-import { getIconEmoji } from '@/Utils/categoryIcons'
+import { toISODate } from '@/Lib/dates'
 
-const WEEKDAY_LABELS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb']
+const WEEKDAYS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb']
+const compact = new Intl.NumberFormat('pt-BR', { notation: 'compact', maximumFractionDigits: 1 })
+const longDate = (date) => new Date(`${date}T00:00:00`).toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })
 
-function getDotColor(total, maxTotal) {
-  if (total <= 0) return ''
-  const ratio = maxTotal > 0 ? total / maxTotal : 0
-  if (ratio > 0.75) return 'bg-red-500'
-  if (ratio > 0.5) return 'bg-orange-400'
-  if (ratio > 0.25) return 'bg-amber-400'
-  return 'bg-emerald-400'
-}
+/** Quanto mais gasto no dia, mais forte a cor da paleta (12% a 45%). */
+const heat = (total, max) => `color-mix(in srgb, var(--theme-accent) ${Math.round(12 + (max > 0 ? total / max : 0) * 33)}%, transparent)`
 
-function getCellBg(total, maxTotal) {
-  if (total <= 0) return ''
-  const ratio = maxTotal > 0 ? total / maxTotal : 0
-  if (ratio > 0.75) return 'bg-red-50 dark:bg-red-950/20'
-  if (ratio > 0.5) return 'bg-orange-50 dark:bg-orange-950/20'
-  if (ratio > 0.25) return 'bg-amber-50 dark:bg-amber-950/15'
-  return 'bg-emerald-50 dark:bg-emerald-950/15'
-}
-
-export default function ResumoCalendar({ days = [], monthKey = '' }) {
-  const [selectedDay, setSelectedDay] = useState(null)
-
-  const maxDayTotal = useMemo(() => {
-    return days.reduce((max, d) => Math.max(max, d.total || 0), 0)
-  }, [days])
-
-  const firstWeekday = days.length > 0 ? days[0].weekday : 0
-
-  const paddingDays = Array.from({ length: firstWeekday }, (_, i) => ({
-    key: `pad-${i}`,
-    empty: true,
-  }))
-
-  const today = useMemo(() => {
-    const d = new Date()
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-  }, [])
-
-  const selectedDayData = useMemo(() => {
-    if (!selectedDay) return null
-    return days.find(d => d.date === selectedDay)
-  }, [selectedDay, days])
-
-  const handleDayClick = (day) => {
-    if (day.count > 0) {
-      setSelectedDay(prev => prev === day.date ? null : day.date)
-    }
-  }
+export default function ResumoCalendar({ days = [] }) {
+  const [selected, setSelected] = useState(null)
+  const max = useMemo(() => days.reduce((top, day) => Math.max(top, day.total || 0), 0), [days])
+  const today = toISODate()
+  const day = days.find((item) => item.date === selected)
 
   return (
-    <div className="themed-card rounded-2xl overflow-hidden">
-      <div className="px-4 sm:px-5 pt-4 sm:pt-5 pb-3 border-b border-gray-100 dark:border-gray-800">
-        <div className="flex items-center justify-between">
-          <h2 className="text-sm sm:text-base font-semibold text-gray-900 dark:text-gray-100 flex items-center gap-2">
-            <Calendar className="w-4 h-4 sm:w-5 sm:h-5 text-[var(--theme-accentText)]" />
-            Calendário
-          </h2>
-          <div className="flex items-center gap-2 text-[10px] text-gray-400 dark:text-gray-500">
-            <span className="flex items-center gap-1">
-              <span className="inline-block w-2 h-2 rounded-full bg-emerald-400" /> Baixo
-            </span>
-            <span className="flex items-center gap-1">
-              <span className="inline-block w-2 h-2 rounded-full bg-amber-400" /> Médio
-            </span>
-            <span className="flex items-center gap-1">
-              <span className="inline-block w-2 h-2 rounded-full bg-red-500" /> Alto
-            </span>
-          </div>
-        </div>
+    <Card title="Calendário de gastos" subtitle="Cor mais forte, dia mais caro. Escolha um dia para ver as compras.">
+      <div aria-hidden="true" className="grid grid-cols-7 pb-2 text-center text-xs font-medium text-content-muted">
+        {WEEKDAYS.map((label) => <span key={label}>{label}</span>)}
       </div>
-
-      <div className="grid grid-cols-7 px-3 sm:px-4 pt-3">
-        {WEEKDAY_LABELS.map(label => (
-          <div
-            key={label}
-            className="text-center text-[10px] sm:text-xs font-semibold text-gray-400 dark:text-gray-500 pb-2 uppercase tracking-wider"
-          >
-            {label}
-          </div>
-        ))}
-      </div>
-
-      <div className="grid grid-cols-7 px-3 sm:px-4 pb-3 sm:pb-4 gap-px">
-        {paddingDays.map(p => (
-          <div key={p.key} className="aspect-square" />
-        ))}
-        {days.map(day => {
-          const hasTransactions = day.count > 0
-          const isSelected = selectedDay === day.date
-          const isToday = day.date === today
-          const cellBg = hasTransactions ? getCellBg(day.total, maxDayTotal) : ''
-          const dotColor = hasTransactions ? getDotColor(day.total, maxDayTotal) : ''
-
+      <div className="grid grid-cols-7 gap-1">
+        {days.map((item, index) => {
+          const style = { ...(index === 0 && { gridColumnStart: item.weekday + 1 }), ...(item.count > 0 && { backgroundColor: heat(item.total, max) }) }
+          const base = `flex h-12 flex-col items-center justify-center rounded-chip text-sm sm:h-14 ${item.date === today ? 'ring-1 ring-inset ring-theme-accent' : ''}`
+          if (!item.count) return <span key={item.date} style={style} className={`${base} text-content-muted`}>{item.day}</span>
           return (
             <button
-              key={day.date}
+              key={item.date}
               type="button"
-              onClick={() => handleDayClick(day)}
-              disabled={!hasTransactions}
-              className={`
-                aspect-square rounded-xl flex flex-col items-center justify-center relative
-                transition-all duration-150 text-center p-0.5
-                ${hasTransactions
-                  ? `cursor-pointer hover:scale-105 hover:shadow-sm ${cellBg} ${isSelected ? 'ring-2 ring-[var(--theme-accent)] shadow-md scale-105' : ''}`
-                  : 'cursor-default'
-                }
-                ${isToday && !isSelected ? 'ring-1 ring-[var(--theme-accent)]/40' : ''}
-              `}
+              style={style}
+              aria-pressed={selected === item.date}
+              aria-label={`${longDate(item.date)}: ${formatCurrencyBRL(item.total)} em ${item.count} ${item.count === 1 ? 'transação' : 'transações'}`}
+              onClick={() => setSelected(selected === item.date ? null : item.date)}
+              className={`${base} font-semibold text-content-primary transition-shadow hover:ring-1 hover:ring-line-strong ${selected === item.date ? '!ring-2 !ring-theme-accent' : ''}`}
             >
-              <span className={`
-                text-xs sm:text-sm leading-none
-                ${isToday ? 'font-bold' : 'font-medium'}
-                ${hasTransactions
-                  ? 'text-gray-800 dark:text-gray-100'
-                  : 'text-gray-300 dark:text-gray-700'
-                }
-                ${isToday && !hasTransactions ? 'text-[var(--theme-accentText)]' : ''}
-              `}>
-                {day.day}
-              </span>
-
-              {hasTransactions && (
-                <div className="flex items-center gap-0.5 mt-0.5">
-                  {day.count <= 3 ? (
-                    Array.from({ length: day.count }, (_, i) => (
-                      <span key={i} className={`w-1 h-1 sm:w-1.5 sm:h-1.5 rounded-full ${dotColor}`} />
-                    ))
-                  ) : (
-                    <>
-                      <span className={`w-1 h-1 sm:w-1.5 sm:h-1.5 rounded-full ${dotColor}`} />
-                      <span className={`w-1 h-1 sm:w-1.5 sm:h-1.5 rounded-full ${dotColor}`} />
-                      <span className="text-[7px] sm:text-[8px] font-bold text-gray-500 dark:text-gray-400 leading-none">
-                        +{day.count - 2}
-                      </span>
-                    </>
-                  )}
-                </div>
-              )}
-
-              {hasTransactions && (
-                <span className="hidden sm:block text-[7px] sm:text-[8px] font-medium text-gray-500 dark:text-gray-400 mt-0.5 leading-none truncate max-w-full">
-                  {formatCurrencyBRL(day.total)}
-                </span>
-              )}
+              {item.day}
+              <span className="hidden text-[11px] font-medium leading-tight tabular-nums text-content-secondary sm:block">{compact.format(item.total < 1000 ? Math.round(item.total) : item.total)}</span>
             </button>
           )
         })}
       </div>
 
-      <AnimatePresence>
-        {selectedDayData && selectedDayData.transactions.length > 0 && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.2, ease: 'easeInOut' }}
-            className="overflow-hidden"
-          >
-            <div className="border-t border-gray-100 dark:border-gray-800 px-4 sm:px-5 py-3 sm:py-4">
-              <div className="flex items-center justify-between mb-3">
-                <div>
-                  <h3 className="text-xs sm:text-sm font-semibold text-gray-900 dark:text-gray-100">
-                    {new Date(selectedDayData.date + 'T00:00:00').toLocaleDateString('pt-BR', {
-                      weekday: 'long',
-                      day: '2-digit',
-                      month: 'long',
-                    })}
-                  </h3>
-                  <p className="text-[10px] sm:text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-                    {selectedDayData.count} {selectedDayData.count === 1 ? 'transação' : 'transações'}
+      {day && (
+        <section aria-live="polite" className="mt-5 border-t border-line pt-4">
+          <div className="flex items-baseline justify-between gap-3">
+            <h3 className="text-sm font-semibold text-content-primary first-letter:uppercase">{longDate(day.date)}</h3>
+            <span className="text-sm font-semibold tabular-nums text-content-primary">{formatCurrencyBRL(day.total)}</span>
+          </div>
+          <ul className="mt-2 divide-y divide-line">
+            {day.transactions.map((transaction, index) => (
+              <li key={transaction.id ?? index} className="flex items-center justify-between gap-3 py-2.5">
+                <div className="min-w-0">
+                  <p className="truncate text-sm text-content-primary">{transaction.title}</p>
+                  <p className="truncate text-xs text-content-muted">
+                    {[transaction.category_name, transaction.bank_name, transaction.type === 'credit' ? 'crédito' : 'débito'].filter(Boolean).join(' · ')}
                   </p>
                 </div>
-                <div className="flex items-center gap-2">
-                  <span className="text-sm font-bold text-red-500 dark:text-red-400">
-                    {formatCurrencyBRL(selectedDayData.total)}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedDay(null)}
-                    className="p-1 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
-                  >
-                    <X className="w-3.5 h-3.5 text-gray-400" />
-                  </button>
-                </div>
-              </div>
-
-              <div className="space-y-1.5 max-h-[180px] overflow-y-auto scrollbar-custom pr-1">
-                {selectedDayData.transactions.map((t, idx) => (
-                  <div
-                    key={t.id ?? idx}
-                    className="flex items-center justify-between rounded-lg px-3 py-2 bg-gray-50 dark:bg-gray-900/30 hover:bg-gray-100 dark:hover:bg-gray-800/40 transition-colors"
-                  >
-                    <div className="flex items-center gap-2 min-w-0 flex-1">
-                      {t.category_icon && (
-                        <span className="text-sm flex-shrink-0">{getIconEmoji(t.category_icon) || t.category_icon}</span>
-                      )}
-                      <div className="min-w-0">
-                        <p className="text-xs sm:text-sm font-medium text-gray-900 dark:text-gray-100 truncate">
-                          {t.title}
-                        </p>
-                        <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
-                          {t.category_name && (
-                            <span className="text-[10px] text-gray-500 dark:text-gray-400">{t.category_name}</span>
-                          )}
-                          {t.bank_name && (
-                            <>
-                              <span className="text-gray-300 dark:text-gray-600">·</span>
-                              <span className="text-[10px] text-gray-500 dark:text-gray-400">{t.bank_name}</span>
-                            </>
-                          )}
-                          <span className={`text-[9px] px-1.5 py-0.5 rounded-full font-medium ${
-                            t.type === 'credit'
-                              ? 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400'
-                              : 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400'
-                          }`}>
-                            {t.type === 'credit' ? 'Crédito' : 'Débito'}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                    <span className="text-xs sm:text-sm font-semibold text-gray-900 dark:text-gray-100 flex-shrink-0 ml-2">
-                      {formatCurrencyBRL(t.amount)}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
+                <span className="shrink-0 text-sm font-medium tabular-nums text-content-primary">{formatCurrencyBRL(transaction.amount)}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </Card>
   )
 }

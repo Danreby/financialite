@@ -116,6 +116,18 @@ class GoogleAuthTest extends TestCase
         $this->assertSame($nonce, session('google_nonce'));
     }
 
+    public function test_nonce_request_keeps_the_login_error_for_the_next_page(): void
+    {
+        $this->from(route('login'))
+            ->post(route('login'), ['email' => 'ninguem@example.com', 'password' => 'errada123'])
+            ->assertRedirect(route('login'));
+
+        $this->getJson(route('google.nonce'))->assertOk();
+
+        $this->get(route('login'))
+            ->assertInertia(fn ($page) => $page->where('errors.email', trans('auth.failed')));
+    }
+
     public function test_api_rejects_token_with_nonce_claim(): void
     {
         $this->mockGoogle(); // payload com nonce = token do fluxo web

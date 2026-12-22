@@ -9,6 +9,10 @@ export default function Tooltip({ label, position = "top", children }) {
     case "bottom":
       positionClasses = "top-full left-1/2 mt-2 -translate-x-1/2";
       break;
+    // Ações do cabeçalho: ficam à esquerda no celular e na borda direita no computador.
+    case "header":
+      positionClasses = "top-full left-0 mt-2 sm:left-auto sm:right-0";
+      break;
     case "left":
       positionClasses = "right-full top-1/2 mr-2 -translate-y-1/2";
       break;
@@ -25,7 +29,7 @@ export default function Tooltip({ label, position = "top", children }) {
     <div className="relative inline-flex group/tooltip">
       {children}
       <div
-        className={`pointer-events-none absolute z-30 whitespace-nowrap rounded-md bg-gray-900 px-2 py-1 text-[10px] font-medium text-gray-100 shadow-lg opacity-0 group-hover/tooltip:opacity-100 group-focus-within/tooltip:opacity-100 transition ${positionClasses}`}
+        className={`pointer-events-none absolute z-30 whitespace-nowrap rounded-md bg-gray-900 px-2 py-1 text-xs font-medium text-gray-100 shadow-lg opacity-0 group-hover/tooltip:opacity-100 group-focus-within/tooltip:opacity-100 transition ${positionClasses}`}
       >
         {label}
       </div>

@@ -1,162 +1,44 @@
-import React from "react";
-import Modal from "@/Components/common/Modal";
-import ScrollArea from "@/Components/common/ScrollArea";
-import CategoryBadge from "@/Components/common/CategoryBadge";
-import { formatCurrencyBRL } from "@/Lib/formatters";
+import Modal from '@/Components/common/Modal'
+import { Skeleton } from '@/Components/ui'
+import { formatCurrencyBRL } from '@/Lib/formatters'
 
-export default function ReportsPeriodModal({ isOpen, onClose, period, onSelectTransaction }) {
-  if (!period) return null;
-
-  const { label, total_credit, total_debit, total_amount, transactions = [] } = period;
-
-  const paidCount = transactions.filter((tx) => tx.status === "paid").length;
-  const overdueCount = transactions.filter((tx) => tx.status === "overdue").length;
-  const openCount = transactions.length - paidCount - overdueCount;
-  const shouldScroll = transactions.length > 10;
+/** Lançamentos de um mês. `transactions: null` quer dizer que ainda está carregando. */
+export default function ReportsPeriodModal({ period, onClose, onSelect }) {
+  const transactions = period?.transactions
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} maxWidth="4xl" title={`Fatura de ${label}`}>
-      <div className="space-y-4">
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
-          <SummaryPill label="Total do período" value={formatCurrencyBRL(total_amount)} emphasize />
-          <SummaryPill label="Total crédito" value={formatCurrencyBRL(total_credit)} tone="credit" />
-          <SummaryPill label="Total débito" value={formatCurrencyBRL(total_debit)} tone="debit" />
-          <SummaryPill
-            label="Status"
-            value={`${paidCount} pagos • ${openCount} em aberto${overdueCount ? ` • ${overdueCount} vencidos` : ""}`}
-          />
+    <Modal
+      isOpen={Boolean(period)}
+      onClose={onClose}
+      maxWidth="3xl"
+      title={period?.label ?? ''}
+      description={period ? `${formatCurrencyBRL(period.total)}: ${formatCurrencyBRL(period.credit)} no crédito e ${formatCurrencyBRL(period.debit)} no débito.` : undefined}
+    >
+      {transactions === null ? (
+        <div aria-busy="true" className="space-y-3">
+          <span className="sr-only">Carregando lançamentos</span>
+          {[0, 1, 2, 3].map((i) => <Skeleton key={i} shape="block" className="h-12 w-full" />)}
         </div>
-
-        <div className="rounded-2xl border shadow-sm ring-1 themed-card">
-          <div className="flex items-center justify-between px-3 py-2 sm:px-4">
-            <div>
-              <h3 className="text-sm sm:text-base font-semibold text-gray-900 dark:text-gray-100">Transações do período</h3>
-              <p className="text-[11px] sm:text-xs text-gray-500 dark:text-gray-400">{transactions.length} item(s)</p>
-            </div>
-            {shouldScroll && (
-              <span className="text-[11px] sm:text-xs text-gray-500 dark:text-gray-400">
-                Rolagem ativada (mais de 10 registros)
-              </span>
-            )}
-          </div>
-
-          {transactions.length === 0 ? (
-            <p className="px-4 pb-4 text-xs sm:text-sm text-gray-500 dark:text-gray-400">Nenhuma transação encontrada.</p>
-          ) : (
-            <div className="overflow-x-auto">
-              {shouldScroll ? (
-                <ScrollArea maxHeightClassName="max-h-[360px] md:max-h-[380px] lg:max-h-[400px]">
-                  <TableContent transactions={transactions} onSelectTransaction={onSelectTransaction} />
-                </ScrollArea>
-              ) : (
-                <TableContent transactions={transactions} onSelectTransaction={onSelectTransaction} />
-              )}
-            </div>
-          )}
-        </div>
-      </div>
-    </Modal>
-  );
-}
-
-function TableContent({ transactions, onSelectTransaction }) {
-  return (
-    <table className="min-w-full text-[11px] sm:text-xs">
-      <thead>
-        <tr className="border-b border-gray-200 dark:border-gray-800 text-gray-500 dark:text-gray-400 uppercase tracking-wide">
-          <th className="px-3 py-2 text-left">Título</th>
-          <th className="px-3 py-2 text-left">Tipo</th>
-          <th className="px-3 py-2 text-left">Status</th>
-          <th className="px-3 py-2 text-right">Valor período</th>
-          <th className="px-3 py-2 text-right">Valor total</th>
-          <th className="px-3 py-2 text-left">Cartão</th>
-          <th className="px-3 py-2 text-left">Categoria</th>
-          <th className="px-3 py-2 text-left">Data</th>
-        </tr>
-      </thead>
-      <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
-        {transactions.map((tx) => {
-          const periodValue = tx.type === "credit" ? tx.installment_amount ?? tx.amount : tx.amount;
-          const statusLabel = tx.status === "paid" ? "Pago" : tx.status === "overdue" ? "Vencido" : "Em aberto";
-          const typeLabel = tx.type === "credit" ? "Crédito" : "Débito";
-
-          return (
-            <tr
-              key={tx.id}
-              className="hover:bg-gray-50 dark:hover:bg-gray-900/40 cursor-pointer"
-              onClick={() => onSelectTransaction?.(tx)}
-            >
-              <td className="px-3 py-2 text-gray-900 dark:text-gray-100 whitespace-nowrap">{tx.title}</td>
-              <td className="px-3 py-2 text-gray-700 dark:text-gray-200 whitespace-nowrap">{typeLabel}</td>
-              <td className="px-3 py-2 whitespace-nowrap">
-                <span
-                  className={
-                    "rounded-full px-2.5 py-0.5 text-[10px] font-semibold " +
-                    (tx.status === "paid"
-                      ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300"
-                      : tx.status === "overdue"
-                      ? "bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300"
-                      : "bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300")
-                  }
-                >
-                  {statusLabel}
+      ) : (
+        <ul className="-mx-2 divide-y divide-line">
+          {transactions?.map((tx) => (
+            <li key={`${tx.key}-${tx.display_installment ?? 0}`}>
+              <button type="button" onClick={() => onSelect(tx)} className="flex min-h-[44px] w-full items-center justify-between gap-3 rounded-lg px-2 py-2.5 text-left hover:bg-surface-sunken">
+                <span className="min-w-0">
+                  <span className="block truncate text-sm font-medium text-content-primary">{tx.title}</span>
+                  <span className="block truncate text-xs text-content-muted">
+                    {[tx.type === 'credit' ? tx.bank_name ?? 'Crédito' : 'Débito', tx.category_name ?? 'Sem categoria', tx.total_installments > 1 && tx.display_installment ? `parcela ${tx.display_installment} de ${tx.total_installments}` : null].filter(Boolean).join(', ')}
+                  </span>
                 </span>
-              </td>
-              <td className="px-3 py-2 text-right themed-amount whitespace-nowrap">
-                {formatCurrencyBRL(periodValue)}
-              </td>
-              <td className="px-3 py-2 text-right text-gray-900 dark:text-gray-100 whitespace-nowrap">
-                {formatCurrencyBRL(tx.amount)}
-              </td>
-              <td className="px-3 py-2 text-gray-700 dark:text-gray-200 whitespace-nowrap">
-                {tx.bank_name || "-"}
-              </td>
-              <td className="px-3 py-2 whitespace-nowrap">
-                {tx.category_name ? (
-                  <CategoryBadge
-                    name={tx.category_name}
-                    icon={tx.category_icon}
-                    color={tx.category_color}
-                    size="sm"
-                  />
-                ) : (
-                  <span className="text-gray-500 dark:text-gray-400">-</span>
-                )}
-              </td>
-              <td className="px-3 py-2 text-gray-700 dark:text-gray-200 whitespace-nowrap">
-                {formatDate(tx.created_at)}
-              </td>
-            </tr>
-          );
-        })}
-      </tbody>
-    </table>
-  );
-}
-
-function SummaryPill({ label, value, tone, emphasize = false }) {
-  const toneClasses =
-    tone === "credit"
-      ? "text-emerald-600 dark:text-emerald-400"
-      : tone === "debit"
-      ? "themed-amount"
-      : "text-gray-900 dark:text-gray-100";
-
-  return (
-    <div className="rounded-xl border border-gray-100 bg-gray-50/80 px-3 py-2 shadow-sm dark:border-gray-800 dark:bg-gray-900/60">
-      <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-wide text-gray-600 dark:text-gray-300">
-        {label}
-      </p>
-      <p className={`text-sm sm:text-base font-bold ${emphasize ? "text-gray-900 dark:text-gray-100" : toneClasses}`}>
-        {value}
-      </p>
-    </div>
-  );
-}
-
-function formatDate(dateString) {
-  if (!dateString) return "-";
-  const date = new Date(dateString);
-  if (Number.isNaN(date.getTime())) return "-";
-  return date.toLocaleDateString("pt-BR", { day: "2-digit", month: "short", year: "numeric" });
+                <span className="shrink-0 text-right">
+                  <span className="block text-sm font-semibold tabular-nums text-content-primary">{formatCurrencyBRL(tx.value)}</span>
+                  <span className={`block text-xs ${tx.payment_status === 'paid' ? 'text-success-strong' : 'text-content-muted'}`}>{tx.payment_status === 'paid' ? 'Pago' : 'A pagar'}</span>
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Modal>
+  )
 }

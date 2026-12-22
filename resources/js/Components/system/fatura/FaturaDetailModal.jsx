@@ -8,6 +8,7 @@ import FloatLabelField from "@/Components/common/inputs/FloatLabelField";
 import FloatLabelSelect from "@/Components/common/inputs/FloatLabelSelect";
 import CategoryBadge from "@/Components/common/CategoryBadge";
 import { formatCurrency } from "@/Lib/formatters";
+import { toISODate } from "@/Lib/dates";
 
 function formatFullDate(dateString) {
   if (!dateString) return "-";
@@ -33,7 +34,7 @@ function buildEditData(item) {
     bank_user_id: item.bank_user_id ? String(item.bank_user_id) : "",
     paid_date: item.paid_date
       ? item.paid_date.slice(0, 10)
-      : new Date().toISOString().slice(0, 10),
+      : toISODate(),
     total_installments: item.total_installments
       ? String(item.total_installments)
       : "1",
@@ -170,7 +171,7 @@ export default function FaturaDetailModal({
         status: editData.status,
         paid_date:
           editData.status === "paid"
-            ? editData.paid_date || new Date().toISOString().slice(0, 10)
+            ? editData.paid_date || toISODate()
             : null,
       };
 
@@ -219,10 +220,10 @@ export default function FaturaDetailModal({
   const hasInstallments = totalInstallmentsNumber > 1;
   const statusLabel =
     status === "paid"
-      ? "Pago ✔️"
+      ? "Pago"
       : status === "overdue"
-      ? "Vencido ❌"
-      : "Em aberto ⌛";
+      ? "Vencido"
+      : "Em aberto";
   const typeLabel =
     type === "credit" ? "Crédito" : type === "debit" ? "Débito" : "-";
   const effectiveInstallmentNumber =
@@ -240,7 +241,7 @@ export default function FaturaDetailModal({
           onClick={handleCancelEdit}
           disabled={isSubmitting}
           title="Cancelar edição"
-          className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors disabled:opacity-50"
+          className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-content-secondary border border-line hover:bg-surface-sunken transition-colors disabled:opacity-50"
         >
           <RotateCcw className="w-3 h-3 flex-shrink-0" />
           <span className="hidden sm:inline">Cancelar</span>
@@ -250,7 +251,7 @@ export default function FaturaDetailModal({
           onClick={handleSave}
           disabled={isSubmitting}
           title="Salvar alterações"
-          className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold bg-[var(--theme-accent)] text-white hover:opacity-90 transition-opacity disabled:opacity-60 shadow-sm"
+          className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold bg-theme-accent text-white hover:opacity-90 transition-opacity disabled:opacity-60 shadow-sm"
         >
           {isSubmitting ? (
             <Loader2 className="w-3 h-3 animate-spin flex-shrink-0" />
@@ -269,7 +270,7 @@ export default function FaturaDetailModal({
         onClick={() => setIsConfirmingDelete(true)}
         title="Remover transação"
         aria-label="Remover transação"
-        className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-gray-700 hover:text-red-600 hover:border-red-300 hover:bg-red-50 dark:hover:text-red-400 dark:hover:border-red-900/60 dark:hover:bg-red-900/20 transition-colors"
+        className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-content-secondary border border-line hover:text-danger-strong hover:border-danger/30 hover:bg-danger-soft transition-colors"
       >
         <Trash2 className="w-3 h-3 flex-shrink-0" />
       </button>
@@ -278,7 +279,7 @@ export default function FaturaDetailModal({
         onClick={handleStartEdit}
         title="Editar transação"
         aria-label="Editar transação"
-        className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+        className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-content-secondary border border-line hover:bg-surface-sunken transition-colors"
       >
         <Pencil className="w-3 h-3 flex-shrink-0" />
       </button>
@@ -317,7 +318,7 @@ export default function FaturaDetailModal({
             />
 
             <div className="relative px-3">
-              {/* <span className="pointer-events-none absolute left-3 top-1.5 select-none text-[0.7rem] font-medium tracking-wide text-gray-500 dark:text-gray-400">
+              {/* <span className="pointer-events-none absolute left-3 top-1.5 select-none text-[0.7rem] font-medium text-content-muted">
                 Tipo
               </span> */}
               <div className="flex gap-2">
@@ -326,8 +327,8 @@ export default function FaturaDetailModal({
                     key={t}
                     className={`flex-1 flex items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium cursor-pointer transition-colors ${
                       editData.type === t
-                        ? "border-[var(--theme-accent)] bg-[var(--theme-accent)]/10 text-[var(--theme-accentText)]"
-                        : "border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-800"
+                        ? "border-theme-accent bg-theme-accent/10 text-theme-accent"
+                        : "border-line text-content-secondary hover:bg-surface-sunken"
                     }`}
                   >
                     <input
@@ -411,8 +412,8 @@ export default function FaturaDetailModal({
             </FloatLabelSelect>
           </div>
 
-          <div className="flex items-center justify-between rounded-lg border border-gray-100 dark:border-gray-800 bg-gray-50 dark:bg-gray-900/40 px-4 py-3">
-            <span className="text-sm font-medium text-gray-700 dark:text-gray-200">
+          <div className="flex items-center justify-between rounded-lg border border-line bg-surface-sunken px-4 py-3">
+            <span className="text-sm font-medium text-content-secondary">
               Marcar como pago
             </span>
             <button
@@ -423,14 +424,14 @@ export default function FaturaDetailModal({
                   editData.status === "paid" ? "unpaid" : "paid"
                 )
               }
-              className={`relative inline-flex h-6 w-11 items-center rounded-full transition focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:ring-offset-2 ${
+              className={`relative inline-flex h-6 w-11 items-center rounded-full transition focus:outline-none focus:ring-2 focus:ring-success/30 focus:ring-offset-2 ${
                 editData.status === "paid"
-                  ? "bg-emerald-500 shadow-lg shadow-emerald-500/30"
-                  : "bg-gray-300 dark:bg-gray-700"
+                  ? "bg-success"
+                  : "bg-line-strong"
               }`}
             >
               <span
-                className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition ${
+                className={`inline-block h-5 w-5 transform rounded-full bg-surface-raised shadow transition ${
                   editData.status === "paid" ? "translate-x-5" : "translate-x-1"
                 }`}
               />
@@ -452,7 +453,7 @@ export default function FaturaDetailModal({
               type="button"
               onClick={handleCancelEdit}
               disabled={isSubmitting}
-              className="flex-1 rounded-lg border border-gray-200 dark:border-gray-700 py-2.5 text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors disabled:opacity-50"
+              className="flex-1 rounded-lg border border-line py-2.5 text-sm font-medium text-content-secondary hover:bg-surface-sunken transition-colors disabled:opacity-50"
             >
               Cancelar
             </button>
@@ -460,7 +461,7 @@ export default function FaturaDetailModal({
               type="button"
               onClick={handleSave}
               disabled={isSubmitting}
-              className="flex-1 rounded-lg bg-[var(--theme-accent)] py-2.5 text-sm font-semibold text-white hover:opacity-90 transition-opacity disabled:opacity-60 shadow-sm flex items-center justify-center gap-2"
+              className="flex-1 rounded-lg bg-theme-accent py-2.5 text-sm font-semibold text-white hover:opacity-90 transition-opacity disabled:opacity-60 shadow-sm flex items-center justify-center gap-2"
             >
               {isSubmitting && <Loader2 className="w-4 h-4 animate-spin" />}
               {isSubmitting ? "Salvando…" : "Salvar alterações"}
@@ -468,16 +469,16 @@ export default function FaturaDetailModal({
           </div>
         </div>
       ) : (
-        <div className="space-y-2 sm:space-y-3 md:space-y-4 text-base sm:text-lg text-gray-800 dark:text-gray-200">
+        <div className="space-y-2 sm:space-y-3 md:space-y-4 text-base sm:text-lg text-content-primary">
           <div>
-            <p className="text-[10px] sm:text-sm font-medium uppercase tracking-wide text-gray-600 dark:text-gray-400">
+            <p className="text-xs sm:text-sm font-medium text-content-secondary">
               Título
             </p>
-            <p className="mt-0.5 sm:mt-1 text-base sm:text-lg md:text-xl font-semibold text-gray-900 dark:text-gray-100 leading-tight">
+            <p className="mt-0.5 sm:mt-1 text-base sm:text-lg md:text-xl font-semibold text-content-primary leading-tight">
               {title}
             </p>
             {description && (
-              <p className="mt-0.5 sm:mt-1 text-xs sm:text-sm md:text-base text-gray-700 dark:text-gray-400">
+              <p className="mt-0.5 sm:mt-1 text-xs sm:text-sm md:text-base text-content-secondary">
                 {description}
               </p>
             )}
@@ -485,7 +486,7 @@ export default function FaturaDetailModal({
 
           <div className="grid grid-cols-2 gap-1.5 sm:gap-2 md:gap-3">
             <div className="space-y-0.5">
-              <p className="text-[10px] sm:text-sm font-medium uppercase tracking-wide text-gray-600 dark:text-gray-400">
+              <p className="text-xs sm:text-sm font-medium text-content-secondary">
                 Valor total
               </p>
               <p className="text-sm sm:text-base md:text-lg font-semibold themed-amount">
@@ -494,7 +495,7 @@ export default function FaturaDetailModal({
             </div>
 
             <div className="space-y-0.5">
-              <p className="text-[10px] sm:text-sm font-medium uppercase tracking-wide text-gray-600 dark:text-gray-400">
+              <p className="text-xs sm:text-sm font-medium text-content-secondary">
                 Valor do mês
               </p>
               <p className="text-sm sm:text-base md:text-lg font-semibold themed-amount">
@@ -503,21 +504,21 @@ export default function FaturaDetailModal({
             </div>
 
             <div className="space-y-0.5">
-              <p className="text-[10px] sm:text-sm font-medium uppercase tracking-wide text-gray-600 dark:text-gray-400">
+              <p className="text-xs sm:text-sm font-medium text-content-secondary">
                 Tipo
               </p>
               <p className="text-xs sm:text-sm md:text-base">{typeLabel}</p>
             </div>
 
             <div className="space-y-0.5">
-              <p className="text-[10px] sm:text-sm font-medium uppercase tracking-wide text-gray-600 dark:text-gray-400">
+              <p className="text-xs sm:text-sm font-medium text-content-secondary">
                 Status
               </p>
               <p className="text-xs sm:text-sm md:text-base">{statusLabel}</p>
             </div>
 
             <div className="space-y-0.5">
-              <p className="text-[10px] sm:text-sm font-medium uppercase tracking-wide text-gray-600 dark:text-gray-400">
+              <p className="text-xs sm:text-sm font-medium text-content-secondary">
                 Cartão
               </p>
               <p className="text-xs sm:text-sm md:text-base truncate">
@@ -526,7 +527,7 @@ export default function FaturaDetailModal({
             </div>
 
             <div className="space-y-0.5">
-              <p className="text-[10px] sm:text-sm font-medium uppercase tracking-wide text-gray-600 dark:text-gray-400">
+              <p className="text-xs sm:text-sm font-medium text-content-secondary">
                 Categoria
               </p>
               {category_name ? (
@@ -544,7 +545,7 @@ export default function FaturaDetailModal({
 
           <div className="grid grid-cols-2 gap-1.5 sm:gap-2 md:gap-3">
             <div className="space-y-0.5">
-              <p className="text-[10px] sm:text-sm font-medium uppercase tracking-wide text-gray-600 dark:text-gray-400">
+              <p className="text-xs sm:text-sm font-medium text-content-secondary">
                 Data da compra
               </p>
               <p className="text-xs sm:text-sm md:text-base">
@@ -553,7 +554,7 @@ export default function FaturaDetailModal({
             </div>
 
             <div className="space-y-0.5">
-              <p className="text-[10px] sm:text-sm font-medium uppercase tracking-wide text-gray-600 dark:text-gray-400">
+              <p className="text-xs sm:text-sm font-medium text-content-secondary">
                 Data de pagamento
               </p>
               <p className="text-xs sm:text-sm md:text-base">
@@ -563,7 +564,7 @@ export default function FaturaDetailModal({
           </div>
 
           <div className="space-y-0.5">
-            <p className="text-[10px] sm:text-sm font-medium uppercase tracking-wide text-gray-600 dark:text-gray-400">
+            <p className="text-xs sm:text-sm font-medium text-content-secondary">
               Parcelamento / recorrência
             </p>
             {is_recurring ? (
@@ -575,7 +576,7 @@ export default function FaturaDetailModal({
                 <p className="text-xs sm:text-sm md:text-base">
                   {`Valor por parcela: ${formatCurrency(installmentAmount)}`}
                 </p>
-                <p className="text-[10px] sm:text-xs md:text-sm text-gray-700 dark:text-gray-300 mt-0.5">
+                <p className="text-xs md:text-sm text-content-secondary mt-0.5">
                   {effectiveInstallmentNumber && (
                     <span className="mr-3">
                       Parcelas:{" "}
@@ -595,12 +596,12 @@ export default function FaturaDetailModal({
             <div
               role="alertdialog"
               aria-labelledby="fdt_delete_title"
-              className="rounded-xl border border-red-200 bg-red-50 p-3 sm:p-4 dark:border-red-900/50 dark:bg-red-950/30"
+              className="rounded-xl border border-danger/30 bg-danger-soft p-3 sm:p-4"
             >
-              <p id="fdt_delete_title" className="text-sm font-semibold text-red-700 dark:text-red-300">
+              <p id="fdt_delete_title" className="text-sm font-semibold text-danger-strong">
                 Remover esta transação?
               </p>
-              <p className="mt-1 text-xs sm:text-sm text-red-700/80 dark:text-red-300/80">
+              <p className="mt-1 text-xs sm:text-sm text-danger-strong">
                 {hasInstallments
                   ? `A compra inteira sai das faturas, com as ${totalInstallmentsNumber} parcelas.`
                   : "Ela sai das faturas e dos relatórios."}{" "}
@@ -611,7 +612,7 @@ export default function FaturaDetailModal({
                   type="button"
                   onClick={() => setIsConfirmingDelete(false)}
                   disabled={isDeleting}
-                  className="rounded-lg px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-white/70 dark:text-gray-200 dark:hover:bg-white/10 disabled:opacity-50"
+                  className="rounded-lg px-3 py-1.5 text-sm font-medium text-content-secondary hover:bg-surface-raised disabled:opacity-50"
                 >
                   Cancelar
                 </button>
@@ -620,7 +621,7 @@ export default function FaturaDetailModal({
                   onClick={handleDelete}
                   disabled={isDeleting}
                   autoFocus
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-red-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-60"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-danger px-3 py-1.5 text-sm font-semibold text-white hover:bg-danger disabled:opacity-60"
                 >
                   {isDeleting && <Loader2 className="w-4 h-4 animate-spin" />}
                   {isDeleting ? "Removendo…" : "Remover"}
@@ -630,7 +631,7 @@ export default function FaturaDetailModal({
           )}
 
           {realTransacaoId && (
-            <div className="pt-2 sm:pt-3 border-t border-gray-100 dark:border-gray-700">
+            <div className="pt-2 sm:pt-3 border-t border-line">
               <AnexoSection transacaoId={realTransacaoId} />
             </div>
           )}

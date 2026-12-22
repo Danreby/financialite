@@ -1,0 +1,1 @@
+import{r as t}from"./vendor-BCegN0Sq.js";function s(r=60){const[e,u]=t.useState(0);return t.useEffect(()=>{if(e<=0)return;const o=setTimeout(()=>u(e-1),1e3);return()=>clearTimeout(o)},[e]),[e,t.useCallback(()=>u(r),[r])]}export{s as u};

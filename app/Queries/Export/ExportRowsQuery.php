@@ -133,6 +133,7 @@ class ExportRowsQuery
             'type' => $fatura->type->value,
             'status' => $fatura->status->value,
             'created_at' => $fatura->created_at,
+            'paid_date' => $fatura->paid_date?->toDateString(),
             'total_installments' => $fatura->total_installments,
             'current_installment' => $fatura->current_installment,
             'display_installment' => $displayInstallment,

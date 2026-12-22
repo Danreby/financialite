@@ -1,0 +1,1 @@
+function c(i){const e=String(i??"").replace(/\D/g,"").slice(0,11);if(e.length===0)return"";if(e.length<=2)return`(${e}`;const s=`(${e.slice(0,2)}) `,n=e.slice(2),t=e.length===11?5:4;return n.length<=t?s+n:`${s}${n.slice(0,t)}-${n.slice(t)}`}export{c as m};

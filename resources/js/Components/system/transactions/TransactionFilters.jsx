@@ -1,275 +1,106 @@
-import React, { useState, useMemo } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { SlidersHorizontal, X, Search, ArrowDownUp, ChevronDown } from "lucide-react";
-import FaturaMonthDropdownGrid from "@/Components/system/fatura/FaturaMonthDropdownGrid";
+import { useState } from 'react'
+import { ArrowDown, ArrowUp, SlidersHorizontal } from 'lucide-react'
+import { Button, Field, SearchInput, SegmentedControl, Select } from '@/Components/ui'
 
-/* ─── Quick-filter pill ──────────────────────────────────────── */
-function FilterPill({ label, active, onClick }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`inline-flex items-center rounded-full px-3 py-1 text-[11px] font-semibold transition-all whitespace-nowrap ${
-        active
-          ? "bg-[var(--theme-accent)] text-white shadow-sm"
-          : "bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-white/5 dark:text-gray-400 dark:hover:bg-white/10"
-      }`}
-    >
-      {label}
-    </button>
-  );
-}
+const TYPES = [
+  { value: '', label: 'Todos' },
+  { value: 'credit', label: 'Crédito' },
+  { value: 'debit', label: 'Débito' },
+]
 
-/* ─── Active filter chip ─────────────────────────────────────── */
-function ActiveChip({ label, onRemove }) {
-  return (
-    <span className="inline-flex items-center gap-1 rounded-full border border-[var(--theme-accent)]/30 bg-[var(--theme-accent)]/10 px-2.5 py-0.5 text-[11px] font-medium text-[var(--theme-accentText)]">
-      {label}
-      <button
-        type="button"
-        onClick={onRemove}
-        className="ml-0.5 rounded-full p-0.5 hover:bg-[var(--theme-accent)]/20 transition-colors"
-        aria-label={`Remover filtro ${label}`}
-      >
-        <X className="h-2.5 w-2.5" />
-      </button>
-    </span>
-  );
-}
+const ORDERS = [
+  { value: 'created', label: 'Data' },
+  { value: 'amount', label: 'Valor' },
+  { value: 'title', label: 'Nome' },
+]
 
-const selectCls =
-  "w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs shadow-sm themed-focus dark:border-gray-700/60 dark:bg-[#0a0a0a] dark:text-gray-100 transition-colors";
-
-export default function TransactionFilters({
-  searchTerm,
-  onSearchChange,
-  months = [],
-  selectedMonthKey,
-  onMonthChange,
-  orderOptions = [],
-  selectedOrder,
-  onOrderChange,
-  bankAccounts = [],
-  selectedBankId,
-  onBankChange,
-  selectedType,
-  onTypeChange,
-  selectedStatus,
-  onStatusChange,
-  recurringFilter,
-  onRecurringChange,
-  categories = [],
-  selectedCategoryId,
-  onCategoryChange,
-  onClear,
-}) {
-  const [advancedOpen, setAdvancedOpen] = useState(false);
-
-  const activeChips = useMemo(() => {
-    const chips = [];
-    if (selectedBankId) {
-      const bank = bankAccounts.find((b) => String(b.id) === String(selectedBankId));
-      chips.push({ key: "bank", label: bank?.name || "Banco", onRemove: () => onBankChange?.("") });
-    }
-    if (recurringFilter) {
-      chips.push({
-        key: "recurring",
-        label: recurringFilter === "recurring" ? "Recorrentes" : "Não recorrentes",
-        onRemove: () => onRecurringChange?.(""),
-      });
-    }
-    if (selectedCategoryId) {
-      const cat = categories.find((c) => String(c.id) === String(selectedCategoryId));
-      chips.push({ key: "category", label: cat?.name || "Categoria", onRemove: () => onCategoryChange?.("") });
-    }
-    return chips;
-  }, [selectedBankId, recurringFilter, selectedCategoryId, bankAccounts, categories]);
-
-  const advancedCount = activeChips.length;
-  const hasAnyFilter = !!(selectedBankId || selectedType || selectedStatus || recurringFilter || selectedCategoryId || searchTerm || selectedMonthKey);
+/**
+ * Busca sempre à vista; os demais filtros ficam abertos a partir de `lg` e
+ * recolhidos atrás de "Filtros" nas telas menores.
+ */
+export default function TransactionFilters({ filters, onChange, onClear, activeCount = 0, months = [], bankAccounts = [], categories = [] }) {
+  const [open, setOpen] = useState(false)
+  const [orderBy, direction = 'desc'] = filters.order.split('_')
+  const descending = direction === 'desc'
+  const select = (key) => ({ value: filters[key], onChange: (event) => onChange(key, event.target.value) })
 
   return (
-    <div className="flex flex-col gap-3 mb-5">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
-        <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-gray-400 pointer-events-none" />
-          <input
-            type="text"
-            value={searchTerm}
-            onChange={(e) => onSearchChange?.(e.target.value)}
-            className="w-full rounded-xl border border-gray-200 bg-white pl-9 pr-9 py-2 text-xs shadow-sm themed-focus dark:border-gray-700/60 dark:bg-[#0a0a0a] dark:text-gray-100 transition-colors"
-            placeholder="Buscar por título…"
+    <div className="mb-5 space-y-3">
+      <div className="flex gap-2">
+        <div className="min-w-0 flex-1">
+          <SearchInput
+            aria-label="Buscar transação pelo título"
+            placeholder="Buscar pelo título"
             maxLength={255}
+            value={filters.search}
+            onChange={(event) => onChange('search', event.target.value)}
           />
-          {searchTerm && (
-            <button
-              type="button"
-              onClick={() => onSearchChange?.("")}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 rounded text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition-colors"
-            >
-              <X className="h-3 w-3" />
-            </button>
-          )}
         </div>
-
-        {months.length > 0 && (
-          <FaturaMonthDropdownGrid
-            months={months}
-            value={selectedMonthKey || months[0]?.month_key || ""}
-            onChange={(key) => onMonthChange?.(key || "")}
-          />
-        )}
-
-        <div className="flex items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-2.5 py-1.5 dark:border-gray-700/60 dark:bg-[#0a0a0a] flex-shrink-0">
-          <ArrowDownUp className="h-3.5 w-3.5 text-gray-400 flex-shrink-0" />
-          {orderOptions.map((opt) => {
-            const isSelected = selectedOrder?.startsWith(opt.key);
-            const currentDir = isSelected && selectedOrder.endsWith("_asc") ? "asc" : "desc";
-            const nextDir = isSelected && currentDir === "desc" ? "asc" : "desc";
-            const dynamicLabel = (() => {
-              if (opt.key === "title") return isSelected && currentDir === "desc" ? "Z-A" : "A-Z";
-              return opt.label;
-            })();
-            return (
-              <button
-                key={opt.key}
-                type="button"
-                onClick={() => onOrderChange?.(`${opt.key}_${nextDir}`)}
-                className={`rounded-lg px-2 py-0.5 text-[11px] font-semibold transition-colors ${
-                  isSelected
-                    ? "themed-pill-active shadow-sm"
-                    : "text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
-                }`}
-              >
-                {dynamicLabel}
-                {isSelected && (
-                  <span className="ml-0.5 opacity-70">{currentDir === "asc" ? "↑" : "↓"}</span>
-                )}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="text-[10px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500 flex-shrink-0 mr-1">
-          Tipo
-        </span>
-        <FilterPill label="Todos" active={!selectedType} onClick={() => onTypeChange?.("")} />
-        <FilterPill label="Débito" active={selectedType === "debit"} onClick={() => onTypeChange?.(selectedType === "debit" ? "" : "debit")} />
-        <FilterPill label="Crédito" active={selectedType === "credit"} onClick={() => onTypeChange?.(selectedType === "credit" ? "" : "credit")} />
-
-        <span className="mx-1 h-4 w-px bg-gray-200 dark:bg-gray-700" />
-
-        <span className="text-[10px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500 flex-shrink-0 mr-1">
-          Status
-        </span>
-        <FilterPill label="Todos" active={!selectedStatus} onClick={() => onStatusChange?.("")} />
-        <FilterPill label="Pendentes" active={selectedStatus === "unpaid"} onClick={() => onStatusChange?.(selectedStatus === "unpaid" ? "" : "unpaid")} />
-        <FilterPill label="Pagas" active={selectedStatus === "paid"} onClick={() => onStatusChange?.(selectedStatus === "paid" ? "" : "paid")} />
-        <FilterPill label="Vencidas" active={selectedStatus === "overdue"} onClick={() => onStatusChange?.(selectedStatus === "overdue" ? "" : "overdue")} />
-
-        <button
-          type="button"
-          onClick={() => setAdvancedOpen((v) => !v)}
-          className={`ml-auto flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-medium transition-colors flex-shrink-0 ${
-            advancedOpen || advancedCount > 0
-              ? "text-[var(--theme-accentText)] bg-[var(--theme-accent)]/10"
-              : "text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
-          }`}
+        <Button
+          variant="secondary"
+          icon={SlidersHorizontal}
+          className="lg:hidden"
+          aria-expanded={open}
+          aria-controls="filtros-transacoes"
+          onClick={() => setOpen((value) => !value)}
         >
-          <SlidersHorizontal className="h-3.5 w-3.5" />
-          <span>Mais filtros</span>
-          {advancedCount > 0 && (
-            <span className="flex h-4 w-4 items-center justify-center rounded-full bg-[var(--theme-accent)] text-[9px] font-bold text-white">
-              {advancedCount}
-            </span>
-          )}
-          <ChevronDown className={`h-3 w-3 transition-transform duration-200 ${advancedOpen ? "rotate-180" : ""}`} />
-        </button>
+          Filtros{activeCount > 0 ? ` (${activeCount})` : ''}
+        </Button>
       </div>
 
-      {activeChips.length > 0 && (
-        <div className="flex flex-wrap items-center gap-1.5">
-          {activeChips.map((chip) => (
-            <ActiveChip key={chip.key} label={chip.label} onRemove={chip.onRemove} />
-          ))}
-          {hasAnyFilter && (
-            <button
-              type="button"
-              onClick={onClear}
-              className="text-[11px] font-medium text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 transition-colors"
-            >
-              Limpar tudo
-            </button>
-          )}
+      <div id="filtros-transacoes" className={`${open ? 'grid' : 'hidden'} grid-cols-1 items-end gap-3 sm:grid-cols-2 lg:grid lg:grid-cols-4`}>
+        <Field label="Mês">
+          <Select {...select('month_key')}>
+            <option value="">Todos os meses</option>
+            {months.map((month) => <option key={month.month_key} value={month.month_key}>{month.month_label}</option>)}
+          </Select>
+        </Field>
+        <Field label="Cartão ou conta">
+          <Select {...select('bank_user_id')}>
+            <option value="">Todos</option>
+            {bankAccounts.map((account) => <option key={account.id} value={account.id}>{account.name}</option>)}
+          </Select>
+        </Field>
+        <Field label="Categoria">
+          <Select {...select('category_id')}>
+            <option value="">Todas</option>
+            {categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
+          </Select>
+        </Field>
+        <Field label="Situação">
+          <Select {...select('status')}>
+            <option value="">Todas</option>
+            <option value="unpaid">Pendentes</option>
+            <option value="paid">Pagas</option>
+            <option value="overdue">Vencidas</option>
+          </Select>
+        </Field>
+        <Field label="Recorrência">
+          <Select {...select('recurring')}>
+            <option value="">Todas</option>
+            <option value="recurring">Só recorrentes</option>
+            <option value="non_recurring">Só avulsas</option>
+          </Select>
+        </Field>
+        <div className="flex flex-col gap-1.5">
+          <span className="text-[13px] font-medium text-content-secondary" aria-hidden="true">Tipo</span>
+          <SegmentedControl fullWidth label="Tipo" options={TYPES} value={filters.type} onChange={(value) => onChange('type', value)} />
         </div>
-      )}
-
-      <AnimatePresence initial={false}>
-        {advancedOpen && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.2, ease: "easeOut" }}
-            className="overflow-hidden"
-          >
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 rounded-xl border border-gray-200 dark:border-gray-700/40 bg-gray-50 dark:bg-white/[0.02] p-4">
-              <div className="flex flex-col gap-1.5">
-                <label className="text-[11px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                  Cartão / Conta
-                </label>
-                <select
-                  value={selectedBankId}
-                  onChange={(e) => onBankChange?.(e.target.value)}
-                  className={selectCls}
-                >
-                  <option value="">Todos</option>
-                  {bankAccounts.map((account) => (
-                    <option key={account.id} value={account.id}>
-                      {account.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="flex flex-col gap-1.5">
-                <label className="text-[11px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                  Recorrência
-                </label>
-                <select
-                  value={recurringFilter}
-                  onChange={(e) => onRecurringChange?.(e.target.value)}
-                  className={selectCls}
-                >
-                  <option value="">Todas</option>
-                  <option value="recurring">Recorrentes</option>
-                  <option value="non_recurring">Não recorrentes</option>
-                </select>
-              </div>
-
-              <div className="flex flex-col gap-1.5">
-                <label className="text-[11px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                  Categoria
-                </label>
-                <select
-                  value={selectedCategoryId}
-                  onChange={(e) => onCategoryChange?.(e.target.value)}
-                  className={selectCls}
-                >
-                  <option value="">Todas</option>
-                  {categories.map((category) => (
-                    <option key={category.id} value={category.id}>
-                      {category.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+        <div className="flex flex-col gap-1.5">
+          <span className="text-[13px] font-medium text-content-secondary" aria-hidden="true">Ordenar por</span>
+          <div className="flex gap-2">
+            <SegmentedControl fullWidth label="Ordenar por" options={ORDERS} value={orderBy} onChange={(value) => onChange('order', `${value}_${value === 'title' ? 'asc' : 'desc'}`)} />
+            <Button
+              variant="secondary"
+              iconOnly
+              icon={descending ? ArrowDown : ArrowUp}
+              aria-label={descending ? 'Ordem decrescente. Inverter' : 'Ordem crescente. Inverter'}
+              onClick={() => onChange('order', `${orderBy}_${descending ? 'asc' : 'desc'}`)}
+            />
+          </div>
+        </div>
+        <Button variant="ghost" onClick={onClear} disabled={activeCount === 0}>Limpar filtros</Button>
+      </div>
     </div>
-  );
+  )
 }

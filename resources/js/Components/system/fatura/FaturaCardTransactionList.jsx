@@ -23,15 +23,15 @@ function TransactionRow({ item }) {
   })();
 
   return (
-    <div className="flex items-center justify-between gap-3 rounded-lg bg-gray-50 px-2.5 py-2.5 text-gray-700 dark:bg-gray-900/60 dark:text-gray-200">
+    <div className="flex items-center justify-between gap-3 rounded-lg bg-surface-sunken px-2.5 py-2.5 text-content-secondary">
       <div className="min-w-0 flex-1">
         <p className="truncate text-xs sm:text-sm font-medium leading-snug">
           {item.title}
         </p>
-        <p className="mt-0.5 text-[10px] sm:text-[11px] text-gray-500 dark:text-gray-400">
+        <p className="mt-0.5 text-xs text-content-muted">
           {label}
           {totalInstallments > 1 && (
-            <span className="ml-1.5 text-gray-400 dark:text-gray-500">
+            <span className="ml-1.5 text-content-muted">
               · {remainingInstallments} restante{remainingInstallments !== 1 ? "s" : ""}
             </span>
           )}
@@ -50,8 +50,8 @@ function TransactionRow({ item }) {
 export default function FaturaCardTransactionList({ items = [], totalToPay = 0, emptyMessage }) {
   if (items.length === 0) {
     return (
-      <div className="rounded-xl border border-gray-200 bg-gray-50 p-4 text-center dark:border-gray-800 dark:bg-gray-900/20">
-        <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400">
+      <div className="rounded-xl border border-line bg-surface-sunken p-4 text-center">
+        <p className="text-xs sm:text-sm text-content-muted">
           {emptyMessage ?? "Nenhuma transação pendente para este cartão neste mês."}
         </p>
       </div>
@@ -59,9 +59,9 @@ export default function FaturaCardTransactionList({ items = [], totalToPay = 0, 
   }
 
   return (
-    <div className="rounded-xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-[#050505]">
+    <div className="rounded-xl border border-line bg-surface-raised shadow-sm">
       <div className="px-3 pt-3 pb-1 sm:px-4 sm:pt-3.5">
-        <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+        <p className="text-xs font-semibold text-content-muted">
           Transações pendentes da fatura
         </p>
       </div>
@@ -75,8 +75,8 @@ export default function FaturaCardTransactionList({ items = [], totalToPay = 0, 
         ))}
       </ScrollArea>
 
-      <div className="mx-3 sm:mx-4 mb-3 flex items-center justify-between border-t border-dashed border-gray-200 pt-2 dark:border-gray-700">
-        <span className="text-[11px] sm:text-xs font-medium text-gray-600 dark:text-gray-300">
+      <div className="mx-3 sm:mx-4 mb-3 flex items-center justify-between border-t border-dashed border-line pt-2">
+        <span className="text-xs font-medium text-content-secondary">
           Total a pagar agora
         </span>
         <span className="text-xs sm:text-sm font-bold themed-amount">

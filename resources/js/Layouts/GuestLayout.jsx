@@ -35,7 +35,7 @@ const variants = {
   }),
 }
 
-export default function GuestLayout({ children, bgClassName = 'bg-surface-base text-content-primary' }) {
+export default function GuestLayout({ children }) {
   const { component } = usePage()
   const previousComponent = usePrevious(component)
 
@@ -44,8 +44,8 @@ export default function GuestLayout({ children, bgClassName = 'bg-surface-base t
   const direction = prevIndex !== -1 && currentIndex !== -1 ? Math.sign(currentIndex - prevIndex) : 0
 
   return (
-    <div className={`min-h-screen flex items-center justify-center ${bgClassName}`}>
-      <div className="w-full px-6 sm:px-0">
+    <div className="flex min-h-dvh items-center justify-center bg-surface-base text-content-primary">
+      <div className="w-full px-4 py-8">
         <div className="flex items-center justify-center">
           <AnimatePresence mode="wait" initial={false} custom={direction}>
             <motion.div

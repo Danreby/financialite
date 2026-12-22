@@ -1,11 +1,12 @@
+import { toISODate } from '@/Lib/dates'
 import React, { useState, useCallback, useMemo } from 'react'
 
-const getToday = () => new Date().toISOString().slice(0, 10)
+const getToday = () => toISODate()
 
 const getYesterday = () => {
   const d = new Date()
   d.setDate(d.getDate() - 1)
-  return d.toISOString().slice(0, 10)
+  return toISODate(d)
 }
 
 const PRESETS = [
@@ -56,12 +57,12 @@ export default function PaymentDateSelector({
   )
 
   const btnBase = compact
-    ? 'px-2.5 py-1 text-[11px] sm:text-xs'
+    ? 'px-2.5 py-1 text-xs'
     : 'px-3 py-1.5 text-xs sm:text-sm'
 
   return (
     <div className={`space-y-2 ${className}`}>
-      <label className={`block font-medium text-gray-700 dark:text-gray-200 ${compact ? 'text-xs' : 'text-sm'}`}>
+      <label className={`block font-medium text-content-secondary ${compact ? 'text-xs' : 'text-sm'}`}>
         Quando pagou?
       </label>
 
@@ -80,11 +81,11 @@ export default function PaymentDateSelector({
               className={`
                 ${btnBase}
                 rounded-lg font-medium transition-all duration-150
-                focus:outline-none focus:ring-2 themed-ring focus:ring-offset-1
+ focus:outline-none focus:ring-2 themed-ring focus:ring-offset-1
                 ${
                   isActive || (preset.key === 'custom' && showCustom)
                     ? 'themed-selected shadow-sm'
-                    : 'bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700'
+                    : 'bg-surface-sunken text-content-secondary hover:bg-surface-sunken'
                 }
               `}
             >
@@ -102,9 +103,9 @@ export default function PaymentDateSelector({
           onChange={handleCustomChange}
           max={today}
           className={`
-            w-full rounded-lg border border-gray-300 bg-white shadow-sm
-            dark:border-gray-700 dark:bg-[#0f0f0f] dark:text-gray-100
-            focus:border-transparent focus:outline-none focus:ring-2 themed-ring
+            w-full rounded-lg border border-line bg-surface-raised shadow-sm
+ text-content-primary
+ focus:border-transparent focus:outline-none focus:ring-2 themed-ring
             ${compact ? 'px-2.5 py-1.5 text-xs' : 'px-3 py-2 text-sm'}
           `}
           autoComplete="off"

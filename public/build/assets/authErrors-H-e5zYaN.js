@@ -1,0 +1,1 @@
+function o(n){const e=n?.toLowerCase()??"";return e==="google_only_account"||e.includes("vinculado apenas ao google")?"google-only":e.includes("conta google")||e.includes("entrar com google")?"google-linked":e.includes("já está cadastrado")||e.includes("redefina sua senha")?"registered":e.includes("tentativas")||e.includes("segundos")?"throttle":null}export{o as a};
