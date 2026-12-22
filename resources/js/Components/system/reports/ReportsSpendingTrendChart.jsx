@@ -10,25 +10,21 @@ import {
   Legend,
 } from 'chart.js'
 import { formatCurrencyBRL } from '@/Lib/formatters'
+import { Card } from '@/Components/ui'
 import useThemeColors from '@/Hooks/useThemeColors'
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend)
 
 // Débito e crédito não são bom/ruim: as barras usam as séries 1 e 2 da
 // paleta (palettes.json), e a legenda diz qual é qual.
-export default function ReportsSpendingTrendChart({ monthlySummary = [] }) {
+export default function ReportsSpendingTrendChart({ months = [] }) {
   const { chartColors } = useThemeColors()
 
-  const { labels, debitData, creditData } = useMemo(() => {
-    const sorted = [...monthlySummary].sort((a, b) =>
-      (a.year_month || '').localeCompare(b.year_month || '')
-    )
-    return {
-      labels: sorted.map((m) => m.month_label || m.year_month || ''),
-      debitData: sorted.map((m) => m.total_debit || 0),
-      creditData: sorted.map((m) => m.total_credit || 0),
-    }
-  }, [monthlySummary])
+  const { labels, debitData, creditData } = useMemo(() => ({
+    labels: months.map((month) => month.label),
+    debitData: months.map((month) => month.debit),
+    creditData: months.map((month) => month.credit),
+  }), [months])
 
   const tooltipBg = chartColors.tooltipBg
   const tooltipBdr = chartColors.tooltipBorder
@@ -109,34 +105,11 @@ export default function ReportsSpendingTrendChart({ monthlySummary = [] }) {
     },
   }), [chartColors, tooltipBg, tooltipBdr, tooltipTxt, gridColor, tickColor])
 
-  if (monthlySummary.length === 0) {
-    return (
-      <div className="p-3 surface-card relative overflow-hidden sm:p-3 lg:p-4">
-        <h2 className="text-base sm:text-lg font-semibold text-content-primary">
-          Tendência de gastos
-        </h2>
-        <p className="mt-2 text-xs sm:text-sm text-content-muted">
-          Nenhuma transação encontrada.
-        </p>
-      </div>
-    )
-  }
-
   return (
-    <div className="p-3 surface-card relative overflow-hidden sm:p-3 lg:p-4">
-      <div className="flex items-center justify-between mb-3">
-        <div>
-          <h2 className="text-base sm:text-lg font-semibold text-content-primary">
-            Tendência de gastos
-          </h2>
-          <p className="text-xs text-content-muted mt-0.5">
-            Débito e crédito por mês no período
-          </p>
-        </div>
-      </div>
-      <div className="h-60 sm:h-72">
+    <Card title="Gastos por mês" subtitle="Débito e crédito no período">
+      <div className="h-72" role="img" aria-label="Gráfico de débito e crédito por mês. Os valores estão na tabela Mês a mês.">
         <Bar data={chartData} options={options} />
       </div>
-    </div>
+    </Card>
   )
 }

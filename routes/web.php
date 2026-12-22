@@ -37,6 +37,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/reports/data', [ReportController::class, 'data'])
         ->middleware('cache.api:15')
         ->name('reports.data');
+    Route::get('/reports/mes', [ReportController::class, 'month'])
+        ->name('reports.month');
 
     // Planilhas geradas no servidor (OpenSpout, em blocos).
     Route::middleware('throttle:10,1')->group(function () {

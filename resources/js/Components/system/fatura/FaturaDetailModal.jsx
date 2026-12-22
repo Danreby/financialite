@@ -8,6 +8,7 @@ import FloatLabelField from "@/Components/common/inputs/FloatLabelField";
 import FloatLabelSelect from "@/Components/common/inputs/FloatLabelSelect";
 import CategoryBadge from "@/Components/common/CategoryBadge";
 import { formatCurrency } from "@/Lib/formatters";
+import { toISODate } from "@/Lib/dates";
 
 function formatFullDate(dateString) {
   if (!dateString) return "-";
@@ -33,7 +34,7 @@ function buildEditData(item) {
     bank_user_id: item.bank_user_id ? String(item.bank_user_id) : "",
     paid_date: item.paid_date
       ? item.paid_date.slice(0, 10)
-      : new Date().toISOString().slice(0, 10),
+      : toISODate(),
     total_installments: item.total_installments
       ? String(item.total_installments)
       : "1",
@@ -170,7 +171,7 @@ export default function FaturaDetailModal({
         status: editData.status,
         paid_date:
           editData.status === "paid"
-            ? editData.paid_date || new Date().toISOString().slice(0, 10)
+            ? editData.paid_date || toISODate()
             : null,
       };
 
@@ -219,10 +220,10 @@ export default function FaturaDetailModal({
   const hasInstallments = totalInstallmentsNumber > 1;
   const statusLabel =
     status === "paid"
-      ? "Pago ✔️"
+      ? "Pago"
       : status === "overdue"
-      ? "Vencido ❌"
-      : "Em aberto ⌛";
+      ? "Vencido"
+      : "Em aberto";
   const typeLabel =
     type === "credit" ? "Crédito" : type === "debit" ? "Débito" : "-";
   const effectiveInstallmentNumber =
