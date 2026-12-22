@@ -65,9 +65,14 @@ export default function FaturaItemRow({
       onClick={onClick}
       role={onClick ? "button" : undefined}
       tabIndex={onClick ? 0 : undefined}
+      onKeyDown={onClick ? (event) => {
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        event.preventDefault();
+        onClick(event);
+      } : undefined}
     >
       <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-        <div className="h-8 w-8 lg:h-9 lg:w-9 2xl:h-9 2xl:w-9 rounded-full bg-surface-sunken flex items-center justify-center">
+        <div className="h-8 w-8 shrink-0 lg:h-9 lg:w-9 2xl:h-9 2xl:w-9 rounded-full bg-surface-sunken flex items-center justify-center">
           <span
             className={`h-2 w-2 rounded-full ${
               isDebit || isCredit
@@ -77,8 +82,8 @@ export default function FaturaItemRow({
           />
         </div>
         <div className="min-w-0">
-          <div className="flex items-center gap-2">
-						<p className="truncate text-sm lg:text-base 2xl:text-base font-medium text-content-primary">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+						<p className="max-w-full truncate text-sm lg:text-base 2xl:text-base font-medium text-content-primary">
               {title}
             </p>
             {installmentLabel && (
@@ -112,7 +117,7 @@ export default function FaturaItemRow({
           </div>
         </div>
       </div>
-      <div className="flex flex-col items-end gap-0.5">
+      <div className="flex shrink-0 flex-col items-end gap-0.5 whitespace-nowrap">
 				<span className={`text-sm lg:text-base 2xl:text-base font-semibold ${amountColor}`}>
           {amountSign}
           {formatCurrency(displayedAmount)}

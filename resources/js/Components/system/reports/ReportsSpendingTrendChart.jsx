@@ -96,7 +96,7 @@ export default function ReportsSpendingTrendChart({ months = [] }) {
           color: tickColor,
           font: { size: 10 },
           callback: (value) => {
-            if (value >= 1000) return `R$\u00a0${(value / 1000).toFixed(0)}k`
+            if (value >= 1000) return `R$\u00a0${(value / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}k`
             return `R$\u00a0${value}`
           },
         },

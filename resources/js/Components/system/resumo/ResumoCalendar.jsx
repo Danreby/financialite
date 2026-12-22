@@ -37,7 +37,7 @@ export default function ResumoCalendar({ days = [] }) {
               className={`${base} font-semibold text-content-primary transition-shadow hover:ring-1 hover:ring-line-strong ${selected === item.date ? '!ring-2 !ring-theme-accent' : ''}`}
             >
               {item.day}
-              <span className="hidden text-[11px] font-medium leading-tight tabular-nums text-content-secondary sm:block">{compact.format(item.total)}</span>
+              <span className="hidden text-[11px] font-medium leading-tight tabular-nums text-content-secondary sm:block">{compact.format(item.total < 1000 ? Math.round(item.total) : item.total)}</span>
             </button>
           )
         })}

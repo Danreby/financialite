@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import cx from './cx';
 import renderIcon from './renderIcon';
 
@@ -10,6 +10,13 @@ import renderIcon from './renderIcon';
 export function Tabs({ tabs, value, onChange, label, idPrefix, className = '' }) {
     const refs = useRef({});
     const index = Math.max(0, tabs.findIndex((tab) => tab.value === value));
+
+    // No celular as abas rolam de lado: a ativa precisa estar à vista, inclusive ao abrir pela URL.
+    useEffect(() => {
+        const tab = refs.current[value];
+        const strip = tab?.closest('[data-tabs]');
+        if (strip) strip.scrollLeft = tab.offsetLeft - (strip.clientWidth - tab.offsetWidth) / 2;
+    }, [value]);
 
     const move = (event) => {
         const next = {
@@ -25,7 +32,7 @@ export function Tabs({ tabs, value, onChange, label, idPrefix, className = '' })
     };
 
     return (
-        <div className={cx('overflow-x-auto border-b border-line', className)}>
+        <div data-tabs className={cx('relative overflow-x-auto border-b border-line', className)}>
             <div role="tablist" aria-label={label} onKeyDown={move} className="flex min-w-max gap-1">
                 {tabs.map((tab, i) => {
                     const selected = i === index;

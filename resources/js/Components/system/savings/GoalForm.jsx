@@ -12,6 +12,9 @@ const ICONS = [
   ['💊', 'Saúde'], ['🏋️', 'Esporte'], ['🎮', 'Lazer'], ['🎁', 'Presente'], ['💍', 'Casamento'], ['👶', 'Filhos'],
 ].map(([value, label]) => ({ value, label, icon: value }))
 const COLORS = AVAILABLE_COLORS.map(({ name, hex }) => ({ value: hex, label: name, color: hex }))
+// Toda meta tem ícone e cor no banco; sem escolha, valem os padrões de lá.
+const DEFAULT_ICON = '💰'
+const DEFAULT_COLOR = '#f43f5e'
 
 const initialForm = (goal) => ({
   title: goal?.title ?? '',
@@ -43,7 +46,7 @@ export default function GoalForm({ isOpen, onClose, onSuccess, goal = null }) {
     if (!(Number(form.target) > 0)) missing.target_amount = 'Informe um valor maior que zero.'
     if (Object.keys(missing).length) return setErrors(missing)
 
-    const payload = { title: form.title.trim(), description: form.description.trim() || null, target_amount: Number(form.target), icon: form.icon, color: form.color }
+    const payload = { title: form.title.trim(), description: form.description.trim() || null, target_amount: Number(form.target), icon: form.icon ?? DEFAULT_ICON, color: form.color ?? DEFAULT_COLOR }
 
     setSaving(true)
     setErrors({})

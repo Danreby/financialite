@@ -242,6 +242,7 @@ export default function ExportExcel({ data, header, all = false, get, filters, n
 
   return (
     <DownloadIconButton
+      tooltipPosition="right"
       label="Exportar tabela para Excel"
       onClick={() => exportXls().then(setNovoObjeto([]))}
       icon={

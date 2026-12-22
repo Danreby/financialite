@@ -9,6 +9,10 @@ export default function Tooltip({ label, position = "top", children }) {
     case "bottom":
       positionClasses = "top-full left-1/2 mt-2 -translate-x-1/2";
       break;
+    // Ações do cabeçalho: ficam à esquerda no celular e na borda direita no computador.
+    case "header":
+      positionClasses = "top-full left-0 mt-2 sm:left-auto sm:right-0";
+      break;
     case "left":
       positionClasses = "right-full top-1/2 mr-2 -translate-y-1/2";
       break;

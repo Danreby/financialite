@@ -19,5 +19,5 @@ export default function ServerExportButton({ routeName, params = {}, label, icon
     }
   };
 
-  return <DownloadIconButton label={label} onClick={handleClick} icon={icon} />;
+  return <DownloadIconButton label={label} onClick={handleClick} icon={icon} loading={busy} />;
 }

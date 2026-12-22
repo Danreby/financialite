@@ -66,7 +66,7 @@ export default function FaturaMonthCarousel({
   
   return (
 	<div className="flex flex-col items-stretch gap-2 sm:flex-row sm:items-center sm:justify-center sm:gap-3 lg:gap-4 2xl:gap-4">
-      <div className="hidden sm:flex justify-end sm:w-32">
+      <div className="hidden sm:flex shrink-0 justify-end sm:w-40">
         {prev && (
           <SecondaryButton
             type="button"
@@ -175,7 +175,7 @@ export default function FaturaMonthCarousel({
         </button>
       </div>
 
-      <div className="hidden sm:flex justify-start sm:w-32">
+      <div className="hidden sm:flex shrink-0 justify-start sm:w-40">
         {next && (
           <SecondaryButton
             type="button"

@@ -76,7 +76,7 @@ export default function Bancos({ stats, activity }) {
               </ul>
             </FadeInItem>
 
-            <FadeInItem type="subtle" className={`grid items-start gap-5 ${accounts.length > 1 ? 'lg:grid-cols-[1.7fr_1fr]' : ''}`}>
+            <FadeInItem type="subtle" className={`grid grid-cols-1 items-start gap-5 ${accounts.length > 1 ? 'lg:grid-cols-[1.7fr_1fr]' : ''}`}>
               <BankActivityFeed activity={activity} />
               {accounts.length > 1 && <BankTransferForm accounts={accounts} onSuccess={() => refresh('Transferência feita.')} />}
             </FadeInItem>

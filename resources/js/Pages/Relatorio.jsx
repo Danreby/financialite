@@ -69,13 +69,13 @@ export default function Relatorio({ bankAccounts = [], categories = [] }) {
 
             {report && !empty && (
               <>
-                <div className="grid items-start gap-5 lg:grid-cols-[1.6fr_1fr]">
+                <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[1.6fr_1fr]">
                   <ReportsSpendingTrendChart months={report.months} />
                   <ReportsGroupBreakdown title="Por categoria" items={report.categories} total={report.totals.expenses} />
                 </div>
                 <ReportsMonthComparison months={report.months} currentMonth={report.current_month} />
                 <ReportsMonthlySummary months={report.months} currentMonth={report.current_month} onSelect={openPeriod} />
-                <div className="grid items-start gap-5 lg:grid-cols-2">
+                <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
                   <ReportsTopTransactions transactions={report.top} onSelect={setSelected} />
                   <div className="space-y-5">
                     <ReportsGroupBreakdown title="Por cartão" items={report.cards} total={report.totals.expenses} />

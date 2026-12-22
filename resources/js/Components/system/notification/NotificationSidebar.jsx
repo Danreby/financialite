@@ -112,6 +112,7 @@ export default function NotificationSidebar({ open, onClose }) {
     <div
       className={`fixed inset-0 z-40 flex justify-end ${open ? 'pointer-events-auto' : 'pointer-events-none'}`}
       aria-modal={open}
+      inert={open ? undefined : ''}
       role="dialog"
       aria-label="Painel de notificações"
     >

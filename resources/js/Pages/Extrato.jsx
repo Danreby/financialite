@@ -46,7 +46,7 @@ export default function Extrato({ bankAccounts = [], categories = [] }) {
             {!summary && <Skeleton shape="block" className="h-96 w-full" />}
 
             {summary && (
-              <div className={`grid items-start gap-5 ${count > 0 ? 'lg:grid-cols-[1.7fr_1fr]' : ''}`}>
+              <div className={`grid grid-cols-1 items-start gap-5 ${count > 0 ? 'lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]' : ''}`}>
                 <Card title="Lançamentos" subtitle={count > 0 ? `${count} no período` : undefined}>
                   {count > 0 ? (
                     <div className="space-y-4">

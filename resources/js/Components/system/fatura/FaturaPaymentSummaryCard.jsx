@@ -173,18 +173,18 @@ export default function FaturaPaymentSummaryCard({
 					)}
 
 					{totalSpent > 0 && (!isPaid || hasRemainingPostPayment) && (
-						<div className="flex flex-col xs:flex-row gap-2 pt-0.5">
+						<div className="grid gap-2 pt-0.5 sm:grid-cols-2">
 							<PrimaryButton
 								type="button"
 								onClick={onPayFull}
-								className="flex-1 justify-center rounded-full px-4 py-2 text-xs font-semibold"
+								className="w-full"
 							>
 								{isPartiallyPaid || hasRemainingPostPayment ? 'Pagar o restante' : 'Pagar fatura'}
 							</PrimaryButton>
 							<SecondaryButton
 								type="button"
 								onClick={onPayPartial}
-								className="flex-1 justify-center rounded-full px-4 py-2 text-xs font-medium"
+								className="w-full"
 							>
 								<Wallet className="w-3.5 h-3.5 mr-1 shrink-0" />
 								Valor personalizado

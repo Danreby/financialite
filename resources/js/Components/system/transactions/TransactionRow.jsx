@@ -95,7 +95,7 @@ export default function TransactionRow({ transaction, onEdit, onDelete, onShowDe
             <Tooltip label="Recorrente">
               <span className="inline-flex items-center gap-0.5 rounded-full bg-theme-accent-soft px-1.5 py-0.5 text-xs font-semibold text-theme-accent">
                 <RefreshCw className="h-2.5 w-2.5" />
-                <span className="hidden xs:inline">Recorrente</span>
+                <span className="hidden sm:inline">Recorrente</span>
               </span>
             </Tooltip>
           )}
