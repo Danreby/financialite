@@ -1,3 +1,4 @@
+import { applySimulations } from '../../resources/js/Lib/simulations.js'
 import { billStats, defaultDueDate, filterBills, groupBills } from '../../resources/js/Lib/bills.js'
 import { groupByCategory, periodDays } from '../../resources/js/Lib/statement.js'
 import test from 'node:test'
@@ -69,4 +70,12 @@ test('contas: totais, grupos e vencimento sugerido', () => {
   assert.deepEqual(groupBills(bills).map((g) => g.key), ['overdue', 'week', 'inactive'])
   assert.deepEqual(filterBills(bills, { search: 'lu' }).map((b) => b.id), [1, 2])
   assert.equal(defaultDueDate({ recurrence_type: 'monthly', due_day: 31 }, new Date(2026, 1, 10)), '2026-02-28')
+})
+
+test('simulação parcelada acaba na última parcela e a recorrente não acaba', () => {
+  const months = ['2026-11', '2026-12', '2027-01', '2027-02'].map((month) => ({ month, total: 100, items: [] }))
+  const installments = { id: 'a', title: 'Notebook', amount: 300, installments: 2, recurring: false, startMonth: '2026-12' }
+  const recurring = { id: 'b', title: 'Academia', amount: 90, installments: 1, recurring: true, startMonth: '2027-01' }
+  assert.deepEqual(applySimulations(months, [installments, recurring]).map((month) => month.total), [100, 250, 340, 190])
+  assert.equal(months[1].total, 100)
 })

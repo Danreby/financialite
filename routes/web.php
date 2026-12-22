@@ -61,6 +61,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/contas', [BillController::class, 'page'])->name('contas.index');
     Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
     Route::get('/projecao', [ProjecaoController::class, 'index'])->name('projecao.index');
+    Route::get('/projecao/data', [ProjecaoController::class, 'data'])->name('projecao.data');
     Route::get('/bancos', [BankController::class, 'page'])->name('bancos.index');
     Route::get('/about', [SettingsController::class, 'about'])->name('about');
     Route::get('/settings', [SettingsController::class, 'index'])->name('settings');
