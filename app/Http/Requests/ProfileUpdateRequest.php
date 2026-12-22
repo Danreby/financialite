@@ -16,7 +16,9 @@ class ProfileUpdateRequest extends FormRequest
 
     public function rules(): array
     {
-        $emailRules = app()->environment('testing')
+        // O DNS só é consultado quando o endereço muda: trocar o nome não pode
+        // depender do domínio do e-mail responder.
+        $emailRules = app()->environment('testing') || $this->email === $this->user()->email
             ? 'email'
             : 'email:rfc,dns';
 
