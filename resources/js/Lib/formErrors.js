@@ -6,3 +6,9 @@ export function fieldErrors(error) {
 
 /** Mensagem geral da resposta, ou `fallback` quando não veio nenhuma. */
 export const errorMessage = (error, fallback) => error?.response?.data?.error ?? error?.response?.data?.message ?? fallback
+
+/** Leva o foco ao primeiro campo (atributo `name`) que voltou com erro. */
+export function focusFirstError(form, errors) {
+  const first = [...(form?.elements ?? [])].find((field) => field.name && errors[field.name])
+  first?.focus()
+}
