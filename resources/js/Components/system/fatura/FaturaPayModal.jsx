@@ -17,7 +17,7 @@ function ModeToggle({ mode, onChange }) {
         type="button"
         aria-pressed={mode === "full"}
         onClick={() => onChange("full")}
-        className={`flex-1 flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition-all ${
+        className={`flex-1 flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition ${
           mode === "full"
             ? "bg-surface-raised text-content-primary shadow-sm"
             : "text-content-muted hover:text-content-secondary"
@@ -30,7 +30,7 @@ function ModeToggle({ mode, onChange }) {
         type="button"
         aria-pressed={mode === "partial"}
         onClick={() => onChange("partial")}
-        className={`flex-1 flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition-all ${
+        className={`flex-1 flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition ${
           mode === "partial"
             ? "bg-surface-raised text-content-primary shadow-sm"
             : "text-content-muted hover:text-content-secondary"
@@ -116,7 +116,9 @@ function PartialAmountInput({ value, onChange, remaining, totalSpent, totalPaid,
   );
 }
 
-function PayConfirmation({ mode, pendingItems, totalToPay, selectedCardName, monthLabel, isAllCards, onConfirm, onBack, isSubmitting }) {
+const countLabel = (count) => (count === 1 ? "1 transação pendente" : `${count} transações pendentes`);
+
+function PayConfirmation({ mode, itemCount, totalToPay, selectedCardName, monthLabel, isAllCards, onConfirm, onBack, isSubmitting }) {
   const isPartial = mode === "partial";
   return (
     <div className="space-y-4 text-sm">
@@ -131,8 +133,8 @@ function PayConfirmation({ mode, pendingItems, totalToPay, selectedCardName, mon
               {isPartial
                 ? `Um pagamento de ${formatCurrency(totalToPay)} será registrado para a fatura de ${monthLabel}. As transações individuais não serão alteradas.`
                 : isAllCards
-                ? `Você está prestes a pagar ${pendingItems.length} transação(ões) pendente(s) de ${monthLabel}, de todos os cartões.`
-                : `Você está prestes a pagar ${pendingItems.length} transação(ões) pendente(s) de ${monthLabel} do cartão "${selectedCardName}".`}
+                ? `Você está prestes a pagar ${countLabel(itemCount)} de ${monthLabel}, de todos os cartões.`
+                : `Você está prestes a pagar ${countLabel(itemCount)} de ${monthLabel} do cartão "${selectedCardName}".`}
             </p>
           </div>
         </div>
@@ -143,7 +145,7 @@ function PayConfirmation({ mode, pendingItems, totalToPay, selectedCardName, mon
         {!isPartial && (
           <div className="flex items-center justify-between text-xs">
             <span className="text-content-secondary">Transações</span>
-            <span className="font-semibold text-content-primary">{pendingItems.length}</span>
+            <span className="font-semibold text-content-primary">{itemCount}</span>
           </div>
         )}
         <div className="flex items-center justify-between text-xs">
@@ -214,13 +216,18 @@ export default function FaturaPayModal({
     return pending.filter((item) => String(item.bank_user_id) === selectedCardId);
   }, [items, selectedCardId]);
 
-  const recurringTotal = useMemo(() => {
+  const recurringItems = useMemo(() => {
     const recurring = items.filter((item) => item.is_recurring && item.status !== "paid");
-    const filtered = selectedCardId
-      ? recurring.filter((item) => String(item.bank_user_id) === selectedCardId)
-      : recurring;
-    return filtered.reduce((sum, item) => sum + Number(item.installment_amount ?? item.amount ?? 0), 0);
+    if (!selectedCardId) return recurring;
+    return recurring.filter((item) => String(item.bank_user_id) === selectedCardId);
   }, [items, selectedCardId]);
+
+  const recurringTotal = useMemo(
+    () => recurringItems.reduce((sum, item) => sum + Number(item.installment_amount ?? item.amount ?? 0), 0),
+    [recurringItems]
+  );
+
+  const payableItems = useMemo(() => [...pendingItems, ...recurringItems], [pendingItems, recurringItems]);
 
   const fullTotalToPay = useMemo(
     () => pendingItems.reduce((sum, item) => {
@@ -308,7 +315,7 @@ export default function FaturaPayModal({
       <Modal isOpen={isOpen} onClose={handleClose} maxWidth="md" title={`Pagar fatura de ${monthLabel}`}>
         <PayConfirmation
           mode={mode}
-          pendingItems={pendingItems}
+          itemCount={payableItems.length}
           totalToPay={activeTotalToPay}
           selectedCardName={selectedCardName}
           monthLabel={monthLabel}
@@ -381,7 +388,7 @@ export default function FaturaPayModal({
             </div>
 
             <FaturaCardTransactionList
-              items={pendingItems}
+              items={payableItems}
               totalToPay={fullTotalToPay}
               emptyMessage={isAllCards ? "Nenhuma transação pendente para este mês." : "Nenhuma transação pendente para este cartão neste mês."}
             />
@@ -447,7 +454,7 @@ export default function FaturaPayModal({
           {mode === "full"
             ? selectedCardName
               ? `Pagar · ${selectedCardName}`
-              : `Pagar tudo (${pendingItems.length} transaç${pendingItems.length === 1 ? "ão" : "ões"})`
+              : `Pagar tudo (${payableItems.length} transaç${payableItems.length === 1 ? "ão" : "ões"})`
             : parsedPartialAmount > 0
             ? `Pagar · ${formatCurrency(parsedPartialAmount)}`
             : "Pagar"}

@@ -45,7 +45,11 @@ export default function NotificationItem({ notification, onMarkAsRead }) {
       tabIndex={isUnread ? 0 : undefined}
       aria-label={isUnread ? 'Marcar notificação como lida' : undefined}
       onClick={handleClick}
-      onKeyDown={(e) => e.key === 'Enter' && handleClick()}
+      onKeyDown={(e) => {
+        if (e.key !== 'Enter' && e.key !== ' ') return
+        e.preventDefault()
+        handleClick()
+      }}
       className={[
         'flex items-start gap-3 rounded-lg border-l-4 px-3 py-2.5',
         'transition-colors duration-150',
@@ -76,15 +80,15 @@ export default function NotificationItem({ notification, onMarkAsRead }) {
         </div>
 
         {notification.message && (
-          <p className="mt-0.5 text-[0.7rem] leading-relaxed text-content-muted">
+          <p className="mt-0.5 text-[11px] leading-relaxed text-content-muted">
             {notification.message}
           </p>
         )}
 
-        <p className="mt-1 text-[0.63rem] text-content-muted">
+        <p className="mt-1 text-[11px] text-content-muted">
           {formatRelativeTime(notification.created_at)}
           {isUnread && (
-            <span className="ml-1 text-[0.63rem] text-theme-accent">
+            <span className="ml-1 text-[11px] text-theme-accent">
               · toque para marcar como lida
             </span>
           )}

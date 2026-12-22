@@ -23,7 +23,7 @@ class ExtratoService implements ExtratoServiceInterface
         $categoryId = $filters['category_id'] ?? null;
 
         $transactions = $this->fetchTransactions($userId, $startDate, $endDate, $bankUserId, $type, $categoryId);
-        $incomes = $this->fetchIncomes($userId, $bankUserId);
+        $incomes = $this->fetchIncomes($userId, $bankUserId, $startDate, $endDate);
 
         $totalIncome = $incomes->sum('amount');
         $totalExpenses = $transactions->where('type', TransacaoType::Debit->value)->sum('amount')
@@ -76,11 +76,17 @@ class ExtratoService implements ExtratoServiceInterface
             ->map(fn (Transacao $t) => $this->mapTransaction($t));
     }
 
-    private function fetchIncomes(int $userId, ?int $bankUserId): Collection
+    /** Renda recorrente vale para qualquer período; avulsa, só no período em que entrou. */
+    private function fetchIncomes(int $userId, ?int $bankUserId, Carbon $startDate, Carbon $endDate): Collection
     {
         return Income::forUser($userId)
             ->active()
             ->forBankUser($bankUserId)
+            ->where(fn ($query) => $query
+                ->where('is_recurring', true)
+                ->orWhere(fn ($oneTime) => $oneTime
+                    ->whereDate('received_at', '>=', $startDate->toDateString())
+                    ->whereDate('received_at', '<=', $endDate->toDateString())))
             ->with('bankUser.card')
             ->orderBy('title')
             ->get()

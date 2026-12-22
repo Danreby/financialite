@@ -118,6 +118,7 @@ function CategoryLimitRow({
         onClick={() => onRemove(index)}
         className="w-full sm:w-auto p-2 text-danger-strong hover:text-danger-strong hover:bg-danger-soft rounded-lg transition-colors flex items-center justify-center gap-2 sm:gap-0"
         title="Remover"
+        aria-label="Remover"
       >
         <Trash2 className="w-5 h-5" />
         <span className="text-sm sm:hidden">Remover</span>
@@ -303,7 +304,7 @@ export default function BudgetForm({
       isOpen={isOpen}
       onClose={handleClose}
       maxWidth="3xl"
-      title={isEditing ? "Editar Orçamento Mensal" : "Configurar Orçamento Mensal"}
+      title={isEditing ? "Editar orçamento mensal" : "Configurar orçamento mensal"}
     >
       <form className="space-y-6" onSubmit={handleSubmit} noValidate>
         <div className="bg-info-soft border border-info/30 rounded-lg p-4">
@@ -417,7 +418,7 @@ export default function BudgetForm({
             Cancelar
           </SecondaryButton>
           <PrimaryButton type="submit" disabled={isSubmitting} className="w-full sm:w-auto">
-            {isSubmitting ? "Salvando..." : isEditing ? "Atualizar Orçamento" : "Criar Orçamento"}
+            {isSubmitting ? "Salvando…" : isEditing ? "Atualizar orçamento" : "Criar orçamento"}
           </PrimaryButton>
         </div>
       </form>

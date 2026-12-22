@@ -213,7 +213,7 @@ export default function FileUpload({
                 className={`
                     relative flex flex-col items-center justify-center 
  border-2 border-dashed rounded-xl p-6 cursor-pointer
- transition-all duration-200 ease-in-out
+ transition duration-200 ease-in-out
                     ${isDragging
                         ? 'border-theme-accent bg-theme-accent-light'
                         : 'border-line hover:border-theme-accent dark:hover:border-theme-accent hover:bg-surface-sunken'
@@ -316,7 +316,7 @@ export default function FileUpload({
                             disabled={uploading || selectedFiles.length === 0}
                             className={`
                                 w-full flex items-center justify-center gap-2 px-4 py-2.5 
- rounded-lg text-sm font-semibold transition-all
+ rounded-lg text-sm font-semibold transition
                                 ${uploading || selectedFiles.length === 0
                                     ? 'bg-surface-sunken text-content-muted cursor-not-allowed'
                                     : 'bg-theme-accent hover:bg-theme-accent-hover text-white shadow-md hover:shadow-lg'

@@ -14,10 +14,24 @@ A cópia no segundo cérebro fica em `WestGroup/Financialite/` no vault do usuá
 
 - PHP `^8.2`, Laravel `^12.0`, Inertia `^2.0` e Sanctum `^4.0`.
 - React `^18.2`, Tailwind `^3.4.19` e Vite `^7.0.7`.
+- Chart.js nos relatórios e gráfico de linha próprio em SVG no dashboard; ícones do Lucide.
 - Socialite para Google, OpenSpout para XLSX e PHPUnit para testes.
 - Node 22 e PHP 8.2 são as referências do CI; versões resolvidas estão nos locks.
 
 A web usa sessão Laravel/Inertia; a API usa tokens Sanctum em `/api/v1`. `credit` em transações significa compra no cartão; receitas são `Income`. Campos legados `bank_user_id` de transações e faturas apontam para `CardUser`; a conta bancária real é `BankUser`. Consulte o glossário antes de alterar esses vínculos.
+
+## Organização do código
+
+| Pasta | O que fica nela |
+| --- | --- |
+| `app/Actions/<Domínio>` | Uma classe por operação de escrita (`PayFaturaMonth`, `UpdateBillPayment`), usada pela web e pela API |
+| `app/Queries` | Leituras que montam os dados de telas, relatórios e exportações |
+| `app/Services` | Regras compartilhadas: faturas, razão bancário, extrato, projeções |
+| `resources/js/Components/ui` | Componentes base (`Button`, `Card`, `Field`, `Tabs`, `StatCard`...), importados de `@/Components/ui` |
+| `resources/js/Components/system/<módulo>` | Componentes de cada tela |
+| `resources/js/Lib` | Funções puras de formatação e cálculo, testadas em `tests/js` |
+
+Controllers validam a entrada e chamam uma Action ou Query. Telas novas usam os componentes de `ui` e os tokens de cor de `resources/css/app.css`; tipografia, cores e espaçamentos estão no [DESIGN.md](DESIGN.md). Em ambiente local, `/_ui` mostra os componentes nos dois temas.
 
 ## Ambiente local
 
@@ -49,10 +63,13 @@ vendor/bin/pint --test
 composer analyse
 composer audit
 npm audit --audit-level=high
+npm test
 npm run build
 ```
 
-No Windows pode ser necessário chamar ferramentas de vendor via PHP ou `.bat`. Os testes locais usam SQLite em memória; o CI configura MySQL 8. Na revisão de 27/11/2026, a suíte passou com 504 testes, PHPStan passou com baseline e o build temporário passou com avisos. npm audit não trouxe avisos; Composer reportou nove avisos em quatro pacotes Symfony. Evidências e condições de exposição estão na central de auditoria.
+No Windows pode ser necessário chamar ferramentas de vendor via PHP ou `.bat`. Os testes locais usam SQLite em memória; o CI configura MySQL 8. Em 22/12/2026 a suíte tinha 531 testes de PHP e 8 de JavaScript, todos passando.
+
+`public/build` é versionado, porque o deploy não roda o npm. Toda mudança em `resources/` precisa terminar com `npm run build` e o commit dos arquivos gerados.
 
 ## Operação
 
@@ -62,7 +79,7 @@ Anexos são privados em `storage/app/anexos`; backups precisam incluir banco e a
 
 ## Graphify
 
-O grafo existente foi atualizado em 27/11/2026: 3.941 nós e 10.452 relações, baseado no commit `b648b9b9`. Os artefatos ficam em `graphify-out/`, ignorado pelo Git.
+O grafo foi atualizado em 22/12/2026: 4.021 nós e 10.932 relações. Os artefatos ficam em `graphify-out/`, ignorado pelo Git.
 
 ```powershell
 graphify reflect --if-stale
@@ -75,4 +92,4 @@ Validar vocabulário e locais de origem; as arestas estruturais não substituem 
 
 ## Auditoria documentada
 
-A [central de auditoria](docs/financialite/08%20Auditoria/Financialite%20-%20Central%20de%20auditoria.md) separa 13 bugs reproduzidos, 5 problemas de implementação, 3 itens de segurança, 8 melhorias e 3 hipóteses. Há critérios de aceite, fontes e sondagens reproduzíveis. Nenhuma correção funcional ou atualização de dependência foi executada nesta etapa.
+A auditoria é de 27/11/2026, anterior às correções das fases 1 a 5. A [central de auditoria](docs/financialite/08%20Auditoria/Financialite%20-%20Central%20de%20auditoria.md) separa 13 bugs reproduzidos, 5 problemas de implementação, 3 itens de segurança, 8 melhorias e 3 hipóteses. Há critérios de aceite, fontes e sondagens reproduzíveis. Confira no código se um item ainda vale antes de agir sobre ele.

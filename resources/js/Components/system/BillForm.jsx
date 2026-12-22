@@ -137,7 +137,7 @@ export default function BillForm({
       isOpen={isOpen}
       onClose={handleClose}
       maxWidth="3xl"
-      title={bill ? "Editar Conta" : "Nova Conta a Pagar"}
+      title={bill ? "Editar conta" : "Nova conta a pagar"}
     >
       <form className="space-y-6" onSubmit={handleSubmit} noValidate>
         <ScrollArea className="max-h-[70vh] pr-1" style={{ paddingRight: '0.25rem' }}>
@@ -289,7 +289,7 @@ export default function BillForm({
                     key={iconItem.name}
                     type="button"
                     onClick={() => setSelectedIcon(iconItem.name)}
-                    className={`flex items-center justify-center p-2.5 rounded-lg border-2 transition-all hover:scale-105 ${
+                    className={`flex items-center justify-center p-2.5 rounded-lg border-2 transition hover:scale-105 ${
                         selectedIcon === iconItem.name
                         ? 'themed-selected border-theme-accent shadow-sm'
                         : 'border-line bg-surface-raised hover:border-line hover:bg-surface-sunken'
@@ -312,7 +312,7 @@ export default function BillForm({
                         key={colorItem.hex}
                         type="button"
                         onClick={() => setSelectedColor(colorItem.hex)}
-                        className={`w-full aspect-square rounded-lg border-2 transition-all hover:scale-105 ${
+                        className={`w-full aspect-square rounded-lg border-2 transition hover:scale-105 ${
                             selectedColor === colorItem.hex
                             ? 'border-line ring-2 ring-theme-accent ring-offset-2 ring-offset-surface-raised'
                             : 'border-line hover:border-line'
@@ -330,7 +330,7 @@ export default function BillForm({
                     Cancelar
                 </SecondaryButton>
                 <PrimaryButton type="submit" disabled={isSubmitting} className="w-full sm:w-auto">
-                    {isSubmitting ? "Salvando..." : bill ? "Atualizar Conta" : "Cadastrar Conta"}
+                    {isSubmitting ? "Salvando…" : bill ? "Atualizar conta" : "Cadastrar conta"}
                 </PrimaryButton>
             </div>
         </ScrollArea>

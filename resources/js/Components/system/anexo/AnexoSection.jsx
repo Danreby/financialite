@@ -102,7 +102,7 @@ export default function AnexoSection({
                         </h3>
                         <p className="text-xs text-content-muted leading-tight">
                             {loading
-                                ? 'Carregando...'
+                                ? 'Carregando…'
                                 : anexos.length === 0
                                 ? 'Nenhum anexo'
                                 : `${anexos.length} arquivo${anexos.length > 1 ? 's' : ''}`}

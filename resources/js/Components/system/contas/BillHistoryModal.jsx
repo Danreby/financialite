@@ -10,6 +10,7 @@ import {
 } from 'chart.js';
 import { Bar } from 'react-chartjs-2';
 import Modal from '@/Components/common/Modal';
+import { Button } from '@/Components/ui';
 import { formatCurrency } from '@/Utils/bills';
 import { getIconEmoji } from '@/Utils/categoryIcons';
 import { CheckCircle2, Clock, AlertCircle, TrendingUp, Banknote, CalendarDays, Hash, Pencil, X, Save, Trash2, ReceiptText } from 'lucide-react';
@@ -290,7 +291,7 @@ export default function BillHistoryModal({ isOpen, onClose, bill, onPaymentUpdat
                                         <th className="text-right px-3 py-2.5 font-medium">Previsto</th>
                                         <th className="text-right px-3 py-2.5 font-medium">Pago</th>
                                         <th className="text-center px-3 py-2.5 font-medium">Status</th>
-                                        <th className="w-20"></th>
+                                        <th className="w-20"><span className="sr-only">Ações</span></th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-line">
@@ -306,6 +307,7 @@ export default function BillHistoryModal({ isOpen, onClose, bill, onPaymentUpdat
                                                     <td className="px-3 py-2 hidden sm:table-cell">
                                                         <input
                                                             type="date"
+                                                            aria-label="Data do pagamento"
                                                             value={editForm.paid_date}
                                                             onChange={(e) => setEditForm((f) => ({ ...f, paid_date: e.target.value }))}
                                                             className="w-full rounded-lg border border-line bg-surface-raised px-2 py-1 text-xs text-content-primary focus:outline-none focus:ring-1 focus:ring-theme-accent"
@@ -315,6 +317,7 @@ export default function BillHistoryModal({ isOpen, onClose, bill, onPaymentUpdat
                                                         <input
                                                             type="text"
                                                             inputMode="decimal"
+                                                            aria-label="Valor previsto"
                                                             value={editForm.amount_due}
                                                             onChange={(e) => {
                                                                 let v = e.target.value.replace(/[^0-9.,]/g, '');
@@ -327,6 +330,7 @@ export default function BillHistoryModal({ isOpen, onClose, bill, onPaymentUpdat
                                                         <input
                                                             type="text"
                                                             inputMode="decimal"
+                                                            aria-label="Valor pago"
                                                             value={editForm.amount_paid}
                                                             onChange={(e) => {
                                                                 let v = e.target.value.replace(/[^0-9.,]/g, '');
@@ -338,32 +342,17 @@ export default function BillHistoryModal({ isOpen, onClose, bill, onPaymentUpdat
                                                     <td className="px-3 py-2">
                                                         <input
                                                             type="text"
+                                                            aria-label="Observação"
                                                             value={editForm.notes}
                                                             onChange={(e) => setEditForm((f) => ({ ...f, notes: e.target.value }))}
-                                                            placeholder="Obs..."
-                                                            className="w-full rounded-lg border border-line bg-surface-raised px-2 py-1 text-xs text-content-primary focus:outline-none focus:ring-1 focus:ring-theme-accent"
+                                                            placeholder="Observação"
+                                                            className="w-full min-w-28 rounded-lg border border-line bg-surface-raised px-2 py-1 text-xs text-content-primary focus:outline-none focus:ring-1 focus:ring-theme-accent"
                                                         />
                                                     </td>
                                                     <td className="px-2 py-2">
                                                         <div className="flex items-center gap-1 justify-end">
-                                                            <button
-                                                                type="button"
-                                                                onClick={() => saveEdit(p.id)}
-                                                                disabled={saving}
-                                                                className="inline-flex items-center justify-center h-7 w-7 rounded-lg text-success-strong hover:bg-success-soft transition-colors disabled:opacity-50"
-                                                                title="Salvar"
-                                                            >
-                                                                <Save className="w-3.5 h-3.5" />
-                                                            </button>
-                                                            <button
-                                                                type="button"
-                                                                onClick={cancelEdit}
-                                                                disabled={saving}
-                                                                className="inline-flex items-center justify-center h-7 w-7 rounded-lg text-content-muted hover:bg-surface-sunken transition-colors"
-                                                                title="Cancelar"
-                                                            >
-                                                                <X className="w-3.5 h-3.5" />
-                                                            </button>
+                                                            <Button size="sm" variant="primary" iconOnly icon={Save} aria-label="Salvar" title="Salvar" disabled={saving} onClick={() => saveEdit(p.id)} />
+                                                            <Button size="sm" variant="ghost" iconOnly icon={X} aria-label="Cancelar" title="Cancelar" disabled={saving} onClick={cancelEdit} />
                                                         </div>
                                                     </td>
                                                 </tr>
@@ -388,44 +377,15 @@ export default function BillHistoryModal({ isOpen, onClose, bill, onPaymentUpdat
                                                 </td>
                                                 <td className="px-2 py-2.5">
                                                     {p.status === 'paid' && (
-                                                        <div className="flex items-center gap-0.5 opacity-100 transition-all sm:opacity-0 sm:group-hover/row:opacity-100">
-                                                            <button
-                                                                type="button"
-                                                                onClick={() => openEdit(p)}
-                                                                className="inline-flex items-center justify-center h-7 w-7 rounded-lg text-content-muted hover:text-theme-accent hover:bg-theme-accent/10 transition-colors"
-                                                                title="Editar pagamento"
-                                                            >
-                                                                <Pencil className="w-3 h-3" />
-                                                            </button>
+                                                        <div className="flex items-center gap-0.5 opacity-100 transition sm:opacity-0 sm:group-hover/row:opacity-100 sm:focus-within:opacity-100">
+                                                            <Button size="sm" variant="ghost" iconOnly icon={Pencil} aria-label="Editar pagamento" title="Editar pagamento" onClick={() => openEdit(p)} />
                                                             {deletingPaymentId === p.id ? (
                                                                 <>
-                                                                    <button
-                                                                        type="button"
-                                                                        onClick={() => deletePayment(p.id)}
-                                                                        disabled={saving}
-                                                                        className="inline-flex items-center justify-center h-7 w-7 rounded-lg text-danger-strong hover:bg-danger-soft transition-colors disabled:opacity-50"
-                                                                        title="Confirmar remoção"
-                                                                    >
-                                                                        <Trash2 className="w-3 h-3" />
-                                                                    </button>
-                                                                    <button
-                                                                        type="button"
-                                                                        onClick={() => setDeletingPaymentId(null)}
-                                                                        className="inline-flex items-center justify-center h-7 w-7 rounded-lg text-content-muted hover:bg-surface-sunken transition-colors"
-                                                                        title="Cancelar"
-                                                                    >
-                                                                        <X className="w-3 h-3" />
-                                                                    </button>
+                                                                    <Button size="sm" variant="danger" iconOnly icon={Trash2} aria-label="Confirmar remoção" title="Confirmar remoção" disabled={saving} onClick={() => deletePayment(p.id)} />
+                                                                    <Button size="sm" variant="ghost" iconOnly icon={X} aria-label="Cancelar" title="Cancelar" onClick={() => setDeletingPaymentId(null)} />
                                                                 </>
                                                             ) : (
-                                                                <button
-                                                                    type="button"
-                                                                    onClick={() => setDeletingPaymentId(p.id)}
-                                                                    className="inline-flex items-center justify-center h-7 w-7 rounded-lg text-content-muted hover:text-danger-strong hover:bg-danger-soft transition-colors"
-                                                                    title="Remover pagamento"
-                                                                >
-                                                                    <Trash2 className="w-3 h-3" />
-                                                                </button>
+                                                                <Button size="sm" variant="ghost" iconOnly icon={Trash2} aria-label="Remover pagamento" title="Remover pagamento" onClick={() => setDeletingPaymentId(p.id)} />
                                                             )}
                                                         </div>
                                                     )}

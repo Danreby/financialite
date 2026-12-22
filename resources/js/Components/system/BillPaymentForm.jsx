@@ -117,7 +117,7 @@ export default function BillPaymentForm({
       isOpen={isOpen}
       onClose={onClose}
       maxWidth="lg"
-      title="Registrar Pagamento"
+      title="Registrar pagamento"
     >
       <form onSubmit={handleSubmit} noValidate className="space-y-6">
         <div className="bg-surface-sunken rounded-lg p-4 space-y-3">
@@ -201,7 +201,7 @@ export default function BillPaymentForm({
             disabled={isSubmitting}
             className="w-full sm:w-auto"
           >
-            {isSubmitting ? "Registrando..." : "Confirmar Pagamento"}
+            {isSubmitting ? "Registrando…" : "Confirmar pagamento"}
           </PrimaryButton>
         </div>
       </form>

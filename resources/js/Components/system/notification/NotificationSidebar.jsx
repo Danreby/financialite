@@ -138,7 +138,7 @@ export default function NotificationSidebar({ open, onClose }) {
             {unreadCount > 0 && (
               <span
                 aria-label={`${unreadCount} não lidas`}
-                className="inline-flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-[var(--theme-primary,theme(colors.rose.500))] px-1.5 text-[0.6rem] font-bold text-white"
+                className="inline-flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-[var(--theme-primary,theme(colors.rose.500))] px-1.5 text-[11px] font-bold text-white"
               >
                 {unreadCount > 99 ? '99+' : unreadCount}
               </span>
@@ -224,7 +224,7 @@ export default function NotificationSidebar({ open, onClose }) {
             <div className="space-y-5">
               {groups.map(([label, items]) => (
                 <section key={label} aria-label={label}>
-                  <p className="mb-2 px-1 text-[0.65rem] font-semibold text-content-muted">
+                  <p className="mb-2 px-1 text-[11px] font-semibold text-content-muted">
                     {label}
                   </p>
                   <ul className="space-y-2" role="list">
@@ -244,7 +244,7 @@ export default function NotificationSidebar({ open, onClose }) {
 
         {notifications.length > 0 && (
           <footer className="flex-shrink-0 border-t border-line px-4 py-2.5 text-center">
-            <p className="text-[0.65rem] text-content-muted">
+            <p className="text-[11px] text-content-muted">
               {notifications.length} notificaç{notifications.length === 1 ? 'ão' : 'ões'} ·{' '}
               {unreadCount === 0 ? 'todas lidas' : `${unreadCount} não lida${unreadCount > 1 ? 's' : ''}`}
             </p>

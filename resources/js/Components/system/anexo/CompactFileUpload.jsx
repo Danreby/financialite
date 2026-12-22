@@ -216,7 +216,7 @@ export default function CompactFileUpload({
                 onDragOver={handleDragOver}
                 onDrop={handleDrop}
                 className={`
-                    relative rounded-lg border-2 border-dashed transition-all
+                    relative rounded-lg border-2 border-dashed transition
                     ${isDragging
                         ? 'border-theme-accent bg-theme-accent-light'
                         : 'border-line hover:border-theme-accent dark:hover:border-theme-accent'
@@ -262,7 +262,7 @@ export default function CompactFileUpload({
                             <p className="text-xs text-content-muted truncate hidden sm:block leading-tight mt-0.5">
                                 {ALLOWED_EXTENSIONS.slice(0, 4).join(', ')}... (máx. {formatFileSize(MAX_FILE_SIZE)})
                             </p>
-                            <p className="text-[8px] sm:text-xs text-content-muted truncate sm:hidden leading-tight mt-0.5">
+                            <p className="text-[11px] sm:text-xs text-content-muted truncate sm:hidden leading-tight mt-0.5">
                                 JPG, PNG, PDF... (máx. 10MB)
                             </p>
                         </div>
@@ -295,7 +295,7 @@ export default function CompactFileUpload({
                                     onClick={handleUpload}
                                     disabled={uploading}
                                     className={`
-                                        flex items-center gap-0.5 sm:gap-1.5 px-1.5 py-1 sm:px-3 sm:py-2 rounded sm:rounded-lg text-xs sm:text-sm font-medium transition-all
+                                        flex items-center gap-0.5 sm:gap-1.5 px-1.5 py-1 sm:px-3 sm:py-2 rounded sm:rounded-lg text-xs sm:text-sm font-medium transition
                                         ${uploading
                                             ? 'bg-line-strong text-content-muted cursor-not-allowed'
                                             : 'bg-theme-accent hover:bg-theme-accent-hover text-white'
@@ -305,7 +305,7 @@ export default function CompactFileUpload({
                                     {uploading ? (
                                         <>
                                             <LoadingSpinner className="w-3 h-3 sm:w-4 sm:h-4" />
-                                            <span className="hidden sm:inline">Enviando...</span>
+                                            <span className="hidden sm:inline">Enviando…</span>
                                         </>
                                     ) : (
                                         <>
@@ -376,8 +376,9 @@ export default function CompactFileUpload({
                                     <button
                                         type="button"
                                         onClick={() => handleRemoveFile(item.id)}
-                                        className="flex-shrink-0 p-0.5 sm:p-1 text-content-muted hover:text-danger-strong opacity-100 sm:opacity-0 group-hover:opacity-100 transition-all"
+                                        className="flex-shrink-0 p-0.5 sm:p-1 text-content-muted hover:text-danger-strong opacity-100 sm:opacity-0 group-hover:opacity-100 transition"
                                         title="Remover arquivo"
+                                        aria-label="Remover arquivo"
                                     >
                                         <XIcon className="w-3 h-3 sm:w-4 sm:h-4" />
                                     </button>

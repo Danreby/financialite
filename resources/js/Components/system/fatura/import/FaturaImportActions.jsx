@@ -13,7 +13,7 @@ export default function FaturaImportActions({ isLoading, hasPreview, onCancel, o
         onClick={onConfirm}
         disabled={isLoading || !hasPreview}
       >
-        {isLoading ? "Importando..." : "Confirmar importação"}
+        {isLoading ? "Importando…" : "Confirmar importação"}
       </PrimaryButton>
     </div>
   );

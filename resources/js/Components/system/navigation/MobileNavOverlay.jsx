@@ -63,7 +63,7 @@ export default function MobileNavOverlay({ isOpen, onClose, user }) {
           >
             <div className="flex items-center justify-between gap-2 px-4 pb-2 pt-4">
               <span className="flex items-center gap-2.5">
-                <img src="/favicon.ico" alt="" className="h-8 w-8 rounded-lg" aria-hidden="true" />
+                <img src="/favicon.ico" alt="" width="32" height="32" className="h-8 w-8 rounded-lg" aria-hidden="true" />
                 <span className="text-[15px] font-semibold tracking-tight text-content-primary">Financialite</span>
               </span>
               <Button variant="ghost" iconOnly icon={X} onClick={onClose} aria-label="Fechar menu" className="text-content-secondary" />

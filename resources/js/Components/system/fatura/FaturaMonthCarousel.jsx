@@ -152,7 +152,7 @@ export default function FaturaMonthCarousel({
               <div className="mt-2 w-full max-w-[120px]">
                 <div className="h-1 w-full rounded-full bg-surface-sunken overflow-hidden">
                   <div
-                    className="h-full rounded-full bg-warning transition-all duration-500"
+                    className="h-full rounded-full bg-warning transition-[width] duration-500"
                     style={{ width: `${partialProgressPercent}%` }}
                   />
                 </div>

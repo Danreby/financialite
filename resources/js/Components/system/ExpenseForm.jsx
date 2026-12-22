@@ -217,7 +217,7 @@ export default function ExpenseForm({ isOpen, onClose, onSuccess, bankAccounts =
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} maxWidth="xl" title="Nova Despesa">
+    <Modal isOpen={isOpen} onClose={onClose} maxWidth="xl" title="Nova despesa">
       <form className="space-y-5" onSubmit={handleSubmit} noValidate>
 
         <div>
@@ -252,8 +252,9 @@ export default function ExpenseForm({ isOpen, onClose, onSuccess, bankAccounts =
               <button
                 key={t.value}
                 type="button"
+                aria-pressed={type === t.value}
                 onClick={() => setType(t.value)}
-                className={`relative flex flex-col items-center gap-2 rounded-xl border-2 p-4 text-center transition-all duration-200 ${
+                className={`relative flex flex-col items-center gap-2 rounded-xl border-2 p-4 text-center transition duration-200 ${
  type === t.value
  ? `${t.activeBorder} ${t.activeBg}`
                     : "border-line bg-surface-raised hover:border-line"
@@ -316,10 +317,11 @@ export default function ExpenseForm({ isOpen, onClose, onSuccess, bankAccounts =
             <div className="grid grid-cols-2 gap-3">
 
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-content-secondary">
+                <label htmlFor="despesa-parcelas" className="mb-1.5 block text-xs font-medium text-content-secondary">
                   Parcelas (1–360)
                 </label>
                 <input
+                  id="despesa-parcelas"
                   name="total_installments"
                   type="number"
                   defaultValue="1"
@@ -349,13 +351,14 @@ export default function ExpenseForm({ isOpen, onClose, onSuccess, bankAccounts =
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-content-secondary">
+                <p className="mb-1.5 block text-xs font-medium text-content-secondary">
                   Recorrente
-                </label>
+                </p>
                 <button
                   type="button"
+                  aria-pressed={isRecurring}
                   onClick={() => setIsRecurring((prev) => !prev)}
-                  className={`flex w-full items-center justify-between rounded-lg border px-3 py-2.5 text-sm transition-all ${
+                  className={`flex w-full items-center justify-between rounded-lg border px-3 py-2.5 text-sm transition ${
                     isRecurring
                       ? "border-theme-accent/40 bg-theme-accent/10 bg-theme-accent/20"
                       : "border-line bg-surface-raised hover:border-line"
@@ -396,6 +399,9 @@ export default function ExpenseForm({ isOpen, onClose, onSuccess, bankAccounts =
               </div>
               <BareButton
                 type="button"
+                role="switch"
+                aria-checked={deductFromBank}
+                aria-label="Subtrair de conta bancária"
                 onClick={() => {
                   setDeductFromBank((prev) => {
                     const next = !prev;
@@ -448,7 +454,7 @@ export default function ExpenseForm({ isOpen, onClose, onSuccess, bankAccounts =
             Cancelar
           </SecondaryButton>
           <PrimaryButton type="submit" disabled={isSubmitting}>
-            {isSubmitting ? "Salvando…" : "Registrar Despesa"}
+            {isSubmitting ? "Salvando…" : "Registrar despesa"}
           </PrimaryButton>
         </div>
       </form>
