@@ -1,91 +1,44 @@
-import React from 'react'
-import { BarChart3, TrendingUp, TrendingDown, Minus } from 'lucide-react'
+import { ArrowDownRight, ArrowUpRight, Minus } from 'lucide-react'
+import { Card } from '@/Components/ui'
 import { formatCurrencyBRL } from '@/Lib/formatters'
 import { getIconEmoji } from '@/Utils/categoryIcons'
-import ScrollArea from '@/Components/common/ScrollArea'
 
-const FALLBACK_COLORS = [
-  '#6366f1', '#ec4899', '#f59e0b', '#10b981', '#3b82f6',
-  '#8b5cf6', '#ef4444', '#06b6d4', '#84cc16', '#f97316',
-]
+function Difference({ item }) {
+  if (item.diff === 0) return <span className="inline-flex items-center gap-1 text-content-muted"><Minus aria-hidden="true" className="h-3.5 w-3.5" />na média</span>
+  const above = item.diff > 0
+  const Icon = above ? ArrowUpRight : ArrowDownRight
+  return (
+    <span className={`inline-flex items-center gap-0.5 font-semibold tabular-nums ${above ? 'text-danger-strong' : 'text-success-strong'}`}>
+      <Icon aria-hidden="true" className="h-3.5 w-3.5" />
+      {Math.abs(item.diff_percent).toLocaleString('pt-BR')}% {above ? 'acima' : 'abaixo'}
+    </span>
+  )
+}
 
 export default function ResumoCategoryAverages({ averages = [] }) {
   return (
-    <div className="surface-card relative overflow-hidden p-4 sm:p-5">
-      <div className="flex items-center justify-between mb-4">
-        <h2 className="text-sm sm:text-base font-semibold text-content-primary flex items-center gap-2">
-          <BarChart3 className="w-4 h-4 sm:w-5 sm:h-5 text-theme-accent" />
-          Média por Categoria (últimos 4 meses)
-        </h2>
-      </div>
-
+    <Card title="Este mês e a sua média" subtitle="Média dos últimos 4 meses em cada categoria">
       {averages.length === 0 ? (
-        <div className="flex items-center justify-center py-8">
-          <p className="text-sm text-content-muted">Dados insuficientes para calcular médias</p>
-        </div>
+        <p className="py-6 text-center text-sm text-content-muted">Ainda não há meses suficientes para calcular a média.</p>
       ) : (
-        <ScrollArea maxHeightClassName="max-h-[400px]" className="pr-1">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
-            {averages.map((item, idx) => {
-              const color = item.category_color || FALLBACK_COLORS[idx % FALLBACK_COLORS.length]
-              const isAbove = item.diff > 0
-              const isBelow = item.diff < 0
-              const isEqual = item.diff === 0
-
-              return (
-                <div
-                  key={item.category_id ?? idx}
-                  className="rounded-xl border border-line p-3 sm:p-4 bg-surface-raised hover:shadow-md transition-shadow"
-                >
-                  <div className="flex items-center gap-2 mb-3">
-                    {item.category_icon && (
-                      <span className="text-base">{getIconEmoji(item.category_icon) || item.category_icon}</span>
-                    )}
-                    <span
-                      className="w-2 h-2 rounded-full flex-shrink-0"
-                      style={{ backgroundColor: color }}
-                    />
-                    <span className="text-xs sm:text-sm font-medium text-content-primary truncate">
-                      {item.category_name}
-                    </span>
-                  </div>
-
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs text-content-muted">Este mês</span>
-                      <span className="text-xs sm:text-sm font-bold text-content-primary">
-                        {formatCurrencyBRL(item.current_total)}
-                      </span>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs text-content-muted">Média 4m</span>
-                      <span className="text-xs text-content-secondary">
-                        {formatCurrencyBRL(item.average)}
-                      </span>
-                    </div>
-                    <div className="h-px bg-surface-sunken" />
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs text-content-muted">Diferença</span>
-                      <div className="flex items-center gap-1">
-                        {isAbove && <TrendingUp className="w-3 h-3 text-danger-strong" />}
-                        {isBelow && <TrendingDown className="w-3 h-3 text-success-strong" />}
-                        {isEqual && <Minus className="w-3 h-3 text-content-muted" />}
-                        <span className={`text-xs font-semibold ${
-                          isAbove ? 'text-danger-strong' :
-                          isBelow ? 'text-success-strong' :
-                          'text-content-muted'
-                        }`}>
-                          {isAbove ? '+' : ''}{item.diff_percent}%
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )
-            })}
-          </div>
-        </ScrollArea>
+        <ul className="grid grid-cols-1 gap-x-8 sm:grid-cols-2 xl:grid-cols-3">
+          {averages.map((item, index) => (
+            <li key={item.category_id ?? index} className="flex items-center justify-between gap-3 border-b border-line py-3">
+              <div className="min-w-0">
+                <p className="truncate text-sm font-medium text-content-primary">
+                  {item.category_icon && <span aria-hidden="true" className="mr-1.5">{getIconEmoji(item.category_icon)}</span>}
+                  {item.category_name}
+                </p>
+                <p className="text-xs text-content-muted">média de {formatCurrencyBRL(item.average)}</p>
+              </div>
+              <div className="shrink-0 text-right">
+                <p className="text-sm font-semibold tabular-nums text-content-primary">{formatCurrencyBRL(item.current_total)}</p>
+                <p className="text-xs"><Difference item={item} /></p>
+              </div>
+            </li>
+          ))}
+        </ul>
       )}
-    </div>
+    </Card>
   )
 }

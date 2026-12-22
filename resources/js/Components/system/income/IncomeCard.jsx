@@ -1,148 +1,49 @@
-import React from 'react'
+import { Pencil, Trash2 } from 'lucide-react'
+import { Badge, Button, Switch } from '@/Components/ui'
+import { incomeType } from '@/Constants/incomeTypes'
 import { formatCurrencyBRL } from '@/Lib/formatters'
 
-const TYPE_CONFIG = {
-  salary:     { icon: '💼', gradient: 'from-blue-500 to-indigo-600' },
-  freelance:  { icon: '💻', gradient: 'from-violet-500 to-purple-600' },
-  investment: { icon: '📈', gradient: 'from-emerald-500 to-teal-600' },
-  rental:     { icon: '🏠', gradient: 'from-amber-500 to-orange-600' },
-  benefit:    { icon: '🎁', gradient: 'from-pink-500 to-rose-600' },
-  pix:        { icon: '⚡', gradient: 'from-teal-500 to-cyan-600' },
-  other:      { icon: '💰', gradient: 'from-gray-500 to-slate-600' },
-}
+const receivedOn = (value) => new Date(`${value.slice(0, 10)}T00:00:00`).toLocaleDateString('pt-BR')
 
-function AutoDepositToggle({ checked, onChange }) {
-  return (
-    <label
-      className="flex items-center gap-1.5 cursor-pointer select-none"
-      onClick={(e) => e.stopPropagation()}
-    >
-      <span className="text-xs text-content-muted">
-        Depositar automaticamente
-      </span>
-      <button
-        type="button"
-        role="switch"
-        aria-checked={checked}
-        onClick={() => onChange(!checked)}
-        className={`relative inline-flex h-5 w-9 flex-shrink-0 items-center rounded-full transition-colors ${
-          checked ? '' : 'bg-line-strong'
-        }`}
-        style={checked ? { backgroundColor: 'var(--theme-accent)' } : undefined}
-      >
-        <span
-          className={`absolute inline-block h-3.5 w-3.5 transform rounded-full bg-surface-raised shadow transition-transform ${
-            checked ? 'translate-x-[18px]' : 'translate-x-[3px]'
-          }`}
-        />
-      </button>
-    </label>
-  )
-}
-
-export default function IncomeCard({ income, onEdit, onToggle, onToggleAutoDeposit, onDelete }) {
-  const config = TYPE_CONFIG[income.type] || TYPE_CONFIG.other
-  const isRecurring = income.is_recurring !== false
+/** Uma fonte de renda (mensal) ou uma entrada avulsa. */
+export default function IncomeCard({ income, busy = false, onEdit, onToggle, onToggleAutoDeposit, onDelete }) {
+  const Icon = incomeType(income.type).icon
+  const recurring = income.is_recurring !== false
+  const when = recurring ? income.payment_day_label : income.received_at && `recebida em ${receivedOn(income.received_at)}`
+  const details = [income.type_label, when, income.bank_account_name || income.bank_name].filter(Boolean)
 
   return (
-    <div
-      className={`group relative rounded-xl border transition-all duration-200 ${
-        income.is_active
-          ? 'border-line bg-surface-raised shadow-sm hover:shadow-md'
-          : 'border-line bg-surface-sunken opacity-60'
-      }`}
-    >
-      <div className="flex items-start gap-3 p-3 sm:p-4">
-        {/* Ícone */}
-        <div className={`flex h-10 w-10 sm:h-11 sm:w-11 flex-shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ${config.gradient} text-xl sm:text-2xl shadow-sm`}>
-          {config.icon}
+    <li className="flex flex-col rounded-chip border border-line bg-surface-raised p-4">
+      <div className="flex items-start gap-3">
+        <span className="icon-chip"><Icon aria-hidden="true" /></span>
+        <div className="min-w-0 flex-1">
+          <h3 className="truncate text-sm font-semibold text-content-primary">{income.title}</h3>
+          <p className="mt-0.5 text-xs text-content-muted">{details.join(' · ')}</p>
+          {income.description && <p className="mt-1 truncate text-xs text-content-muted">{income.description}</p>}
         </div>
-
-        {/* Info */}
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2">
-            <h4 className="text-sm font-semibold text-content-primary truncate">
-              {income.title}
-            </h4>
-            {!income.is_active && (
-              <span className="rounded-full bg-surface-sunken px-2 py-0.5 text-xs font-semibold text-content-muted">
-                Inativa
-              </span>
-            )}
-            {income.is_recurring === false && (
-              <span className="rounded-full bg-info-soft px-2 py-0.5 text-xs font-semibold text-info-strong">
-                Avulsa
-              </span>
-            )}
-          </div>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1">
-            <span className="text-xs text-content-muted">
-              {income.type_label}
-            </span>
-            {income.is_recurring !== false && (
-              <span className="text-xs text-content-muted">
-                📅 {income.payment_day_label}
-              </span>
-            )}
-            {income.is_recurring === false && income.received_at && (
-              <span className="text-xs text-content-muted">
-                📅 {new Date(income.received_at).toLocaleDateString('pt-BR')}
-              </span>
-            )}
-            {income.bank_name && (
-              <span className="text-xs text-content-muted">
-                🏦 {income.bank_name}
-              </span>
-            )}
-          </div>
-          {income.description && (
-            <p className="mt-1 text-xs text-content-muted truncate">
-              {income.description}
-            </p>
-          )}
-        </div>
-
-        {/* Valor */}
-        <div className="flex flex-col items-end gap-1 flex-shrink-0">
-          <span className="text-sm sm:text-base font-bold text-success-strong">
-            {formatCurrencyBRL(income.amount)}
-          </span>
+        <div className="flex shrink-0 flex-col items-end gap-1">
+          <span className={`text-sm font-semibold tabular-nums ${income.is_active ? 'text-success-strong' : 'text-content-muted'}`}>{formatCurrencyBRL(income.amount)}</span>
+          {!recurring && <Badge tone="info">Avulsa</Badge>}
+          {!income.is_active && <Badge>Inativa</Badge>}
         </div>
       </div>
 
-      {isRecurring && (
-        <div className="flex items-center justify-end border-t border-line px-3 py-1.5">
-          <AutoDepositToggle
-            checked={income.auto_deposit !== false}
-            onChange={() => onToggleAutoDeposit?.(income)}
-          />
-        </div>
+      {recurring && (
+        <Switch
+          className="mt-4 border-t border-line pt-3"
+          label="Depósito automático"
+          description={income.bank_account_name ? `Entra em ${income.bank_account_name} no dia do pagamento.` : 'Só funciona com uma conta bancária ligada.'}
+          checked={income.auto_deposit !== false}
+          disabled={busy}
+          onChange={() => onToggleAutoDeposit(income)}
+        />
       )}
 
-      {/* Ações */}
-      <div className="flex items-center justify-end gap-1 border-t border-line px-3 py-1.5">
-        <button
-          type="button"
-          onClick={() => onToggle?.(income)}
-          className="rounded-lg px-2.5 py-1 text-xs font-medium text-content-muted hover:bg-surface-sunken hover:text-content-secondary transition"
-        >
-          {income.is_active ? 'Desativar' : 'Ativar'}
-        </button>
-        <button
-          type="button"
-          onClick={() => onEdit?.(income)}
-          className="rounded-lg px-2.5 py-1 text-xs font-medium text-info-strong hover:bg-info-soft transition"
-        >
-          Editar
-        </button>
-        <button
-          type="button"
-          onClick={() => onDelete?.(income)}
-          className="rounded-lg px-2.5 py-1 text-xs font-medium text-danger-strong hover:bg-danger-soft transition"
-        >
-          Remover
-        </button>
+      <div className="mt-auto flex items-center justify-end gap-1 pt-3">
+        <Button variant="ghost" size="sm" disabled={busy} onClick={() => onToggle(income)}>{income.is_active ? 'Desativar' : 'Ativar'}</Button>
+        <Button variant="ghost" size="sm" iconOnly icon={Pencil} aria-label={`Editar ${income.title}`} title="Editar" onClick={() => onEdit(income)} />
+        <Button variant="ghost" size="sm" iconOnly icon={Trash2} aria-label={`Excluir ${income.title}`} title="Excluir" onClick={() => onDelete(income)} />
       </div>
-    </div>
+    </li>
   )
 }

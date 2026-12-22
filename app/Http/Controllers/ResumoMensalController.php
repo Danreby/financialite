@@ -7,7 +7,6 @@ use App\Contracts\Services\PrevisaoMensalServiceInterface;
 use App\Contracts\Services\ResumoMensalServiceInterface;
 use App\Models\BankUser;
 use App\Models\CardUser;
-use App\Models\Category;
 use App\Models\Income;
 use App\Models\Transacao;
 use Illuminate\Http\JsonResponse;
@@ -47,12 +46,8 @@ class ResumoMensalController extends Controller
                 'balance' => (float) $bu->balance,
             ]);
 
-        $categories = Category::forUser($user->id)
-            ->orderBy('name')
-            ->get(['id', 'name', 'icon', 'color', 'type']);
-
-        // Profile / Receitas tab: only recurring income sources.
-        $incomes = $this->incomeService->listRecurringForUser($user->id)
+        // Aba Receitas: fontes mensais e entradas avulsas.
+        $incomes = $this->incomeService->listForUser($user->id)
             ->map(function (Income $income) {
                 return [
                     'id' => $income->id,
@@ -66,6 +61,7 @@ class ResumoMensalController extends Controller
                     'payment_day_label' => $income->payment_day_label,
                     'is_active' => $income->is_active,
                     'is_recurring' => $income->is_recurring,
+                    'auto_deposit' => $income->auto_deposit,
                     'received_at' => $income->received_at?->toDateString(),
                     'bank_user_id' => $income->bank_user_id,
                     'bank_account_id' => $income->bank_account_id,
@@ -76,22 +72,11 @@ class ResumoMensalController extends Controller
 
         $totalMonthly = $this->incomeService->totalMonthlyIncome($user->id);
 
-        $incomesByType = $incomes->groupBy('type')->map(function ($items, $type) {
-            return [
-                'type' => $type,
-                'label' => $items->first()['type_label'] ?? $type,
-                'total' => $items->sum('amount'),
-                'count' => $items->count(),
-            ];
-        })->values();
-
         return Inertia::render('ResumoMensal', [
             'bankAccounts' => $bankAccounts,
             'bankAccountsList' => $bankAccountsList,
-            'categories' => $categories,
             'incomes' => $incomes->values(),
             'totalMonthly' => (float) $totalMonthly,
-            'incomesByType' => $incomesByType,
         ]);
     }
 

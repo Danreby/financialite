@@ -1,240 +1,146 @@
-import React, { useState, useCallback, useMemo } from 'react'
-import axios from 'axios'
+import { useMemo, useState } from 'react'
 import { router } from '@inertiajs/react'
+import axios from 'axios'
+import { Plus, SearchX, Wallet } from 'lucide-react'
 import { toast } from 'react-toastify'
-import FadeInContainer, { FadeInItem } from '@/Components/common/FadeInContainer'
-import ScrollArea from '@/Components/common/ScrollArea'
-import Modal from '@/Components/common/Modal'
-import SecondaryButton from '@/Components/common/buttons/SecondaryButton'
-import IncomeForm from '@/Components/system/income/IncomeForm'
 import IncomeCard from '@/Components/system/income/IncomeCard'
-import ReceitasHeroCard from '@/Components/system/receitas/ReceitasHeroCard'
-import ReceitasTypeBreakdown from '@/Components/system/receitas/ReceitasTypeBreakdown'
-import ReceitasFilterBar from '@/Components/system/receitas/ReceitasFilterBar'
+import IncomeForm from '@/Components/system/income/IncomeForm'
+import ReportsGroupBreakdown from '@/Components/system/reports/ReportsGroupBreakdown'
+import { Button, Card, ConfirmDialog, EmptyState, SearchInput, SegmentedControl, Select, StatCard } from '@/Components/ui'
+import { INCOME_TYPES, incomeType } from '@/Constants/incomeTypes'
+import { errorMessage } from '@/Lib/formErrors'
 
-export default function ResumoReceitasTab({
-  initialIncomes = [],
-  initialTotal = 0,
-  bankAccounts = [],
-  bankAccountsList = [],
-}) {
-  const [incomes, setIncomes] = useState(initialIncomes)
-  const [totalMonthly, setTotalMonthly] = useState(initialTotal)
+const STATUS = [
+  { value: 'all', label: 'Todas' },
+  { value: 'active', label: 'Ativas' },
+  { value: 'inactive', label: 'Inativas' },
+]
 
-  const incomesByType = useMemo(() => {
-    const grouped = {}
-    for (const i of incomes) {
-      if (!grouped[i.type]) grouped[i.type] = []
-      grouped[i.type].push(i)
+/** Fontes de renda e entradas avulsas: não mudam com o mês escolhido na página. */
+export default function ResumoReceitasTab({ incomes = [], totalMonthly = 0, bankAccounts = [], bankAccountsList = [] }) {
+  const [filters, setFilters] = useState({ type: 'all', status: 'all', search: '' })
+  // { type: 'form' | 'delete', income }
+  const [modal, setModal] = useState(null)
+  const [busyId, setBusyId] = useState(null)
+  const close = () => setModal(null)
+  const set = (key) => (value) => setFilters((current) => ({ ...current, [key]: value }))
+  const refresh = () => router.reload({ only: ['incomes', 'totalMonthly'] })
+
+  const monthly = incomes.filter((income) => income.is_recurring !== false && income.is_active)
+  const byType = useMemo(() => {
+    const groups = new Map()
+    for (const income of incomes.filter((item) => item.is_recurring !== false && item.is_active)) {
+      const group = groups.get(income.type) ?? { name: incomeType(income.type).label, total: 0, count: 0 }
+      group.total += Number(income.amount || 0)
+      group.count += 1
+      groups.set(income.type, group)
     }
-    return grouped
+    return [...groups.values()].sort((a, b) => b.total - a.total)
   }, [incomes])
 
-  const [showForm, setShowForm] = useState(false)
-  const [editingIncome, setEditingIncome] = useState(null)
-  const [deletingIncome, setDeletingIncome] = useState(null)
-  const [deleting, setDeleting] = useState(false)
+  const visible = useMemo(() => {
+    const term = filters.search.trim().toLowerCase()
+    return incomes.filter(
+      (income) =>
+        (filters.type === 'all' || income.type === filters.type) &&
+        (filters.status === 'all' || income.is_active === (filters.status === 'active')) &&
+        (!term || [income.title, income.description, income.bank_name, income.bank_account_name].some((text) => text?.toLowerCase().includes(term))),
+    )
+  }, [incomes, filters])
 
-  const [filterType, setFilterType] = useState('all')
-  const [filterStatus, setFilterStatus] = useState('all')
-  const [searchTerm, setSearchTerm] = useState('')
-
-  const refreshTotals = (updatedIncomes) => {
-    const active = updatedIncomes.filter(i => i.is_active)
-    setTotalMonthly(active.reduce((s, i) => s + Number(i.amount || 0), 0))
-  }
-
-  const handleCreated = (income) => {
-    const bankName = income.bank_user?.card?.name || income.bank_name || null
-    const bankAccountName = income.bank_account?.bank?.name || income.bank_account_name || null
-    const mapped = {
-      ...income,
-      amount: Number(income.amount),
-      bank_name: bankName,
-      bank_account_name: bankAccountName,
-    }
-    const updated = [...incomes, mapped]
-    setIncomes(updated)
-    refreshTotals(updated)
-    setShowForm(false)
-    toast.success('Renda cadastrada!')
-  }
-
-  const handleUpdated = (income) => {
-    const bankName = income.bank_user?.card?.name || income.bank_name || null
-    const updated = incomes.map(i => i.id === income.id ? { ...i, ...income, bank_name: bankName } : i)
-    setIncomes(updated)
-    refreshTotals(updated)
-    setEditingIncome(null)
-    toast.success('Renda atualizada!')
-  }
-
-  const handleToggle = async (income) => {
+  const run = async (income, request, success, failure) => {
+    setBusyId(income.id)
     try {
-      const res = await axios.post(route('incomes.toggle', income.id))
-      const updated = incomes.map(i => i.id === income.id ? { ...i, ...res.data } : i)
-      setIncomes(updated)
-      refreshTotals(updated)
-      toast.success(res.data.is_active ? 'Renda ativada!' : 'Renda desativada!')
-    } catch {
-      toast.error('Erro ao alterar status.')
-    }
-  }
-
-  const handleDelete = async () => {
-    if (!deletingIncome || deleting) return
-    setDeleting(true)
-    try {
-      await axios.delete(route('incomes.destroy', deletingIncome.id))
-      const updated = incomes.filter(i => i.id !== deletingIncome.id)
-      setIncomes(updated)
-      refreshTotals(updated)
-      setDeletingIncome(null)
-      toast.success('Renda removida!')
-    } catch {
-      toast.error('Erro ao remover renda.')
-    } finally {
-      setDeleting(false)
-    }
-  }
-
-  const filteredIncomes = useMemo(() => {
-    return incomes.filter(income => {
-      if (filterType !== 'all' && income.type !== filterType) return false
-      if (filterStatus === 'active' && !income.is_active) return false
-      if (filterStatus === 'inactive' && income.is_active) return false
-      if (searchTerm) {
-        const term = searchTerm.toLowerCase()
-        const matches = (income.title || '').toLowerCase().includes(term)
-          || (income.description || '').toLowerCase().includes(term)
-          || (income.bank_name || '').toLowerCase().includes(term)
-        if (!matches) return false
-      }
+      const { data } = await request()
+      toast.success(success(data))
+      refresh()
       return true
-    })
-  }, [incomes, filterType, filterStatus, searchTerm])
+    } catch (error) {
+      toast.error(errorMessage(error, failure))
+      return false
+    } finally {
+      setBusyId(null)
+    }
+  }
 
-  const activeCount = incomes.filter(i => i.is_active).length
-  const inactiveCount = incomes.length - activeCount
+  const toggle = (income) =>
+    run(income, () => axios.post(route('incomes.toggle', income.id)), (data) => (data.is_active ? 'Renda ativada.' : 'Renda desativada.'), 'Não foi possível mudar a renda.')
+  const toggleAutoDeposit = (income) =>
+    run(
+      income,
+      () => axios.post(route('incomes.toggle-auto-deposit', income.id)),
+      (data) => (data.auto_deposit ? 'Depósito automático ligado.' : 'Depósito automático desligado.'),
+      'Não foi possível mudar o depósito automático.',
+    )
+  const remove = async () => {
+    if (await run(modal.income, () => axios.delete(route('incomes.destroy', modal.income.id)), () => 'Renda excluída.', 'Não foi possível excluir a renda.')) close()
+  }
+
+  const newIncome = <Button icon={Plus} onClick={() => setModal({ type: 'form', income: null })}>Nova renda</Button>
 
   return (
-    <>
-      <FadeInContainer stagger className="flex flex-col gap-4 lg:gap-5">
-        <FadeInContainer stagger className="grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-5">
-          <FadeInItem className="lg:col-span-2">
-            <ReceitasHeroCard
-              totalMonthly={totalMonthly}
-              activeCount={activeCount}
-              inactiveCount={inactiveCount}
-              onAddNew={() => setShowForm(true)}
-            />
-          </FadeInItem>
-          <FadeInItem>
-            <ReceitasTypeBreakdown
-              incomesByType={incomesByType}
-              totalMonthly={totalMonthly}
-            />
-          </FadeInItem>
-        </FadeInContainer>
-
-        <FadeInItem>
-          <ReceitasFilterBar
-            filterType={filterType}
-            filterStatus={filterStatus}
-            searchTerm={searchTerm}
-            onFilterType={setFilterType}
-            onFilterStatus={setFilterStatus}
-            onSearch={setSearchTerm}
-            incomesByType={incomesByType}
-          />
-        </FadeInItem>
-
-        <FadeInItem>
-          <div className="surface-card relative overflow-hidden p-4 sm:p-5">
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-sm sm:text-base font-semibold text-content-primary">
-                {filterType === 'all' ? 'Todas as receitas' : `Receitas: ${filterType}`}
-                <span className="ml-2 text-xs text-content-muted">({filteredIncomes.length})</span>
-              </h2>
-            </div>
-
-            {filteredIncomes.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-12 text-center">
-                <span className="text-4xl mb-3">💸</span>
-                <p className="text-sm text-content-muted">
-                  {incomes.length === 0 ? 'Nenhuma renda cadastrada ainda.' : 'Nenhum resultado para o filtro selecionado.'}
-                </p>
-                {incomes.length === 0 && (
-                  <button
-                    type="button"
-                    onClick={() => setShowForm(true)}
-                    className="mt-3 text-sm font-medium text-theme-accent hover:underline"
-                  >
-                    Cadastrar primeira renda
-                  </button>
-                )}
-              </div>
-            ) : (
-              <ScrollArea maxHeightClassName="max-h-[500px] sm:max-h-[600px]">
-                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
-                  {filteredIncomes.map(income => (
-                    <IncomeCard
-                      key={income.id}
-                      income={income}
-                      onEdit={i => setEditingIncome(i)}
-                      onToggle={handleToggle}
-                      onDelete={i => setDeletingIncome(i)}
-                    />
-                  ))}
-                </div>
-              </ScrollArea>
-            )}
+    <div className="space-y-4">
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-3">
+        <StatCard highlight label="Renda mensal" icon={Wallet} money value={totalMonthly} caption={`${monthly.length} ${monthly.length === 1 ? 'fonte ativa' : 'fontes ativas'}`} />
+        {byType.length > 0 && (
+          <div className="lg:col-span-2">
+            <ReportsGroupBreakdown title="De onde vem" items={byType} total={totalMonthly} unit={['fonte', 'fontes']} />
           </div>
-        </FadeInItem>
-      </FadeInContainer>
+        )}
+      </div>
 
-      <IncomeForm
-        isOpen={showForm}
-        onClose={() => setShowForm(false)}
-        onSuccess={handleCreated}
-        bankAccounts={bankAccounts}
-        bankAccountsList={bankAccountsList}
+      <Card title="Fontes de renda e entradas" actions={incomes.length > 0 && newIncome}>
+        {incomes.length === 0 ? (
+          <EmptyState icon={Wallet} title="Nenhuma renda cadastrada" text="Cadastre salário, freelances ou aluguel para ver quanto sobra no mês." action={newIncome} />
+        ) : (
+          <>
+            <div className="flex flex-col gap-3 md:flex-row md:items-center">
+              <SegmentedControl label="Situação" options={STATUS} value={filters.status} onChange={set('status')} />
+              <div className="md:w-48">
+                <Select aria-label="Tipo de renda" value={filters.type} onChange={(event) => set('type')(event.target.value)}>
+                  <option value="all">Todos os tipos</option>
+                  {INCOME_TYPES.filter((type) => incomes.some((income) => income.type === type.value)).map((type) => <option key={type.value} value={type.value}>{type.label}</option>)}
+                </Select>
+              </div>
+              <div className="md:ml-auto md:w-64">
+                <SearchInput aria-label="Buscar renda" placeholder="Buscar renda" maxLength={255} value={filters.search} onChange={(event) => set('search')(event.target.value)} />
+              </div>
+            </div>
+            {visible.length > 0 ? (
+              <ul className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+                {visible.map((income) => (
+                  <IncomeCard
+                    key={income.id}
+                    income={income}
+                    busy={busyId === income.id}
+                    onEdit={(item) => setModal({ type: 'form', income: item })}
+                    onDelete={(item) => setModal({ type: 'delete', income: item })}
+                    onToggle={toggle}
+                    onToggleAutoDeposit={toggleAutoDeposit}
+                  />
+                ))}
+              </ul>
+            ) : (
+              <EmptyState
+                icon={SearchX}
+                title="Nenhuma renda encontrada"
+                text="Troque a busca ou os filtros."
+                action={<Button variant="secondary" onClick={() => setFilters({ type: 'all', status: 'all', search: '' })}>Limpar filtros</Button>}
+              />
+            )}
+          </>
+        )}
+      </Card>
+
+      <IncomeForm isOpen={modal?.type === 'form'} income={modal?.type === 'form' ? modal.income : null} bankAccounts={bankAccounts} bankAccountsList={bankAccountsList} onClose={close} onSuccess={refresh} />
+      <ConfirmDialog
+        open={modal?.type === 'delete'}
+        onClose={close}
+        onConfirm={remove}
+        loading={busyId !== null}
+        title="Excluir renda"
+        description={`“${modal?.type === 'delete' ? modal.income.title : ''}” deixa de contar nos resumos. O saldo das contas não muda.`}
       />
-
-      {editingIncome && (
-        <IncomeForm
-          isOpen={!!editingIncome}
-          onClose={() => setEditingIncome(null)}
-          onSuccess={handleUpdated}
-          bankAccounts={bankAccounts}
-          bankAccountsList={bankAccountsList}
-          income={editingIncome}
-        />
-      )}
-
-      <Modal
-        isOpen={!!deletingIncome}
-        onClose={() => !deleting && setDeletingIncome(null)}
-        title="Remover renda"
-        maxWidth="sm"
-      >
-        <p className="text-sm text-content-secondary mb-4">
-          Tem certeza que deseja remover <strong>{deletingIncome?.title}</strong>?
-        </p>
-        <div className="flex justify-end gap-3">
-          <SecondaryButton onClick={() => setDeletingIncome(null)} disabled={deleting}>
-            Cancelar
-          </SecondaryButton>
-          <button
-            type="button"
-            onClick={handleDelete}
-            disabled={deleting}
-            className="inline-flex items-center rounded-lg px-4 py-2 text-sm font-semibold text-white bg-danger hover:bg-danger disabled:opacity-50 transition-colors"
-          >
-            {deleting ? 'Removendo...' : 'Remover'}
-          </button>
-        </div>
-      </Modal>
-    </>
+    </div>
   )
 }

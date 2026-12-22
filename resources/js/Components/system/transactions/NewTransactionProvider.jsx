@@ -1,9 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import axios from 'axios'
 import { router } from '@inertiajs/react'
-import { toast } from 'react-toastify'
 import ExpenseForm from '@/Components/system/ExpenseForm'
-import QuickIncomeForm from '@/Components/system/income/QuickIncomeForm'
+import IncomeForm from '@/Components/system/income/IncomeForm'
 
 /** Evento disparado quando uma transação é criada pelo botão global. */
 export const TRANSACTION_CREATED_EVENT = 'financialite:transaction-created'
@@ -24,7 +23,7 @@ function isTypingTarget(target) {
  * "Nova despesa" de qualquer tela: abre o ExpenseForm num modal, com as
  * listas (cartões, contas e categorias) buscadas na hora em
  * `transaction-form.options`. Atalho: tecla N fora de campos de texto.
- * "Nova entrada" (só pela paleta Ctrl K) abre o QuickIncomeForm do Dashboard.
+ * "Nova entrada" (só pela paleta Ctrl K) abre o IncomeForm como entrada avulsa.
  * O nome openNewTransaction ficou por compatibilidade: abre a despesa.
  */
 export default function NewTransactionProvider({ children }) {
@@ -97,13 +96,13 @@ export default function NewTransactionProvider({ children }) {
           created()
         }}
       />
-      <QuickIncomeForm
+      <IncomeForm
+        oneTime
         isOpen={incomeOpen}
         onClose={() => setIncomeOpen(false)}
         bankAccountsList={options.bankAccountsList}
         onSuccess={() => {
           setIncomeOpen(false)
-          toast.success('Entrada cadastrada com sucesso!')
           created()
         }}
       />

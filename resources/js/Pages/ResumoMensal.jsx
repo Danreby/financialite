@@ -1,398 +1,132 @@
-import React, { useState, useCallback, useEffect, useMemo } from 'react'
-import axios from 'axios'
-import { Head, router } from '@inertiajs/react'
-import { toast } from 'react-toastify'
-import { motion, AnimatePresence } from 'framer-motion'
-import {
-  ChevronLeft,
-  ChevronRight,
-  LayoutDashboard,
-  Wallet,
-  CreditCard,
-  CalendarDays,
-  Calculator,
-  Loader2,
-} from 'lucide-react'
+import { useState } from 'react'
+import { Head } from '@inertiajs/react'
+import { Calculator, CalendarDays, ChevronLeft, ChevronRight, CloudOff, CreditCard, Landmark, LayoutDashboard, Receipt, Wallet } from 'lucide-react'
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout'
 import FadeInContainer, { FadeInItem } from '@/Components/common/FadeInContainer'
-
-import ResumoSummaryCards from '@/Components/system/resumo/ResumoSummaryCards'
-import ResumoIncomeSection from '@/Components/system/resumo/ResumoIncomeSection'
-import ResumoExpensesByCategory from '@/Components/system/resumo/ResumoExpensesByCategory'
-import ResumoCalendar from '@/Components/system/resumo/ResumoCalendar'
-import ResumoExpensesByCard from '@/Components/system/resumo/ResumoExpensesByCard'
-import ResumoExpensesByBank from '@/Components/system/resumo/ResumoExpensesByBank'
-import ResumoCategoryAverages from '@/Components/system/resumo/ResumoCategoryAverages'
 import CalendarSummaryPanel from '@/Components/system/resumo/CalendarSummaryPanel'
-
-import ResumoReceitasTab from '@/Components/system/resumo/ResumoReceitasTab'
+import ResumoCalendar from '@/Components/system/resumo/ResumoCalendar'
+import ResumoCategoryAverages from '@/Components/system/resumo/ResumoCategoryAverages'
+import ResumoExpensesByAccount from '@/Components/system/resumo/ResumoExpensesByAccount'
+import ResumoExpensesByCategory from '@/Components/system/resumo/ResumoExpensesByCategory'
+import ResumoIncomeSection from '@/Components/system/resumo/ResumoIncomeSection'
 import ResumoPrevisaoTab from '@/Components/system/resumo/ResumoPrevisaoTab'
-
-function getMonthKey(offset = 0) {
-  // Parte do dia 1: em 31/01, setMonth(+1) a partir de hoje cairia em março.
-  const today = new Date()
-  const d = new Date(today.getFullYear(), today.getMonth() + offset, 1)
-  const y = d.getFullYear()
-  const m = String(d.getMonth() + 1).padStart(2, '0')
-  return `${y}-${m}`
-}
-
-function formatMonthLabel(monthKey) {
-  if (!monthKey) return ''
-  const [y, m] = monthKey.split('-')
-  const date = new Date(Number(y), Number(m) - 1, 1)
-  return date.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })
-    .replace(/^\w/, c => c.toUpperCase())
-}
+import ResumoReceitasTab from '@/Components/system/resumo/ResumoReceitasTab'
+import ResumoSummaryCards from '@/Components/system/resumo/ResumoSummaryCards'
+import { Button, EmptyState, PageHeader, Skeleton, TabPanel, Tabs } from '@/Components/ui'
+import { useMonthData } from '@/Hooks/useMonthData'
+import { currentMonthKey, monthLabel, shiftMonth } from '@/Lib/months'
 
 const TABS = [
-  { id: 'overview',  label: 'Visão Geral', icon: LayoutDashboard },
-  { id: 'receitas',  label: 'Receitas',    icon: Wallet },
-  { id: 'despesas',  label: 'Despesas',    icon: CreditCard },
-  { id: 'previsao',  label: 'Previsão Mensal', icon: Calculator },
-  { id: 'calendario', label: 'Calendário', icon: CalendarDays },
+  { value: 'geral', label: 'Visão geral', icon: LayoutDashboard },
+  { value: 'despesas', label: 'Despesas', icon: Receipt },
+  { value: 'calendario', label: 'Calendário', icon: CalendarDays },
+  { value: 'previsao', label: 'Previsão', icon: Calculator },
+  { value: 'receitas', label: 'Receitas', icon: Wallet },
 ]
+// Abas que não dependem do mês escolhido.
+const FIXED_TABS = ['receitas']
 
-const tabVariants = {
-  enter: (dir) => ({ x: dir > 0 ? 60 : -60, opacity: 0 }),
-  center: { x: 0, opacity: 1 },
-  exit: (dir) => ({ x: dir > 0 ? -60 : 60, opacity: 0 }),
+/** A aba fica na URL (?aba=receitas) para dar para abrir direto nela. */
+function initialTab() {
+  const tab = new URLSearchParams(window.location.search).get('aba')
+  return TABS.some((item) => item.value === tab) ? tab : TABS[0].value
 }
 
-export default function ResumoMensal({
-  bankAccounts = [],
-  bankAccountsList = [],
-  categories = [],
-  incomes: initialIncomes = [],
-  totalMonthly: initialTotal = 0,
-}) {
-  const [monthKey, setMonthKey] = useState(getMonthKey(0))
-  const [data, setData] = useState(null)
-  const [isLoading, setIsLoading] = useState(true)
+function MonthPicker({ value, onChange }) {
+  const current = currentMonthKey()
+  return (
+    <div className="flex items-center gap-2">
+      {value !== current && <Button variant="ghost" size="sm" onClick={() => onChange(current)}>Mês atual</Button>}
+      <div className="flex items-center rounded-chip border border-line bg-surface-raised">
+        <Button variant="ghost" iconOnly icon={ChevronLeft} aria-label="Mês anterior" onClick={() => onChange(shiftMonth(value, -1))} />
+        <span aria-live="polite" className="min-w-[9.5rem] text-center text-sm font-medium text-content-primary">{monthLabel(value)}</span>
+        <Button variant="ghost" iconOnly icon={ChevronRight} aria-label="Próximo mês" onClick={() => onChange(shiftMonth(value, 1))} />
+      </div>
+    </div>
+  )
+}
 
-  const [activeTab, setActiveTab] = useState('overview')
-  const [tabDirection, setTabDirection] = useState(0)
+function Loading() {
+  return (
+    <div aria-busy="true" className="space-y-4">
+      <span className="sr-only">Carregando o mês</span>
+      <ResumoSummaryCards loading />
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Skeleton shape="block" className="h-64" />
+        <Skeleton shape="block" className="h-64" />
+      </div>
+    </div>
+  )
+}
 
-  const [previsaoData, setPrevisaoData] = useState(null)
-  const [previsaoLoading, setPrevisaoLoading] = useState(false)
+export default function ResumoMensal({ bankAccounts = [], bankAccountsList = [], incomes = [], totalMonthly = 0 }) {
+  const [monthKey, setMonthKey] = useState(() => currentMonthKey())
+  const [tab, setTab] = useState(initialTab)
+  const fixed = FIXED_TABS.includes(tab)
+  const month = useMonthData('resumo-mensal.data', monthKey, !fixed && tab !== 'previsao')
+  const forecast = useMonthData('resumo-mensal.previsao', monthKey, tab === 'previsao')
+  const source = tab === 'previsao' ? forecast : month
+  const { data } = source
 
-  const monthLabel = useMemo(() => formatMonthLabel(monthKey), [monthKey])
+  const changeTab = (value) => {
+    setTab(value)
+    const url = new URL(window.location.href)
+    url.searchParams.set('aba', value)
+    window.history.replaceState(window.history.state, '', url)
+  }
 
-  const fetchData = useCallback(async (key) => {
-    setIsLoading(true)
-    try {
-      const response = await axios.get(route('resumo-mensal.data'), {
-        params: { month_key: key },
-      })
-      setData(response.data)
-    } catch (err) {
-      console.error(err)
-      toast.error('Erro ao carregar resumo mensal.')
-    } finally {
-      setIsLoading(false)
+  const content = () => {
+    if (tab === 'receitas') return <ResumoReceitasTab incomes={incomes} totalMonthly={totalMonthly} bankAccounts={bankAccounts} bankAccountsList={bankAccountsList} />
+    if (source.error) {
+      return (
+        <section className="surface-card">
+          <EmptyState icon={CloudOff} title={`Não deu para carregar ${monthLabel(monthKey).toLowerCase()}`} text={source.error} action={<Button onClick={source.refetch}>Tentar de novo</Button>} />
+        </section>
+      )
     }
-  }, [])
-
-  useEffect(() => {
-    fetchData(monthKey)
-  }, [monthKey, fetchData])
-
-  useEffect(() => {
-    if (activeTab !== 'previsao') return
-
-    let cancelled = false
-
-    setPrevisaoLoading(true)
-    axios.get(route('resumo-mensal.previsao'), { params: { month_key: monthKey } })
-      .then((response) => {
-        if (!cancelled) setPrevisaoData(response.data)
-      })
-      .catch((err) => {
-        console.error(err)
-        if (!cancelled) toast.error('Erro ao carregar previsão mensal.')
-      })
-      .finally(() => {
-        if (!cancelled) setPrevisaoLoading(false)
-      })
-
-    return () => { cancelled = true }
-  }, [monthKey, activeTab])
-
-  const handlePrevMonth = useCallback(() => {
-    setMonthKey(prev => {
-      const [y, m] = prev.split('-').map(Number)
-      const d = new Date(y, m - 2, 1)
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
-    })
-  }, [])
-
-  const handleNextMonth = useCallback(() => {
-    setMonthKey(prev => {
-      const [y, m] = prev.split('-').map(Number)
-      const d = new Date(y, m, 1)
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
-    })
-  }, [])
-
-  const handleTabChange = (tabId) => {
-    const currentIdx = TABS.findIndex(t => t.id === activeTab)
-    const nextIdx = TABS.findIndex(t => t.id === tabId)
-    setTabDirection(nextIdx > currentIdx ? 1 : -1)
-    setActiveTab(tabId)
+    if (!data) return <Loading />
+    if (tab === 'previsao') return <ResumoPrevisaoTab data={data} />
+    if (tab === 'calendario') {
+      return (
+        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-3">
+          <div className="lg:col-span-2"><ResumoCalendar key={monthKey} days={data.calendar} /></div>
+          <CalendarSummaryPanel days={data.calendar} />
+        </div>
+      )
+    }
+    if (tab === 'despesas') {
+      return (
+        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
+          <ResumoExpensesByAccount title="Despesas por cartão" items={data.expenses_by_card} nameKey="card_name" icon={CreditCard} emptyText="Nenhuma despesa no crédito neste mês." />
+          <ResumoExpensesByAccount title="Despesas no débito, por banco" items={data.expenses_by_bank} nameKey="bank_name" icon={Landmark} emptyText="Nenhuma despesa no débito neste mês." />
+          <div className="lg:col-span-2"><ResumoCategoryAverages averages={data.category_averages} /></div>
+        </div>
+      )
+    }
+    return (
+      <div className="space-y-4">
+        <ResumoSummaryCards summary={data.summary} />
+        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
+          <ResumoExpensesByCategory expenses={data.expenses_by_category} />
+          <ResumoIncomeSection incomes={data.incomes} />
+        </div>
+      </div>
+    )
   }
 
   return (
     <AuthenticatedLayout>
-      <Head title="Resumo Mensal" />
+      <Head title="Resumo mensal" />
 
-      <div className="w-full max-w-[1920px] mx-auto pb-8">
-        <FadeInContainer>
-          <FadeInItem type="fast">
-            <header className="flex flex-col gap-4 mb-5">
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                  <h1 className="text-xl sm:text-2xl lg:text-3xl font-semibold text-content-primary">
-                    Resumo Mensal
-                  </h1>
-                  <p className="text-xs sm:text-sm text-content-muted mt-0.5">
-                    Visão completa das suas finanças
-                  </p>
-                </div>
-
-                <div className="flex items-center gap-1 surface-card relative overflow-hidden px-1 py-1">
-                  <button
-                    type="button"
-                    onClick={handlePrevMonth}
-                    className="p-2 rounded-lg hover:bg-surface-sunken transition-colors text-content-secondary"
-                    aria-label="Mês anterior"
-                  >
-                    <ChevronLeft className="w-4 h-4" />
-                  </button>
-                  <span className="min-w-[140px] sm:min-w-[160px] text-center text-sm font-medium text-content-primary capitalize select-none">
-                    {monthLabel}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={handleNextMonth}
-                    className="p-2 rounded-lg hover:bg-surface-sunken transition-colors text-content-secondary"
-                    aria-label="Próximo mês"
-                  >
-                    <ChevronRight className="w-4 h-4" />
-                  </button>
-                </div>
-              </div>
-
-              <nav className="flex gap-1 p-1 surface-card relative overflow-hidden overflow-x-auto scrollbar-custom" role="tablist">
-                {TABS.map((tab) => {
-                  const Icon = tab.icon
-                  const isActive = activeTab === tab.id
-                  return (
-                    <button
-                      key={tab.id}
-                      role="tab"
-                      aria-selected={isActive}
-                      onClick={() => handleTabChange(tab.id)}
-                      className={`relative flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-all whitespace-nowrap flex-1 justify-center
-                        ${isActive
-                          ? 'text-content-primary'
-                          : 'text-content-muted hover:text-content-secondary'
-                        }`}
-                    >
-                      {isActive && (
-                        <motion.div
-                          layoutId="active-tab-bg"
-                          className="absolute inset-0 rounded-lg"
-                          style={{ backgroundColor: 'var(--theme-accent)', opacity: 0.12 }}
-                          transition={{ type: 'spring', stiffness: 400, damping: 30 }}
-                        />
-                      )}
-                      <Icon className="w-4 h-4 relative z-10 hidden sm:block" />
-                      <span className="relative z-10">{tab.label}</span>
-                      {isActive && (
-                        <motion.div
-                          layoutId="active-tab-indicator"
-                          className="absolute bottom-0 left-3 right-3 h-0.5 rounded-full"
-                          style={{ backgroundColor: 'var(--theme-accent)' }}
-                          transition={{ type: 'spring', stiffness: 400, damping: 30 }}
-                        />
-                      )}
-                    </button>
-                  )
-                })}
-              </nav>
-            </header>
-          </FadeInItem>
-        </FadeInContainer>
-
-        <AnimatePresence>
-          {isLoading && !data && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="flex items-center justify-center py-20"
-            >
-              <Loader2 className="w-8 h-8 animate-spin text-theme-accent" />
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        {data && (
-          <div className="relative overflow-hidden">
-            <AnimatePresence mode="wait" custom={tabDirection}>
-              {activeTab === 'overview' && (
-                <motion.div
-                  key="overview"
-                  custom={tabDirection}
-                  variants={tabVariants}
-                  initial="enter"
-                  animate="center"
-                  exit="exit"
-                  transition={{ duration: 0.25, ease: 'easeInOut' }}
-                >
-                  <OverviewTab data={data} isLoading={isLoading} />
-                </motion.div>
-              )}
-
-              {activeTab === 'receitas' && (
-                <motion.div
-                  key="receitas"
-                  custom={tabDirection}
-                  variants={tabVariants}
-                  initial="enter"
-                  animate="center"
-                  exit="exit"
-                  transition={{ duration: 0.25, ease: 'easeInOut' }}
-                >
-                  <ResumoReceitasTab
-                    initialIncomes={initialIncomes}
-                    initialTotal={initialTotal}
-                    bankAccounts={bankAccounts}
-                    bankAccountsList={bankAccountsList}
-                  />
-                </motion.div>
-              )}
-
-              {activeTab === 'despesas' && (
-                <motion.div
-                  key="despesas"
-                  custom={tabDirection}
-                  variants={tabVariants}
-                  initial="enter"
-                  animate="center"
-                  exit="exit"
-                  transition={{ duration: 0.25, ease: 'easeInOut' }}
-                >
-                  <DespesasTab data={data} isLoading={isLoading} />
-                </motion.div>
-              )}
-
-              {activeTab === 'previsao' && (
-                <motion.div
-                  key="previsao"
-                  custom={tabDirection}
-                  variants={tabVariants}
-                  initial="enter"
-                  animate="center"
-                  exit="exit"
-                  transition={{ duration: 0.25, ease: 'easeInOut' }}
-                >
-                  <PrevisaoTab data={previsaoData} isLoading={previsaoLoading} />
-                </motion.div>
-              )}
-
-              {activeTab === 'calendario' && (
-                <motion.div
-                  key="calendario"
-                  custom={tabDirection}
-                  variants={tabVariants}
-                  initial="enter"
-                  animate="center"
-                  exit="exit"
-                  transition={{ duration: 0.25, ease: 'easeInOut' }}
-                >
-                  <CalendarioTab data={data} monthKey={monthKey} />
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
-        )}
-      </div>
+      <FadeInContainer className="mx-auto w-full max-w-[1500px] space-y-5">
+        <FadeInItem type="fast">
+          <PageHeader title="Resumo mensal" subtitle="O que entrou, o que saiu e o que ainda vem no mês." actions={!fixed && <MonthPicker value={monthKey} onChange={setMonthKey} />} />
+        </FadeInItem>
+        <FadeInItem type="subtle" className="space-y-5">
+          <Tabs idPrefix="resumo" label="Partes do resumo" tabs={TABS} value={tab} onChange={changeTab} />
+          <TabPanel idPrefix="resumo" value={tab}>{content()}</TabPanel>
+        </FadeInItem>
+      </FadeInContainer>
     </AuthenticatedLayout>
-  )
-}
-
-function OverviewTab({ data, isLoading }) {
-  return (
-    <FadeInContainer stagger className="flex flex-col gap-4 lg:gap-5">
-      <FadeInItem>
-        <ResumoSummaryCards summary={data.summary} isLoading={isLoading} />
-      </FadeInItem>
-
-      <FadeInContainer stagger className="grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-5">
-        <FadeInItem className="lg:col-span-2">
-          <ResumoIncomeSection incomes={data.incomes} />
-        </FadeInItem>
-        <FadeInItem>
-          <ResumoExpensesByCategory expenses={data.expenses_by_category} />
-        </FadeInItem>
-      </FadeInContainer>
-
-      <FadeInItem>
-        <ResumoCategoryAverages averages={data.category_averages} />
-      </FadeInItem>
-    </FadeInContainer>
-  )
-}
-
-function DespesasTab({ data, isLoading }) {
-  return (
-    <FadeInContainer stagger className="flex flex-col gap-4 lg:gap-5">
-      <FadeInItem>
-        <ResumoSummaryCards summary={data.summary} isLoading={isLoading} />
-      </FadeInItem>
-
-      <FadeInItem>
-        <ResumoExpensesByCategory expenses={data.expenses_by_category} />
-      </FadeInItem>
-
-      <FadeInContainer stagger className="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-5">
-        <FadeInItem>
-          <ResumoExpensesByCard cards={data.expenses_by_card} />
-        </FadeInItem>
-        <FadeInItem>
-          <ResumoExpensesByBank banks={data.expenses_by_bank} />
-        </FadeInItem>
-      </FadeInContainer>
-
-      <FadeInItem>
-        <ResumoCategoryAverages averages={data.category_averages} />
-      </FadeInItem>
-    </FadeInContainer>
-  )
-}
-
-function PrevisaoTab({ data, isLoading }) {
-  return (
-    <FadeInContainer stagger className="flex flex-col gap-4 lg:gap-5">
-      <FadeInItem>
-        <ResumoPrevisaoTab data={data} isLoading={isLoading} />
-      </FadeInItem>
-    </FadeInContainer>
-  )
-}
-
-function CalendarioTab({ data, monthKey }) {
-  return (
-    <FadeInContainer stagger className="flex flex-col gap-4 lg:gap-5">
-      <FadeInContainer stagger className="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-5">
-        <FadeInItem>
-          <ResumoCalendar days={data.calendar} monthKey={monthKey} />
-        </FadeInItem>
-        <FadeInItem>
-          <CalendarSummaryPanel data={data} />
-        </FadeInItem>
-      </FadeInContainer>
-    </FadeInContainer>
   )
 }

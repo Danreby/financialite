@@ -19,6 +19,7 @@ export { default as Skeleton } from './Skeleton';
 export { default as Spinner } from './Spinner';
 export { default as StatCard } from './StatCard';
 export { default as Switch } from './Switch';
+export { Tabs, TabPanel } from './Tabs';
 export { Table, THead, TBody, TRow, TH, TCell } from './Table';
 export { default as ToastHost, toastDefaults } from './Toast';
 export { default as TransactionRow } from './TransactionRow';
