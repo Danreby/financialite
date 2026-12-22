@@ -1,166 +1,80 @@
-import React, { useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Head } from '@inertiajs/react'
+import { FileSearch, TriangleAlert } from 'lucide-react'
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout'
-import ExtratoFilters from '@/Components/system/extrato/ExtratoFilters'
-import ExtratoSummary from '@/Components/system/extrato/ExtratoSummary'
-import ExtratoIncomeBar from '@/Components/system/extrato/ExtratoIncomeBar'
-import ExtratoTransactionsContainer from '@/Components/system/extrato/ExtratoTransactionsContainer'
-import ExtratoLoadingState from '@/Components/system/extrato/ExtratoLoadingState'
-import ExtratoActionsBar from '@/Components/system/extrato/ExtratoActionsBar'
-import ExtratoPeriodBadge from '@/Components/system/extrato/ExtratoPeriodBadge'
-import ExtratoQuickPeriod from '@/Components/system/extrato/ExtratoQuickPeriod'
-import ExtratoSpendingOverview from '@/Components/system/extrato/ExtratoSpendingOverview'
-import ExtratoCategoryBreakdown from '@/Components/system/extrato/ExtratoCategoryBreakdown'
-import FaturaDetailModal from '@/Components/system/fatura/FaturaDetailModal'
 import FadeInContainer, { FadeInItem } from '@/Components/common/FadeInContainer'
+import ExtratoDayGroup from '@/Components/system/extrato/ExtratoDayGroup'
+import ExtratoFilters from '@/Components/system/extrato/ExtratoFilters'
+import ExtratoQuickPeriod from '@/Components/system/extrato/ExtratoQuickPeriod'
+import ExtratoSummary from '@/Components/system/extrato/ExtratoSummary'
+import FaturaDetailModal from '@/Components/system/fatura/FaturaDetailModal'
+import ReportsGroupBreakdown from '@/Components/system/reports/ReportsGroupBreakdown'
+import { Button, Card, EmptyState, PageHeader, Skeleton } from '@/Components/ui'
 import { useExtratoData } from '@/Hooks/useExtratoData'
+import { groupByCategory } from '@/Lib/statement'
 
 export default function Extrato({ bankAccounts = [], categories = [] }) {
-  const now = new Date()
-  const firstDay = new Date(now.getFullYear(), now.getMonth(), 1)
-  const initialFilters = {
-    startDate: firstDay.toISOString().split('T')[0],
-    endDate: now.toISOString().split('T')[0],
-    bankUserId: '',
-    categoryId: '',
-    type: '',
-  }
-
-  const {
-    transactions,
-    incomes,
-    summary,
-    loading,
-    filters,
-    totalTransactions,
-    updateFilters,
-    resetFilters,
-    refetch,
-  } = useExtratoData(initialFilters)
-
-  const [selectedTransaction, setSelectedTransaction] = useState(null)
-
-  const hasActiveFilters = useMemo(() => {
-    return Boolean(
-      filters.bankUserId ||
-      filters.categoryId ||
-      filters.type ||
-      filters.startDate !== initialFilters.startDate ||
-      filters.endDate !== initialFilters.endDate
-    )
-  }, [filters, initialFilters])
-
-  const handleFilterChange = (key, value) => {
-    updateFilters({ [key]: value })
-  }
-
-  const handleQuickPeriod = ({ startDate, endDate }) => {
-    updateFilters({ startDate, endDate })
-  }
+  const { days, incomes, summary, loading, error, filters, isDefault, count, updateFilters, resetFilters, refetch } = useExtratoData()
+  const [selected, setSelected] = useState(null)
+  const groups = useMemo(() => groupByCategory(days), [days])
+  const spent = groups.reduce((sum, group) => sum + group.total, 0)
 
   return (
     <AuthenticatedLayout>
       <Head title="Extrato" />
 
-      <FadeInContainer type="container" stagger className="w-full max-w-[1450px] 2xl:max-w-[1500px] mx-auto px-3 py-3 space-y-4 sm:px-4 sm:py-4 lg:px-6 lg:py-5">
+      <FadeInContainer className="mx-auto w-full max-w-[1500px] space-y-5">
         <FadeInItem type="fast">
-          <div className="flex flex-col gap-3">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-              <div className="flex flex-col gap-1 pt-0.5 sm:pt-1">
-                <h1 className="text-xl sm:text-2xl lg:text-3xl font-semibold text-content-primary">
-                  Extrato Financeiro
-                </h1>
-                <p className="text-xs sm:text-sm lg:text-base text-content-secondary max-w-3xl">
-                  Visão detalhada de todas as suas movimentações financeiras no período selecionado.
-                </p>
-              </div>
-              <ExtratoPeriodBadge startDate={filters.startDate} endDate={filters.endDate} />
-            </div>
+          <PageHeader title="Extrato" subtitle="Tudo o que você gastou no período, dia a dia." />
+        </FadeInItem>
 
-            <ExtratoQuickPeriod
-              startDate={filters.startDate}
-              endDate={filters.endDate}
-              onSelect={handleQuickPeriod}
-            />
+        <FadeInItem type="fast">
+          <section aria-label="Filtros do extrato" className="surface-card space-y-4 p-4 sm:p-5">
+            <ExtratoQuickPeriod startDate={filters.startDate} endDate={filters.endDate} onSelect={updateFilters} />
+            <ExtratoFilters filters={filters} onChange={updateFilters} onClear={resetFilters} canClear={!isDefault} bankAccounts={bankAccounts} categories={categories} />
+          </section>
+        </FadeInItem>
+
+        {error ? (
+          <div role="alert" className="surface-card">
+            <EmptyState icon={TriangleAlert} title="Não foi possível carregar o extrato" text={error} action={<Button onClick={refetch}>Tentar de novo</Button>} />
           </div>
-        </FadeInItem>
+        ) : (
+          <div aria-busy={loading} className={`space-y-5 transition-opacity ${loading && summary ? 'opacity-60' : ''}`}>
+            <ExtratoSummary summary={summary} incomes={incomes} startDate={filters.startDate} endDate={filters.endDate} loading={loading} />
 
-        <FadeInItem type="subtle">
-          <ExtratoFilters
-            startDate={filters.startDate}
-            endDate={filters.endDate}
-            bankUserId={filters.bankUserId}
-            categoryId={filters.categoryId}
-            type={filters.type}
-            onStartDateChange={(value) => handleFilterChange('startDate', value)}
-            onEndDateChange={(value) => handleFilterChange('endDate', value)}
-            onBankChange={(value) => handleFilterChange('bankUserId', value)}
-            onCategoryChange={(value) => handleFilterChange('categoryId', value)}
-            onTypeChange={(value) => handleFilterChange('type', value)}
-            onClear={resetFilters}
-            bankAccounts={bankAccounts}
-            categories={categories}
-          />
-        </FadeInItem>
-
-        {loading && (
-          <FadeInItem type="item">
-            <ExtratoLoadingState />
-          </FadeInItem>
-        )}
-
-        {!loading && (
-          <>
-            {incomes.length > 0 && (
-              <FadeInItem type="item">
-                <ExtratoIncomeBar incomes={incomes} />
-              </FadeInItem>
-            )}
+            {!summary && <Skeleton shape="block" className="h-96 w-full" />}
 
             {summary && (
-              <FadeInItem type="item">
-                <ExtratoSummary summary={summary} />
-              </FadeInItem>
+              <div className={`grid items-start gap-5 ${count > 0 ? 'lg:grid-cols-[1.7fr_1fr]' : ''}`}>
+                <Card title="Lançamentos" subtitle={count > 0 ? `${count} no período` : undefined}>
+                  {count > 0 ? (
+                    <div className="space-y-4">
+                      {days.map((day) => <ExtratoDayGroup key={day.date} group={day} onSelectTransaction={setSelected} />)}
+                    </div>
+                  ) : (
+                    <EmptyState
+                      icon={FileSearch}
+                      title="Nenhum lançamento no período"
+                      text={isDefault ? 'O que você registrar neste mês aparece aqui.' : 'Troque as datas ou limpe os filtros.'}
+                      action={!isDefault && <Button variant="secondary" onClick={resetFilters}>Limpar filtros</Button>}
+                    />
+                  )}
+                </Card>
+                {count > 0 && <ReportsGroupBreakdown title="Por categoria" items={groups} total={spent} />}
+              </div>
             )}
-
-            {summary && transactions.length > 0 && (
-              <FadeInContainer stagger className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                <FadeInItem type="feature">
-                  <ExtratoSpendingOverview summary={summary} transactions={transactions} />
-                </FadeInItem>
-                <FadeInItem type="feature">
-                  <ExtratoCategoryBreakdown transactions={transactions} />
-                </FadeInItem>
-              </FadeInContainer>
-            )}
-
-            <FadeInItem type="item">
-              <ExtratoActionsBar
-                transactionCount={totalTransactions}
-                onExport={null}
-              />
-            </FadeInItem>
-
-            <FadeInItem type="item">
-              <ExtratoTransactionsContainer
-                transactions={transactions}
-                totalCount={totalTransactions}
-                onClearFilters={resetFilters}
-                hasActiveFilters={hasActiveFilters}
-                onSelectTransaction={setSelectedTransaction}
-              />
-            </FadeInItem>
-          </>
+          </div>
         )}
       </FadeInContainer>
 
       <FaturaDetailModal
-        isOpen={!!selectedTransaction}
-        onClose={() => setSelectedTransaction(null)}
-        item={selectedTransaction}
+        isOpen={Boolean(selected)}
+        onClose={() => setSelected(null)}
+        item={selected}
         bankAccounts={bankAccounts}
         categories={categories}
-        onUpdated={() => { setSelectedTransaction(null); refetch(); }}
+        onUpdated={() => { setSelected(null); refetch() }}
       />
     </AuthenticatedLayout>
   )
