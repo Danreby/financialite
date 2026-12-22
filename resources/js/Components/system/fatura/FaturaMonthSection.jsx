@@ -83,26 +83,29 @@ function BillsReportCard({ billsData, totalSpent }) {
 }
 
 export default function FaturaMonthSection({
-  month_label,
-  total_spent,
-  total_pending,
-  total_paid = 0,
-  items = [],
-  month_key,
+  month,
   bankUserId = null,
   bankAccounts = [],
   debitAccounts = [],
   categories = [],
+  dueDay = null,
+  closingDay = null,
+  isCurrentPending = false,
   onPaid,
   onUpdated,
-  is_paid = false,
-  is_partially_paid = false,
-  has_remaining_post_payment = false,
-  due_day = null,
-  closing_day = null,
-  isCurrentPending = false,
-  bills_data = null,
 }) {
+  const {
+    month_key,
+    month_label,
+    items = [],
+    bills_data,
+    total_spent = 0,
+    total_pending,
+    total_paid = 0,
+    is_paid = false,
+    is_partially_paid = false,
+    has_remaining_post_payment = false,
+  } = month;
   const [showPayModal, setShowPayModal] = useState(false);
   const [payModalInitialMode, setPayModalInitialMode] = useState("full");
   const [sortField, setSortField] = useState("date");
@@ -135,29 +138,9 @@ export default function FaturaMonthSection({
 
   return (
 	<section className="space-y-3 sm:space-y-4 lg:space-y-5 2xl:space-y-5">
-      {(closing_day || due_day || total_spent > 0) && (
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 px-1 text-xs text-content-muted">
-          {closing_day && (
-            <span>
-              Fechamento: todo dia <span className="font-semibold">{closing_day}</span>
-            </span>
-          )}
-          {due_day && (
-            <span>
-              Vencimento: todo dia <span className="font-semibold">{due_day}</span>
-            </span>
-          )}
-          {total_spent > 0 && (
-            <span>
-              Total de despesas:{" "}
-              <span className="font-semibold themed-amount">{formatCurrency(total_spent)}</span>
-            </span>
-          )}
-        </div>
-      )}
-
       <FaturaPaymentSummaryCard
-        monthLabel={month_label}
+        dueDay={dueDay}
+        closingDay={closingDay}
         totalSpent={total_spent}
         totalPending={total_pending ?? total_spent}
         totalPaid={total_paid}

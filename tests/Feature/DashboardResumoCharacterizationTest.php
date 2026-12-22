@@ -86,7 +86,7 @@ class DashboardResumoCharacterizationTest extends TestCase
     public static function inertiaPages(): array
     {
         return [
-            'página Fatura' => ['page_fatura', '/transacoes'],
+            'página Fatura' => ['page_fatura', '/fatura'],
             'página Transações' => ['page_transactions', '/transactions'],
             'página Resumo mensal' => ['page_resumo', '/resumo-mensal'],
         ];

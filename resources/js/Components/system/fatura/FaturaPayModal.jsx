@@ -1,5 +1,6 @@
 ﻿import React, { useCallback, useEffect, useMemo, useState } from "react";
 import axios from "axios";
+import { Link } from "@inertiajs/react";
 import { toast } from "react-toastify";
 import { AlertTriangle, CreditCard, Landmark, SplitSquareHorizontal, Wallet } from "lucide-react";
 import Modal from "@/Components/common/Modal";
@@ -14,6 +15,7 @@ function ModeToggle({ mode, onChange }) {
     <div className="flex rounded-xl border border-line bg-surface-sunken p-1 gap-1">
       <button
         type="button"
+        aria-pressed={mode === "full"}
         onClick={() => onChange("full")}
         className={`flex-1 flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition-all ${
           mode === "full"
@@ -26,6 +28,7 @@ function ModeToggle({ mode, onChange }) {
       </button>
       <button
         type="button"
+        aria-pressed={mode === "partial"}
         onClick={() => onChange("partial")}
         className={`flex-1 flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition-all ${
           mode === "partial"
@@ -68,12 +71,14 @@ function PartialAmountInput({ value, onChange, remaining, totalSpent, totalPaid,
       </div>
 
       <div>
-        <label className="mb-1.5 block text-xs font-semibold text-content-muted">
+        <label htmlFor="pay_partial_amount" className="mb-1.5 block text-xs font-semibold text-content-muted">
           Valor a pagar agora
         </label>
         <div className="relative">
           <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-content-muted">R$</span>
           <input
+            id="pay_partial_amount"
+            aria-invalid={Boolean(error)}
             type="number"
             inputMode="decimal"
             step="0.01"
@@ -119,7 +124,7 @@ function PayConfirmation({ mode, pendingItems, totalToPay, selectedCardName, mon
         <div className="flex items-start gap-2.5">
           <AlertTriangle className="mt-0.5 w-4 h-4 shrink-0 text-warning-strong" />
           <div className="space-y-1">
-            <p className="text-[12px] sm:text-[13px] font-semibold text-warning-strong">
+            <p className="text-sm font-semibold text-warning-strong">
               {isPartial ? "Confirmar pagamento parcial" : "Confirmar pagamento"}
             </p>
             <p className="text-xs text-warning-strong">
@@ -174,6 +179,8 @@ export default function FaturaPayModal({
   initialMode = "full",
 }) {
   const [isSubmitting, setIsSubmitting] = useState(false);
+  // Erro 422 do servidor (saldo insuficiente, por exemplo): fica no modal, com o caminho para resolver.
+  const [serverError, setServerError] = useState("");
   const [step, setStep] = useState("form");
   const [mode, setMode] = useState(initialMode);
   const [selectedCardId, setSelectedCardId] = useState(bankUserId ? String(bankUserId) : "");
@@ -187,6 +194,7 @@ export default function FaturaPayModal({
       setSelectedBankAccountId("");
       setPartialAmount("");
       setPartialAmountError("");
+      setServerError("");
       setStep("form");
       setMode(initialMode);
     }
@@ -260,6 +268,7 @@ export default function FaturaPayModal({
 
   const handleSubmit = async () => {
     setIsSubmitting(true);
+    setServerError("");
     toast.dismiss();
     try {
       if (mode === "full") {
@@ -284,7 +293,8 @@ export default function FaturaPayModal({
       console.error(error);
       const data = error.response?.data;
       const message = data?.error ?? data?.message ?? (mode === "full" ? "Erro ao registrar pagamentos do mês." : "Erro ao registrar pagamento parcial.");
-      toast.error(message);
+      if (error.response?.status === 422) setServerError(message);
+      else toast.error(message);
       setStep("form");
     } finally {
       setIsSubmitting(false);
@@ -314,6 +324,16 @@ export default function FaturaPayModal({
   return (
     <Modal isOpen={isOpen} onClose={handleClose} maxWidth="md" title={`Pagar fatura de ${monthLabel}`}>
       <div className="space-y-4 text-sm">
+        {serverError && (
+          <div role="alert" className="rounded-xl border border-danger/30 bg-danger-soft p-3 text-sm text-danger-strong">
+            <p className="font-medium">{serverError}</p>
+            {selectedBankAccountId && (
+              <Link href={route("bancos.index")} className="mt-1 inline-block py-1 underline underline-offset-2">
+                Ver minhas contas
+              </Link>
+            )}
+          </div>
+        )}
         <ModeToggle mode={mode} onChange={setMode} />
 
         {mode === "full" && (

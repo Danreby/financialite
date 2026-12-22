@@ -27,6 +27,7 @@ use App\Services\NotificationService;
 use DomainException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -68,8 +69,13 @@ class TransacaoController extends Controller
         }
     }
 
-    public function index(Request $request): JsonResponse|Response
+    public function index(Request $request): JsonResponse|Response|RedirectResponse
     {
+        // A página mudou para /fatura; /transacoes continua respondendo o JSON.
+        if ($request->routeIs('transacoes.index') && ! $request->wantsJson()) {
+            return redirect()->route('fatura.index', $request->query(), 301);
+        }
+
         $this->authorize('viewAny', Transacao::class);
 
         $user = $request->user();

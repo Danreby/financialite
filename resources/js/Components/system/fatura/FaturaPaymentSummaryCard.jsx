@@ -26,7 +26,8 @@ function StatBox({ label, value, variant = 'default' }) {
 }
 
 export default function FaturaPaymentSummaryCard({
-	monthLabel,
+	dueDay = null,
+	closingDay = null,
 	totalSpent = 0,
 	totalPending,
 	totalPaid = 0,
@@ -79,7 +80,7 @@ export default function FaturaPaymentSummaryCard({
 
 				{isPartiallyPaid && !isPaid && !hasRemainingPostPayment && (
 					<span className="rounded-full bg-warning-soft px-2.5 py-1 text-xs font-semibold text-warning-strong">
-						Parcial
+						Paga em parte
 					</span>
 				)}
 			</div>
@@ -150,6 +151,17 @@ export default function FaturaPaymentSummaryCard({
 						/>
 					</div>
 
+					{(dueDay || closingDay) && (
+						<dl className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-content-muted">
+							{closingDay && (
+								<div className="flex gap-1.5"><dt>Fecha</dt><dd className="font-semibold text-content-primary">todo dia {closingDay}</dd></div>
+							)}
+							{dueDay && (
+								<div className="flex gap-1.5"><dt>Vence</dt><dd className="font-semibold text-content-primary">todo dia {dueDay}</dd></div>
+							)}
+						</dl>
+					)}
+
 					{hasRemainingPostPayment && (
 						<div className="flex items-start gap-2 rounded-xl bg-warning-soft border border-warning/30 px-3 py-2.5">
 							<AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-warning-strong" />
@@ -160,14 +172,14 @@ export default function FaturaPaymentSummaryCard({
 						</div>
 					)}
 
-					{(!isPaid || hasRemainingPostPayment) && (
+					{totalSpent > 0 && (!isPaid || hasRemainingPostPayment) && (
 						<div className="flex flex-col xs:flex-row gap-2 pt-0.5">
 							<PrimaryButton
 								type="button"
 								onClick={onPayFull}
 								className="flex-1 justify-center rounded-full px-4 py-2 text-xs font-semibold"
 							>
-								{isPartiallyPaid || hasRemainingPostPayment ? 'Pagar restante' : 'Pagar tudo'}
+								{isPartiallyPaid || hasRemainingPostPayment ? 'Pagar o restante' : 'Pagar fatura'}
 							</PrimaryButton>
 							<SecondaryButton
 								type="button"

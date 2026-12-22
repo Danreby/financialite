@@ -26,8 +26,19 @@ export default function FaturaMonthDropdownGrid({ months = [], value, onChange }
       }
     }
 
+    const handleEscape = (event) => {
+      if (event.key === 'Escape') {
+        setOpen(false)
+        buttonRef.current?.focus()
+      }
+    }
+
     document.addEventListener('mousedown', handleClickOutside)
-    return () => document.removeEventListener('mousedown', handleClickOutside)
+    document.addEventListener('keydown', handleEscape)
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside)
+      document.removeEventListener('keydown', handleEscape)
+    }
   }, [open])
 
   if (!months || months.length === 0) return null
@@ -40,15 +51,18 @@ export default function FaturaMonthDropdownGrid({ months = [], value, onChange }
   }
 
   return (
-    <div className="relative inline-block text-left">
+    <div className="relative text-left">
       <button
         type="button"
         ref={buttonRef}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        aria-label={`Mês: ${selected?.month_label ?? 'nenhum'}`}
         onClick={() => setOpen((prev) => !prev)}
-				className="inline-flex items-center gap-2 rounded-lg border border-line bg-surface-raised px-2.5 py-1.5 text-xs lg:text-xs 2xl:text-xs shadow-sm themed-focus text-content-primary"
+				className="inline-flex h-10 w-full items-center justify-between gap-2 rounded-chip border border-line bg-surface-sunken px-3 text-sm text-content-primary sm:w-auto"
      >
         <span className="inline-flex flex-col text-left">
-					<span className="text-xs lg:text-xs 2xl:text-xs font-medium text-content-primary">
+					<span className="text-sm font-medium text-content-primary">
             {selected ? selected.month_label : 'Selecione um mês'}
             {selected && selected.is_paid ? ' (paga)' : ''}
           </span>
@@ -82,12 +96,12 @@ export default function FaturaMonthDropdownGrid({ months = [], value, onChange }
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 mr-2">
               {months.map((month) => {
                 const isSelected = month.month_key === (selected && selected.month_key)
-                const isPaid = month.is_paid
 
                 return (
                   <button
                     key={month.month_key}
                     type="button"
+                    aria-pressed={isSelected}
                     onClick={() => handleSelect(month.month_key)}
                     className={classNames(
                       'flex flex-col items-start rounded-xl border px-2.5 py-2 text-left transition-colors themed-item-hover',
@@ -99,16 +113,6 @@ export default function FaturaMonthDropdownGrid({ months = [], value, onChange }
 								<span className="text-sm 2xl:text-sm font-medium text-content-primary leading-tight">
                       {month.month_label}
                     </span>
-                    {/* <span
-                      className={classNames(
-                        'mt-1 inline-flex items-center rounded-full px-1.5 py-0.5 text-xs font-semibold',
-                        isPaid
-                          ? 'bg-success-soft text-success-strong'
-                          : 'bg-danger-soft text-danger-strong',
-                      )}
-                    >
-                      {isPaid ? 'Paga' : 'Pendente'}
-                    </span> */}
                   </button>
                 )
               })}

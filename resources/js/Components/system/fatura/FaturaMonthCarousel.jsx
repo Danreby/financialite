@@ -3,44 +3,15 @@ import { motion, AnimatePresence } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import SecondaryButton from "@/Components/common/buttons/SecondaryButton";
 import { formatCurrency } from "@/Lib/formatters";
+import { monthLabel } from "@/Lib/months";
 
 export default function FaturaMonthCarousel({
   months = [],
-  total_spent,
-  total_paid = 0,
   selectedMonthKey,
   onChangeMonth,
 }) {
-  if (!months || months.length === 0) return null;
-
-  const formatMonthLabel = (monthKey, fallbackLabel) => {
-    if (!monthKey || typeof monthKey !== "string") {
-      return fallbackLabel || monthKey || "";
-    }
-
-    const [yearStr, monthStr] = monthKey.split("-");
-    const year = parseInt(yearStr, 10);
-    const month = parseInt(monthStr, 10);
-
-    if (!year || !month) {
-      return fallbackLabel || monthKey;
-    }
-
-    try {
-      const date = new Date(year, month - 1, 1);
-      return new Intl.DateTimeFormat("pt-BR", {
-        month: "long",
-        year: "numeric",
-      }).format(date);
-    } catch (e) {
-      return fallbackLabel || monthKey;
-    }
-  };
-
-  const capitalizeFirst = (text) => {
-    if (!text || typeof text !== "string") return text;
-    return text.charAt(0).toUpperCase() + text.slice(1);
-  };
+  const [direction, setDirection] = useState(0);
+  if (months.length === 0) return null;
 
   const currentIndex = months.findIndex((m) => m.month_key === selectedMonthKey);
   const effectiveIndex = currentIndex === -1 ? 0 : currentIndex;
@@ -52,16 +23,14 @@ export default function FaturaMonthCarousel({
   const isPaid = current?.is_paid;
   const isPartiallyPaid = current?.is_partially_paid;
   const hasRemainingPostPayment = current?.has_remaining_post_payment ?? false;
-  const currentTotalPaid = current?.total_paid ?? total_paid ?? 0;
-  const currentTotalSpent = current?.total_spent ?? total_spent ?? 0;
+  const currentTotalPaid = current?.total_paid ?? 0;
+  const currentTotalSpent = current?.total_spent ?? 0;
 
   const partialProgressPercent =
     currentTotalSpent > 0 ? Math.round(Math.min(currentTotalPaid / currentTotalSpent, 1) * 100) : 0;
 
   const canPrev = !!prev;
   const canNext = !!next;
-
-  const [direction, setDirection] = useState(0);
 
   const handlePrev = () => {
     if (!canPrev) return;
@@ -104,7 +73,7 @@ export default function FaturaMonthCarousel({
             onClick={handlePrev}
             className="rounded-full px-3 py-1 text-xs font-medium text-content-muted hover:bg-surface-sunken border-none shadow-none"
           >
-            {formatMonthLabel(prev.month_key, prev.month_label)}
+            {monthLabel(prev.month_key)}
           </SecondaryButton>
         )}
       </div>
@@ -113,7 +82,7 @@ export default function FaturaMonthCarousel({
         <button
           onClick={handlePrev}
           disabled={!canPrev}
-          className={`sm:hidden p-2 rounded-full transition-colors ${
+          className={`sm:hidden p-3 rounded-full transition-colors ${
             canPrev
               ? 'text-content-secondary hover:bg-surface-sunken'
               : 'text-content-muted cursor-not-allowed'
@@ -152,7 +121,7 @@ export default function FaturaMonthCarousel({
                 {partialProgressPercent}% pago
               </span>
             ) : (
-              <div />
+              <span className="text-sm font-medium text-content-muted">Em aberto</span>
             )}
             <span
 					className={`mt-1 text-lg sm:text-xl md:text-2xl lg:text-3xl 2xl:text-3xl font-bold tracking-tight ${
@@ -165,7 +134,7 @@ export default function FaturaMonthCarousel({
                   : "text-content-primary"
               }`}
             >
-				  {capitalizeFirst(formatMonthLabel(current.month_key, current.month_label))}
+				  {monthLabel(current.month_key)}
             </span>
             <span className={`font-semibold text-xl sm:text-2xl lg:text-3xl 2xl:text-3xl ${
               isPaid
@@ -183,11 +152,7 @@ export default function FaturaMonthCarousel({
               <div className="mt-2 w-full max-w-[120px]">
                 <div className="h-1 w-full rounded-full bg-surface-sunken overflow-hidden">
                   <div
-                    className={`h-full rounded-full transition-all duration-500 ${
-                      hasRemainingPostPayment
-                        ? 'bg-warning'
-                        : 'bg-warning'
-                    }`}
+                    className="h-full rounded-full bg-warning transition-all duration-500"
                     style={{ width: `${partialProgressPercent}%` }}
                   />
                 </div>
@@ -199,7 +164,7 @@ export default function FaturaMonthCarousel({
         <button
           onClick={handleNext}
           disabled={!canNext}
-          className={`sm:hidden p-2 rounded-full transition-colors ${
+          className={`sm:hidden p-3 rounded-full transition-colors ${
             canNext
               ? 'text-content-secondary hover:bg-surface-sunken'
               : 'text-content-muted cursor-not-allowed'
@@ -217,7 +182,7 @@ export default function FaturaMonthCarousel({
             onClick={handleNext}
 					className="rounded-full px-3 py-1 text-xs 2xl:text-sm font-medium text-content-muted hover:bg-surface-sunken border-none shadow-none"
           >
-						{formatMonthLabel(next.month_key, next.month_label)}
+						{monthLabel(next.month_key)}
           </SecondaryButton>
         )}
       </div>

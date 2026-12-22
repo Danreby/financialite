@@ -39,7 +39,7 @@ export const NAV_GROUPS = [
     label: 'Movimentações',
     items: [
       { route: 'transactions.index', label: 'Todas as transações', icon: ArrowLeftRight, keywords: 'gastos entradas despesas' },
-      { route: 'transacoes.index', label: 'Fatura do cartão', icon: ReceiptText, keywords: 'fatura cartão' },
+      { route: 'fatura.index', label: 'Fatura do cartão', icon: ReceiptText, keywords: 'fatura cartão' },
       { route: 'parcelamentos.index', label: 'Parcelamentos', icon: Layers, keywords: 'parcelas' },
       { route: 'extrato.index', label: 'Extrato', icon: ScrollText, keywords: 'saldo conta' },
     ],

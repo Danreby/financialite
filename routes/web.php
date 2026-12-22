@@ -48,7 +48,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
             ->name('faturas.export.pending');
     });
 
-    Route::get('/accounts', [CardController::class, 'accounts'])->name('accounts.index');
+    Route::get('/fatura', [TransacaoController::class, 'index'])->name('fatura.index');
+
+    Route::get('/cartoes', [CardController::class, 'accounts'])->name('accounts.index');
+    // Endereço antigo, que pode estar nos favoritos de alguém.
+    Route::permanentRedirect('/accounts', '/cartoes');
     Route::get('/categorias', [CategoryController::class, 'page'])->name('categorias.index');
     Route::get('/parcelamentos', [TransacaoController::class, 'installments'])->name('parcelamentos.index');
     Route::get('/transactions', [TransacaoController::class, 'transactionsList'])->name('transactions.index');

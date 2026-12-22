@@ -76,7 +76,7 @@ class EnumCastsTest extends TestCase
         $this->assertSame('debit', $bar['type']);
         $this->assertSame('paid', $bar['status']);
 
-        $page = $this->actingAs($this->user)->get('/transacoes')->assertOk()->viewData('page');
+        $page = $this->actingAs($this->user)->get('/fatura')->assertOk()->viewData('page');
         $november = collect($page['props']['monthlyGroups'])->firstWhere('month_key', '2026-11');
         $item = collect($november['items'])->firstWhere('title', 'Farmacia');
 
