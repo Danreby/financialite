@@ -1,3 +1,4 @@
+import { toISODate } from '@/Lib/dates'
 import React, { useState, useCallback } from "react";
 import axios from "axios";
 import { toast } from "react-toastify";
@@ -15,7 +16,7 @@ export default function BillPaymentForm({
   bill = null,
 }) {
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const today = new Date().toISOString().split("T")[0];
+  const today = toISODate();
   const [paidDate, setPaidDate] = useState(today);
 
   const handlePaidDateChange = useCallback((date) => {

@@ -1,3 +1,4 @@
+import { toISODate } from '@/Lib/dates'
 import React, { useState, useCallback } from 'react'
 import Modal from '@/Components/common/Modal'
 import PrimaryButton from '@/Components/common/buttons/PrimaryButton'
@@ -16,7 +17,7 @@ const AVULSA_TYPES = [
 ]
 
 function today() {
-  return new Date().toISOString().slice(0, 10)
+  return toISODate()
 }
 
 export default function QuickIncomeForm({

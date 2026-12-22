@@ -1,3 +1,4 @@
+import { currentMonthKey } from '@/Lib/months'
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { toast } from "react-toastify";
@@ -241,7 +242,7 @@ export default function BudgetForm({
     setIsSubmitting(true);
 
     try {
-      const monthYear = budget?.month_year || new Date().toISOString().slice(0, 7);
+      const monthYear = budget?.month_year || currentMonthKey();
 
       const payload = {
         monthly_limit: parseFloat(monthlyLimitNum),

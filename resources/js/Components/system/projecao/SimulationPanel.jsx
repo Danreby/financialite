@@ -1,9 +1,10 @@
+import { currentMonthKey } from '@/Lib/months'
 import React, { useState, useRef } from 'react';
 import { useDecimalInput, useNumericInput } from '@/Hooks/useNumericInput';
 import { formatCurrencyBRL } from '@/Lib/formatters';
 import { getIconEmoji } from '@/Utils/categoryIcons';
 
-const CURRENT_MONTH = () => new Date().toISOString().slice(0, 7);
+const CURRENT_MONTH = () => currentMonthKey();
 
 const initialForm = () => ({
     title: '',

@@ -1,3 +1,4 @@
+import { toISODate } from '@/Lib/dates'
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { toast } from "react-toastify";
@@ -77,7 +78,7 @@ export default function EditTransactionModal({
     setPaidDate(
       transaction.paid_date
         ? transaction.paid_date.slice(0, 10)
-        : new Date().toISOString().slice(0, 10)
+        : toISODate()
     );
   }, [transaction]);
 
@@ -121,7 +122,7 @@ export default function EditTransactionModal({
 
       if (status === "paid") {
         payload.status = "paid";
-        payload.paid_date = paidDate || new Date().toISOString().slice(0, 10);
+        payload.paid_date = paidDate || toISODate();
       } else {
         payload.status = "unpaid";
         payload.paid_date = null;
@@ -286,7 +287,7 @@ export default function EditTransactionModal({
                 setStatus((prev) => {
                   const next = prev === "paid" ? "unpaid" : "paid";
                   if (next === "paid" && !paidDate) {
-                    setPaidDate(new Date().toISOString().slice(0, 10));
+                    setPaidDate(toISODate());
                   }
                   return next;
                 });

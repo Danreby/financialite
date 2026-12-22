@@ -1,3 +1,4 @@
+import { toISODate } from '@/Lib/dates'
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { toast } from "react-toastify";
@@ -86,7 +87,7 @@ export default function BillForm({
         amount: amount,
         recurrence_type: recurrenceType,
         due_day: parseInt(dueDay),
-        start_date: new Date().toISOString().split('T')[0],
+        start_date: toISODate(),
         color: selectedColor,
         icon: selectedIcon,
         status: 'active',
