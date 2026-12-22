@@ -75,24 +75,19 @@ export default function TransactionRow({ transaction, onEdit, onDelete, onShowDe
       tabIndex={onShowDetails ? 0 : undefined}
     >
       <div
-        className={`hidden sm:flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl ${
+        className={`flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl ${
           isCredit
             ? "bg-theme-accent-soft text-theme-accent"
-            : "bg-danger-soft text-danger-strong"
+            : "bg-surface-sunken text-content-secondary"
         }`}
       >
         {isCredit ? <CreditCard className="h-4 w-4" /> : <ArrowDownLeft className="h-4 w-4" />}
       </div>
 
-      <div
-        className={`sm:hidden absolute left-0 top-2 bottom-2 w-1 rounded-r-full ${
-          isCredit ? "bg-theme-accent" : "bg-danger"
-        }`}
-      />
 
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-          <p className="text-sm font-medium text-content-primary truncate max-w-[200px] sm:max-w-none">
+          <p className="text-sm font-medium text-content-primary truncate max-w-full">
             {title}
           </p>
           <StatusBadge status={status} />
@@ -138,13 +133,9 @@ export default function TransactionRow({ transaction, onEdit, onDelete, onShowDe
 
       <div className="flex flex-col items-end gap-0.5 flex-shrink-0 ml-1">
         <span
-          className={`text-sm font-bold tabular-nums ${
-            isCredit
-              ? "text-theme-accent"
-              : "text-danger-strong"
-          }`}
+          className="text-sm font-semibold tabular-nums text-content-primary"
         >
-          {isCredit ? "" : "-"}{formatCurrency(amount)}
+          {formatCurrency(amount)}
         </span>
         <span className="text-xs text-content-muted tabular-nums">
           {formatDate(created_at)}
