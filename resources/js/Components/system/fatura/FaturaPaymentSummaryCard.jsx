@@ -97,7 +97,7 @@ export default function FaturaPaymentSummaryCard({
 							Total
 						</span>
 						<span
-							className={`text-base sm:text-[17px] font-bold leading-tight ${
+							className={`text-base sm:text-base font-bold leading-tight ${
 								isPaid
 									? 'text-success-strong'
 									: 'text-content-primary'
@@ -121,7 +121,7 @@ export default function FaturaPaymentSummaryCard({
 					<div>
 						<div className="h-2 w-full rounded-full bg-surface-sunken overflow-hidden">
 							<div
-								className={`h-full rounded-full transition-all duration-700 ease-out ${
+								className={`h-full rounded-full transition-[width] duration-700 ease-out ${
 									isPaid
 										? 'bg-success'
 										: hasPayments

@@ -11,7 +11,7 @@ export default function FaturaImportFileInput({ isLoading, fileName, onChange })
       </label>
       <div
         onClick={() => !isLoading && inputRef.current?.click()}
-        className={`relative flex flex-col items-center justify-center gap-2.5 rounded-xl border-2 border-dashed p-8 text-center transition-all ${
+        className={`relative flex flex-col items-center justify-center gap-2.5 rounded-xl border-2 border-dashed p-8 text-center transition ${
           isLoading
             ? 'border-line bg-surface-sunken cursor-not-allowed opacity-60'
             : fileName

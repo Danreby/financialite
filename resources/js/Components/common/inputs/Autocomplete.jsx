@@ -9,7 +9,7 @@ export default function Autocomplete({
   value = '',
   onChange,
   onSelect,
-  placeholder = 'Pesquisar...',
+  placeholder = 'Pesquisar…',
   labelKey = 'label',
   valueKey = 'value',
   name,

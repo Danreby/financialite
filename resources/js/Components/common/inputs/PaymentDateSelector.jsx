@@ -80,7 +80,7 @@ export default function PaymentDateSelector({
               onClick={() => handlePreset(preset)}
               className={`
                 ${btnBase}
-                rounded-lg font-medium transition-all duration-150
+                rounded-lg font-medium transition duration-150
  focus:outline-none focus:ring-2 themed-ring focus:ring-offset-1
                 ${
                   isActive || (preset.key === 'custom' && showCustom)

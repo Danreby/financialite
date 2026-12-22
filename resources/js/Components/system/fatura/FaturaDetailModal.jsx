@@ -241,6 +241,7 @@ export default function FaturaDetailModal({
           onClick={handleCancelEdit}
           disabled={isSubmitting}
           title="Cancelar edição"
+          aria-label="Cancelar edição"
           className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-content-secondary border border-line hover:bg-surface-sunken transition-colors disabled:opacity-50"
         >
           <RotateCcw className="w-3 h-3 flex-shrink-0" />
@@ -251,6 +252,7 @@ export default function FaturaDetailModal({
           onClick={handleSave}
           disabled={isSubmitting}
           title="Salvar alterações"
+          aria-label="Salvar alterações"
           className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold bg-theme-accent text-white hover:opacity-90 transition-opacity disabled:opacity-60 shadow-sm"
         >
           {isSubmitting ? (
@@ -270,6 +272,7 @@ export default function FaturaDetailModal({
         onClick={() => setIsConfirmingDelete(true)}
         title="Remover transação"
         aria-label="Remover transação"
+        aria-label="Remover transação"
         className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-content-secondary border border-line hover:text-danger-strong hover:border-danger/30 hover:bg-danger-soft transition-colors"
       >
         <Trash2 className="w-3 h-3 flex-shrink-0" />
@@ -278,6 +281,7 @@ export default function FaturaDetailModal({
         type="button"
         onClick={handleStartEdit}
         title="Editar transação"
+        aria-label="Editar transação"
         aria-label="Editar transação"
         className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-content-secondary border border-line hover:bg-surface-sunken transition-colors"
       >
@@ -318,7 +322,7 @@ export default function FaturaDetailModal({
             />
 
             <div className="relative px-3">
-              {/* <span className="pointer-events-none absolute left-3 top-1.5 select-none text-[0.7rem] font-medium text-content-muted">
+              {/* <span className="pointer-events-none absolute left-3 top-1.5 select-none text-[11px] font-medium text-content-muted">
                 Tipo
               </span> */}
               <div className="flex gap-2">

@@ -64,13 +64,14 @@ const AnexoItem = React.forwardRef(({
                 )}
             </div>
 
-            <div className="flex items-center gap-0.5 sm:gap-1 opacity-100 sm:opacity-0 group-hover:opacity-100 transition-opacity">
+            <div className="flex items-center gap-0.5 sm:gap-1 opacity-100 sm:opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
                 {canPreview && (
                     <button
                         type="button"
                         onClick={() => onPreview?.(anexo)}
                         className="p-1.5 sm:p-2 text-content-muted hover:text-info-strong rounded-md sm:rounded-lg hover:bg-info-soft transition-colors"
                         title="Visualizar"
+                        aria-label="Visualizar"
                     >
                         <EyeIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                     </button>
@@ -81,6 +82,7 @@ const AnexoItem = React.forwardRef(({
                     onClick={() => onDownload?.(anexo)}
                     className="p-1.5 sm:p-2 text-content-muted hover:text-success-strong rounded-md sm:rounded-lg hover:bg-success-soft transition-colors"
                     title="Baixar"
+                    aria-label="Baixar"
                 >
                     <DownloadIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                 </button>
@@ -91,6 +93,7 @@ const AnexoItem = React.forwardRef(({
                     disabled={deleting}
                     className="p-1.5 sm:p-2 text-content-muted hover:text-danger-strong rounded-md sm:rounded-lg hover:bg-danger-soft transition-colors disabled:opacity-50"
                     title="Remover"
+                    aria-label="Remover"
                 >
                     {deleting ? (
                         <LoadingSpinner className="w-3.5 h-3.5 sm:w-4 sm:h-4" />

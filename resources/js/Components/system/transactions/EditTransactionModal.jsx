@@ -364,7 +364,7 @@ export default function EditTransactionModal({
             Cancelar
           </SecondaryButton>
           <PrimaryButton type="submit" disabled={isSubmitting}>
-            {isSubmitting ? "Salvando..." : "Salvar"}
+            {isSubmitting ? "Salvando…" : "Salvar"}
           </PrimaryButton>
         </div>
       </form>

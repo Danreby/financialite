@@ -389,82 +389,13 @@
 		padding: calc(0.125rem - 1px) calc(0.5rem - 1px); /* mesma altura das outras pílulas */
 	}
 
-	.themed-focus,
-	.themed-select {
+	.themed-focus {
 		@apply focus:outline-none;
 
 		&:focus {
 			border-color: rgb(var(--accent));
 			--tw-ring-color: rgb(var(--accent-ring));
 			box-shadow: var(--tw-ring-inset, ) 0 0 0 calc(1px + var(--tw-ring-offset-width, 0px)) var(--tw-ring-color);
-		}
-	}
-
-	/*
-	 * Cards. As páginas ainda trazem `rounded-2xl`, `shadow-md` e fundos
-	 * escuros fixos junto da classe; o !important garante a direção nova até
-	 * cada página ser refeita (aí essas utilidades saem e o !important também).
-	 */
-	.themed-card,
-	.themed-card-hover {
-		position: relative;
-		overflow: hidden;
-		background-color: rgb(var(--surface-raised)) !important;
-		background-image: var(--card-highlight) !important;
-		border: 1px solid var(--card-border);
-		border-radius: var(--radius-card) !important;
-		box-shadow: var(--shadow-card) !important;
-		transition: border-color 150ms ease, box-shadow 150ms ease;
-
-		& > * {
-			position: relative;
-			z-index: 2;
-		}
-	}
-
-	.themed-card-hover:hover {
-		border-color: rgb(var(--line-strong));
-		box-shadow: var(--shadow-pop) !important;
-	}
-
-	.themed-stat-card {
-		@apply p-4;
-		background-color: rgb(var(--surface-raised));
-		background-image: var(--card-highlight);
-		border: 1px solid var(--card-border);
-		border-radius: var(--radius-card);
-		box-shadow: var(--shadow-card);
-		transition: border-color 150ms ease;
-
-		&:hover {
-			border-color: rgb(var(--line-strong));
-		}
-	}
-
-	.themed-strip {
-		@apply border;
-		background-color: rgb(var(--surface-raised));
-		background-image: var(--card-highlight);
-		border-color: var(--card-border);
-		border-radius: var(--radius-card) !important;
-		box-shadow: var(--shadow-card);
-	}
-
-	.themed-input {
-		@apply border transition-colors duration-150;
-		background-color: rgb(var(--surface-raised));
-		border-color: rgb(var(--line-strong));
-		color: rgb(var(--content-primary));
-
-		&:hover {
-			border-color: rgb(var(--content-subtle));
-		}
-
-		&:focus {
-			outline: none;
-			border-color: rgb(var(--accent));
-			--tw-ring-color: rgb(var(--accent-ring));
-			box-shadow: 0 0 0 3px rgb(var(--accent) / 0.18);
 		}
 	}
 
@@ -630,85 +561,9 @@
 		width: 100%;
 	}
 
-	/* Botões */
-	.themed-button-primary {
-		@apply inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-semibold transition-colors duration-150;
-		border-radius: 8px;
-		background-color: rgb(var(--accent));
-		color: rgb(var(--on-accent));
-		border: 1px solid rgb(var(--accent));
-		box-shadow: 0 1px 2px rgb(15 23 42 / 0.08);
-
-		&:hover {
-			background-color: rgb(var(--accent-hover));
-			border-color: rgb(var(--accent-hover));
-		}
-
-		&:disabled {
-			opacity: 0.6;
-			cursor: not-allowed;
-		}
-	}
-
-	.themed-button-secondary {
-		@apply inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium transition-colors duration-150;
-		border-radius: 8px;
-		background-color: rgb(var(--surface-raised));
-		color: rgb(var(--content-primary));
-		border: 1px solid rgb(var(--line));
-
-		&:hover {
-			background-color: rgb(var(--surface-sunken));
-			border-color: rgb(var(--line-strong));
-		}
-
-		&:disabled {
-			opacity: 0.6;
-			cursor: not-allowed;
-		}
-	}
-
-	.themed-outline-btn {
-		border-color: rgb(var(--accent));
-		color: rgb(var(--accent-text));
-
-		&:hover {
-			background-color: rgb(var(--accent-soft));
-		}
-	}
-
-	.themed-topbar-btn {
-		background-color: rgb(var(--surface-raised));
-		border-color: rgb(var(--line));
-		color: rgb(var(--content-secondary));
-		box-shadow: none;
-		transition: background-color 150ms ease, border-color 150ms ease;
-
-		&:hover {
-			background-color: rgb(var(--surface-sunken));
-			border-color: rgb(var(--line-strong));
-		}
-
-		& svg {
-			color: currentColor;
-		}
-
-		&:focus-visible {
-			outline: 2px solid rgb(var(--accent-ring));
-			outline-offset: 2px;
-		}
-	}
-
 	/* Estados selecionados e destaque da paleta */
 	.themed-toggle-on {
 		background-color: rgb(var(--accent));
-	}
-
-	.themed-pill-active {
-		background-color: rgb(var(--accent));
-		color: rgb(var(--on-accent));
-		border-color: rgb(var(--accent));
-		font-weight: 600;
 	}
 
 	.themed-sort-active {
@@ -736,69 +591,13 @@
 		background-color: rgb(var(--accent-soft));
 	}
 
-	.themed-highlight-box {
-		background-color: rgb(var(--accent-soft));
-		border: 1px solid rgb(var(--accent) / 0.2);
-	}
-
 	.themed-item-hover:hover {
 		border-color: rgb(var(--accent) / 0.5);
 		background-color: rgb(var(--accent) / 0.06);
 	}
 
-	.themed-unread-border {
-		border-color: rgb(var(--accent) / 0.3);
-	}
-
-	.themed-carousel-unpaid {
-		--tw-gradient-from: rgb(var(--accent-soft));
-		--tw-gradient-via: rgb(var(--surface-raised));
-		--tw-gradient-to: rgb(var(--surface-raised));
-	}
-
-	.themed-section-highlight {
-		background: rgb(var(--accent-soft));
-		border: 1px solid rgb(var(--accent) / 0.15);
-	}
-
-	.themed-amount,
-	.themed-text-accent {
+	.themed-amount {
 		color: rgb(var(--accent-text));
-	}
-
-	.themed-text-primary {
-		color: rgb(var(--accent-text));
-	}
-
-	.themed-badge {
-		@apply inline-flex items-center px-2 py-0.5 text-xs font-medium;
-		border-radius: 9999px;
-		background-color: rgb(var(--accent-soft));
-		color: rgb(var(--accent-text));
-	}
-
-	.themed-card-title {
-		@apply inline-block text-sm font-semibold;
-		color: rgb(var(--content-primary));
-	}
-
-	.themed-divider {
-		border-color: rgb(var(--line));
-	}
-
-	.themed-icon-box {
-		@apply h-10 w-10 rounded-lg flex items-center justify-center;
-		background-color: rgb(var(--accent));
-		color: rgb(var(--on-accent));
-	}
-
-	.themed-icon-wrapper {
-		background-color: rgb(var(--accent-soft));
-		--tw-ring-color: transparent;
-
-		& svg {
-			color: rgb(var(--accent-text));
-		}
 	}
 
 	/* Navegação lateral */
@@ -848,31 +647,6 @@
 			background-color: rgb(var(--accent) / 0.1);
 			color: rgb(var(--accent-text));
 		}
-	}
-
-	/* Modais */
-	.themed-modal-panel {
-		background-color: rgb(var(--surface-raised));
-		border-color: var(--card-border);
-	}
-
-	.themed-modal-header {
-		background-color: rgb(var(--surface-raised));
-		border-bottom-color: rgb(var(--line));
-	}
-
-	/* Progresso */
-	.themed-progress-track {
-		@apply relative h-full w-full overflow-hidden rounded-full;
-		background-color: rgb(var(--surface-sunken));
-	}
-
-	.themed-progress-fill {
-		@apply absolute inset-y-0 left-0 h-full w-full rounded-full;
-		transform-origin: left;
-		transform: scaleX(var(--fill, 0));
-		background-color: var(--fill-color, rgb(var(--accent)));
-		transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
 	}
 }
 
@@ -962,8 +736,12 @@
 	}
 }
 
+/*
+ * A barra do toast fica de fora: a react-toastify fecha o aviso no fim dessa
+ * animação, e zerar a duração faria o aviso (e o "Desfazer") sumir na hora.
+ */
 @media (prefers-reduced-motion: reduce) {
-	*,
+	*:not(.Toastify__progress-bar),
 	*::before,
 	*::after {
 		animation-duration: 0.001ms !important;
