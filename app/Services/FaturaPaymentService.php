@@ -88,7 +88,7 @@ class FaturaPaymentService
                     BankLedgerEntry::TYPE_INVOICE_PAYMENT,
                     -$totalCents,
                     $paid,
-                    "Pagamento de fatura ({$monthKey})"
+                    $this->fullPaymentDescription($monthKey)
                 );
                 $bankAccount->balance = $lockedAccount->balance;
             }
@@ -99,7 +99,7 @@ class FaturaPaymentService
                 FaturaPaymentEvent::TYPE_PAYMENT,
                 null,
                 $ledgerEntry,
-                "Pagamento de fatura ({$monthKey})"
+                $this->fullPaymentDescription($monthKey)
             );
 
             $paid->paid_at = now();
@@ -202,11 +202,12 @@ class FaturaPaymentService
      * Totais do mês em centavos, sobre todos os itens que caem nele (pagos ou não).
      * "due" é o valor da fatura do mês; "settled" é a parte dos itens já marcados
      * como pagos (status da transação ou da parcela do mês). Recorrentes não são
-     * marcados como pagos pelo pagamento da fatura, então só entram em "due".
+     * marcados pelo pagamento da fatura: contam como quitados se já existiam no
+     * último pagamento total do mês ($lastFullPaymentAt).
      *
      * @return array{due: int, settled: int}
      */
-    private function monthTotalsCents(Collection $transacoes, Carbon $targetMonth, string $monthKey): array
+    private function monthTotalsCents(Collection $transacoes, Carbon $targetMonth, string $monthKey, ?Carbon $lastFullPaymentAt = null): array
     {
         $due = 0;
         $settled = 0;
@@ -220,7 +221,7 @@ class FaturaPaymentService
             $amountCents = $transacao->getInstallmentAmountCents($installmentNumber);
             $due += $amountCents;
 
-            if ($this->isSettledForMonth($transacao, $monthKey, $installmentNumber)) {
+            if ($this->isSettledForMonth($transacao, $monthKey, $installmentNumber, $lastFullPaymentAt)) {
                 $settled += $amountCents;
             }
         }
@@ -235,20 +236,20 @@ class FaturaPaymentService
      */
     private function outstandingCents(Collection $transacoes, Carbon $targetMonth, string $monthKey, ?Fatura $fatura): int
     {
-        $totals = $this->monthTotalsCents($transacoes, $targetMonth, $monthKey);
+        $totals = $this->monthTotalsCents($transacoes, $targetMonth, $monthKey, $this->lastFullPaymentAt($fatura, $monthKey));
         $paidCents = $this->toCents($fatura?->total_paid ?? 0);
 
         return max(0, $totals['due'] - max($paidCents, $totals['settled']));
     }
 
-    private function isSettledForMonth(Transacao $transacao, string $monthKey, ?int $installmentNumber): bool
+    private function isSettledForMonth(Transacao $transacao, string $monthKey, ?int $installmentNumber, ?Carbon $lastFullPaymentAt): bool
     {
         if ($transacao->status === TransacaoStatus::Paid) {
             return true;
         }
 
         if ($transacao->is_recurring) {
-            return false;
+            return $lastFullPaymentAt !== null && $transacao->created_at?->lte($lastFullPaymentAt) === true;
         }
 
         if ($installmentNumber === null) {
@@ -263,6 +264,26 @@ class FaturaPaymentService
         }
 
         return (int) ($transacao->current_installment ?? 0) >= $installmentNumber;
+    }
+
+    /** Quando a fatura foi paga por inteiro pela última vez; pagamento parcial não conta. */
+    private function lastFullPaymentAt(?Fatura $fatura, string $monthKey): ?Carbon
+    {
+        if (! $fatura?->exists) {
+            return null;
+        }
+
+        $paidAt = FaturaPaymentEvent::forFatura($fatura->id)
+            ->where('type', FaturaPaymentEvent::TYPE_PAYMENT)
+            ->where('description', $this->fullPaymentDescription($monthKey))
+            ->max('created_at');
+
+        return $paidAt ? Carbon::parse($paidAt) : null;
+    }
+
+    private function fullPaymentDescription(string $monthKey): string
+    {
+        return "Pagamento de fatura ({$monthKey})";
     }
 
     private function toCents(string|int|float|null $value): int

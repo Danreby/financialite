@@ -220,4 +220,36 @@ class FaturaPaymentTest extends TestCase
         $this->assertEquals(120.0, (float) $this->account->fresh()->balance);
         $this->assertEquals(180.0, (float) Fatura::first()->total_paid);
     }
+
+    public function test_recurring_item_is_not_charged_again_when_month_has_item_paid_outside_the_fatura(): void
+    {
+        $this->fund(500);
+        $this->purchase(480)->update(['status' => 'paid']);
+        $this->purchase(40)->update(['is_recurring' => true]);
+        $this->purchase(100);
+
+        $first = $this->service()->payMonthForUser($this->user, $this->monthKey, $this->cardUser, $this->account);
+        $repeated = $this->service()->payMonthForUser($this->user, $this->monthKey, $this->cardUser, $this->account);
+        $this->purchase(30);
+        $newItem = $this->service()->payMonthForUser($this->user, $this->monthKey, $this->cardUser, $this->account);
+
+        $this->assertEquals([140.0, 0.0, 30.0], [$first, $repeated, $newItem]);
+        $this->assertEquals(330.0, (float) $this->account->fresh()->balance);
+    }
+
+    public function test_recurring_item_added_after_the_payment_is_still_charged(): void
+    {
+        $this->travelTo(now()->startOfMonth()->addHours(10));
+        $this->monthKey = now()->format('Y-m');
+        $this->fund(500);
+        $this->purchase(100);
+        $this->service()->payMonthForUser($this->user, $this->monthKey, $this->cardUser, $this->account);
+
+        $this->travel(5)->minutes();
+        $this->purchase(40)->update(['is_recurring' => true]);
+        $second = $this->service()->payMonthForUser($this->user, $this->monthKey, $this->cardUser, $this->account);
+        $third = $this->service()->payMonthForUser($this->user, $this->monthKey, $this->cardUser, $this->account);
+
+        $this->assertEquals([40.0, 0.0], [$second, $third]);
+    }
 }
