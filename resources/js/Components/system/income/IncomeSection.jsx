@@ -99,12 +99,12 @@ export default function IncomeSection({
     <div className="space-y-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h3 className="text-base font-semibold text-gray-900 dark:text-gray-100">
+          <h3 className="text-base font-semibold text-content-primary">
             Fontes de Renda
           </h3>
-          <p className="text-xs text-gray-500 dark:text-gray-400">
+          <p className="text-xs text-content-muted">
             {activeCount} {activeCount === 1 ? 'ativa' : 'ativas'} · Total mensal:{' '}
-            <span className="font-semibold text-emerald-600 dark:text-emerald-400">
+            <span className="font-semibold text-success-strong">
               {formatCurrencyBRL(totalMonthly)}
             </span>
           </p>
@@ -132,10 +132,10 @@ export default function IncomeSection({
       ) : (
         <div className="flex flex-col items-center justify-center py-8 text-center">
           <span className="text-3xl mb-2">💸</span>
-          <p className="text-sm text-gray-500 dark:text-gray-400">
+          <p className="text-sm text-content-muted">
             Nenhuma renda cadastrada ainda.
           </p>
-          <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">
+          <p className="text-xs text-content-muted mt-1">
             Cadastre seus salários, freelances e outras fontes de renda.
           </p>
         </div>

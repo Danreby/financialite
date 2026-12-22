@@ -92,31 +92,31 @@ export default function IconPicker({ value, onChange, label = 'Ícone', classNam
 
   return (
     <div className={`relative ${className}`}>
-      <label className="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-2">
+      <label className="block text-sm font-medium text-content-secondary mb-2">
         {label}
       </label>
 
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="w-full flex items-center justify-between gap-3 px-4 py-3 rounded-lg border border-gray-300 bg-white shadow-sm hover:bg-gray-50 transition-colors dark:border-gray-700 dark:bg-[#0f0f0f] dark:hover:bg-gray-900/50"
+        className="w-full flex items-center justify-between gap-3 px-4 py-3 rounded-lg border border-line bg-surface-raised shadow-sm hover:bg-surface-sunken transition-colors"
       >
         <div className="flex items-center gap-3">
           {selectedIconData ? (
             <>
               <span className="text-2xl">{selectedIconData.icon}</span>
-              <span className="text-sm text-gray-700 dark:text-gray-300">
+              <span className="text-sm text-content-secondary">
                 {selectedIconData.label}
               </span>
             </>
           ) : (
-            <span className="text-sm text-gray-500 dark:text-gray-400">
+            <span className="text-sm text-content-muted">
               Selecione um ícone
             </span>
           )}
         </div>
         <svg
-          className={`w-5 h-5 text-gray-400 transition-transform ${isOpen ? 'rotate-180' : ''}`}
+          className={`w-5 h-5 text-content-muted transition-transform ${isOpen ? 'rotate-180' : ''}`}
           fill="none"
           stroke="currentColor"
           viewBox="0 0 24 24"
@@ -141,21 +141,21 @@ export default function IconPicker({ value, onChange, label = 'Ícone', classNam
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: -10 }}
               transition={{ duration: 0.2 }}
-              className="absolute left-0 right-0 top-full mt-2 z-50 bg-white rounded-xl shadow-2xl border border-gray-200 overflow-hidden dark:bg-[#0f0f0f] dark:border-gray-800"
+              className="absolute left-0 right-0 top-full mt-2 z-50 bg-surface-raised rounded-xl shadow-2xl border border-line overflow-hidden"
             >
-              <div className="p-4 border-b border-gray-200 dark:border-gray-800">
+              <div className="p-4 border-b border-line">
                 <input
                   type="text"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   placeholder="Buscar ícone..."
-                  className="w-full px-3 py-2 text-sm rounded-lg border border-gray-300 themed-focus dark:bg-gray-900 dark:border-gray-700 dark:text-gray-100"
+                  className="w-full px-3 py-2 text-sm rounded-lg border border-line themed-focus bg-surface-sunken text-content-primary"
                   autoFocus
                 />
               </div>
 
               {!searchTerm && (
-                <div className="flex gap-1 px-4 py-3 overflow-x-auto border-b border-gray-200 dark:border-gray-800 scrollbar-thin">
+                <div className="flex gap-1 px-4 py-3 overflow-x-auto border-b border-line scrollbar-thin">
                   {Object.keys(ICON_CATEGORIES).map((category) => (
                     <button
                       key={category}
@@ -164,7 +164,7 @@ export default function IconPicker({ value, onChange, label = 'Ícone', classNam
                       className={`px-3 py-1.5 text-xs font-medium rounded-md whitespace-nowrap transition-colors ${
                         activeCategory === category
                           ? 'themed-pill-active'
-                          : 'bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700'
+                          : 'bg-surface-sunken text-content-secondary hover:bg-surface-sunken'
                       }`}
                     >
                       {category}
@@ -186,33 +186,33 @@ export default function IconPicker({ value, onChange, label = 'Ícone', classNam
                         className={`flex flex-col items-center justify-center gap-1 p-3 rounded-lg transition-colors ${
                           value === icon.name
                             ? 'bg-theme-accent-light ring-2 ring-theme-accent dark:bg-theme-primary-light'
-                            : 'hover:bg-gray-100 dark:hover:bg-gray-800'
+                            : 'hover:bg-surface-sunken'
                         }`}
                         title={icon.label}
                       >
                         <span className="text-2xl">{icon.icon}</span>
-                        <span className="text-[10px] text-gray-600 dark:text-gray-400 text-center leading-tight">
+                        <span className="text-xs text-content-secondary text-center leading-tight">
                           {icon.label}
                         </span>
                       </motion.button>
                     ))}
                   </div>
                 ) : (
-                  <p className="text-sm text-gray-500 dark:text-gray-400 text-center py-8">
+                  <p className="text-sm text-content-muted text-center py-8">
                     Nenhum ícone encontrado
                   </p>
                 )}
               </div>
 
               {value && (
-                <div className="p-3 border-t border-gray-200 dark:border-gray-800">
+                <div className="p-3 border-t border-line">
                   <button
                     type="button"
                     onClick={() => {
                       onChange(null)
                       setIsOpen(false)
                     }}
-                    className="w-full px-3 py-2 text-sm text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors dark:text-gray-400 dark:hover:text-gray-200 dark:hover:bg-gray-800"
+                    className="w-full px-3 py-2 text-sm text-content-secondary hover:text-content-primary hover:bg-surface-sunken rounded-lg transition-colors"
                   >
                     Limpar seleção
                   </button>

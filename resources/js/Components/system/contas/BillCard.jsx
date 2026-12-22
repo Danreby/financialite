@@ -4,8 +4,8 @@ import { getIconEmoji } from '@/Utils/categoryIcons';
 import { History } from 'lucide-react';
 
 const STATUS_MAP = {
-	active: { label: 'Ativa', color: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400' },
-	inactive: { label: 'Inativa', color: 'bg-gray-100 text-gray-500 dark:bg-gray-800 dark:text-gray-400' },
+	active: { label: 'Ativa', color: 'bg-success-soft text-success-strong' },
+	inactive: { label: 'Inativa', color: 'bg-surface-sunken text-content-muted' },
 };
 
 const RECURRENCE_MAP = {
@@ -25,16 +25,16 @@ export default function BillCard({ bill, onEdit, onPay, onToggle, onDelete, onHi
 			initial={{ opacity: 0, y: 12 }}
 			animate={{ opacity: 1, y: 0 }}
 			exit={{ opacity: 0, scale: 0.95 }}
-			className={`group relative rounded-xl border bg-white shadow-sm transition-all duration-200 hover:shadow-md dark:bg-gray-900/50 ${
+			className={`group relative rounded-xl border bg-surface-raised shadow-sm transition-all duration-200 hover:shadow-md ${
 				bill.status === 'inactive'
-					? 'border-gray-200/50 opacity-60 dark:border-gray-800/50'
+					? 'border-line opacity-60'
 					: dueInfo?.paid
-						? 'border-emerald-200 dark:border-emerald-900/40'
+						? 'border-success/30'
 						: dueInfo?.overdue
-							? 'border-red-200 dark:border-red-900/40'
+							? 'border-danger/30'
 							: dueInfo?.today
-								? 'border-amber-200 dark:border-amber-900/40'
-								: 'border-gray-200/70 hover:border-gray-300 dark:border-gray-800 dark:hover:border-gray-700'
+								? 'border-warning/30'
+								: 'border-line hover:border-line'
 			}`}
 		>
 			<div className="p-3 sm:p-4">
@@ -57,26 +57,26 @@ export default function BillCard({ bill, onEdit, onPay, onToggle, onDelete, onHi
 
 					<div className="flex-1 min-w-0">
 						<div className="flex items-center gap-2 flex-wrap">
-							<h3 className="text-sm sm:text-base font-semibold text-gray-900 dark:text-gray-100 truncate">
+							<h3 className="text-sm sm:text-base font-semibold text-content-primary truncate">
 								{bill.title}
 							</h3>
-							<span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-medium ${statusInfo.color}`}>
+							<span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${statusInfo.color}`}>
 								{statusInfo.label}
 							</span>
 						</div>
 
-						<div className="flex items-center gap-3 mt-1 text-xs sm:text-sm text-gray-500 dark:text-gray-400">
-							<span className="font-semibold text-gray-900 dark:text-gray-100">
+						<div className="flex items-center gap-3 mt-1 text-xs sm:text-sm text-content-muted">
+							<span className="font-semibold text-content-primary">
 								{formatCurrency(bill.amount)}
 							</span>
-							<span className="text-gray-300 dark:text-gray-600">|</span>
+							<span className="text-content-muted">|</span>
 							<span>{RECURRENCE_MAP[bill.recurrence_type] || '—'}</span>
-							<span className="text-gray-300 dark:text-gray-600">|</span>
+							<span className="text-content-muted">|</span>
 							<span>Venc. {formatDueDay(bill.due_day)}</span>
 						</div>
 
 						{bill.description && (
-							<p className="text-xs text-gray-400 dark:text-gray-500 mt-1 truncate max-w-xs">
+							<p className="text-xs text-content-muted mt-1 truncate max-w-xs">
 								{bill.description}
 							</p>
 						)}
@@ -84,14 +84,14 @@ export default function BillCard({ bill, onEdit, onPay, onToggle, onDelete, onHi
 						{dueInfo && bill.status === 'active' && (
 							<div className={`mt-1.5 inline-flex items-center gap-1 text-xs font-medium rounded-md px-2 py-0.5 ${
 							dueInfo.paid
-								? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-900/20 dark:text-emerald-400'
+								? 'bg-success-soft text-success-strong'
 								: dueInfo.overdue
-									? 'bg-red-50 text-red-600 dark:bg-red-900/20 dark:text-red-400'
+									? 'bg-danger-soft text-danger-strong'
 									: dueInfo.today
-										? 'bg-amber-50 text-amber-600 dark:bg-amber-900/20 dark:text-amber-400'
+										? 'bg-warning-soft text-warning-strong'
 										: dueInfo.soon
-											? 'bg-blue-50 text-blue-600 dark:bg-blue-900/20 dark:text-blue-400'
-											: 'bg-gray-50 text-gray-500 dark:bg-gray-800 dark:text-gray-400'
+											? 'bg-info-soft text-info-strong'
+											: 'bg-surface-sunken text-content-muted'
 						}`}>
 							{dueInfo.paid && (
 								<svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
@@ -113,7 +113,7 @@ export default function BillCard({ bill, onEdit, onPay, onToggle, onDelete, onHi
 									className="inline-block w-2 h-2 rounded-full"
 									style={{ backgroundColor: bill.category.color || '#6b7280' }}
 								/>
-								<span className="text-[11px] text-gray-400 dark:text-gray-500">{bill.category.name}</span>
+								<span className="text-xs text-content-muted">{bill.category.name}</span>
 							</div>
 						)}
 					</div>
@@ -124,7 +124,7 @@ export default function BillCard({ bill, onEdit, onPay, onToggle, onDelete, onHi
 								type="button"
 								onClick={() => onPay(bill)}
 								disabled={saving}
-								className="inline-flex items-center justify-center h-8 w-8 rounded-lg text-emerald-500 hover:bg-emerald-50 transition-colors dark:hover:bg-emerald-900/20"
+								className="inline-flex items-center justify-center h-8 w-8 rounded-lg text-success-strong hover:bg-success-soft transition-colors"
 								title="Pagar conta"
 							>
 								<svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
@@ -136,7 +136,7 @@ export default function BillCard({ bill, onEdit, onPay, onToggle, onDelete, onHi
 							type="button"
 							onClick={() => onEdit(bill)}
 							disabled={saving}
-							className="inline-flex items-center justify-center h-8 w-8 rounded-lg text-gray-500 hover:text-theme-accent hover:bg-theme-accent/10 transition-colors dark:text-gray-400"
+							className="inline-flex items-center justify-center h-8 w-8 rounded-lg text-content-muted hover:text-theme-accent hover:bg-theme-accent/10 transition-colors"
 							title="Editar"
 						>
 							<svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
@@ -147,7 +147,7 @@ export default function BillCard({ bill, onEdit, onPay, onToggle, onDelete, onHi
 							type="button"
 							onClick={() => onToggle(bill)}
 							disabled={saving}
-							className="inline-flex items-center justify-center h-8 w-8 rounded-lg text-gray-500 hover:text-amber-500 hover:bg-amber-50 transition-colors dark:text-gray-400 dark:hover:bg-amber-900/20"
+							className="inline-flex items-center justify-center h-8 w-8 rounded-lg text-content-muted hover:text-warning-strong hover:bg-warning-soft transition-colors"
 							title={bill.status === 'active' ? 'Desativar' : 'Ativar'}
 						>
 							<svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
@@ -161,7 +161,7 @@ export default function BillCard({ bill, onEdit, onPay, onToggle, onDelete, onHi
 							type="button"
 							onClick={() => onHistory?.(bill)}
 							disabled={saving}
-							className="inline-flex items-center justify-center h-8 w-8 rounded-lg text-gray-500 hover:text-blue-500 hover:bg-blue-50 transition-colors dark:text-gray-400 dark:hover:bg-blue-900/20"
+							className="inline-flex items-center justify-center h-8 w-8 rounded-lg text-content-muted hover:text-info-strong hover:bg-info-soft transition-colors"
 							title="Histórico de pagamentos"
 						>
 							<History className="w-4 h-4" />
@@ -170,7 +170,7 @@ export default function BillCard({ bill, onEdit, onPay, onToggle, onDelete, onHi
 							type="button"
 							onClick={() => onDelete(bill)}
 							disabled={saving}
-							className="inline-flex items-center justify-center h-8 w-8 rounded-lg text-gray-500 hover:text-red-500 hover:bg-red-50 transition-colors dark:text-gray-400 dark:hover:bg-red-900/20"
+							className="inline-flex items-center justify-center h-8 w-8 rounded-lg text-content-muted hover:text-danger-strong hover:bg-danger-soft transition-colors"
 							title="Remover"
 						>
 							<svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
@@ -183,17 +183,17 @@ export default function BillCard({ bill, onEdit, onPay, onToggle, onDelete, onHi
 
 			{stats.payments_count > 0 && (
 				<div className="px-3 pb-3 sm:px-4 sm:pb-3.5 -mt-1">
-					<div className="flex items-center gap-3 pt-2 border-t border-gray-100 dark:border-gray-800 text-[11px] text-gray-400 dark:text-gray-500">
+					<div className="flex items-center gap-3 pt-2 border-t border-line text-xs text-content-muted">
 						<span className="flex items-center gap-0.5">
 							<svg className="w-3 h-3 mr-0.5" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
 							{stats.payments_count} pag{stats.payments_count !== 1 ? 'amentos' : 'amento'}
 						</span>
-						<span className="text-gray-200 dark:text-gray-700">·</span>
-						<span>Média: <span className="font-medium text-gray-600 dark:text-gray-400">{formatCurrency(stats.avg_paid)}</span></span>
+						<span className="text-content-muted">·</span>
+						<span>Média: <span className="font-medium text-content-secondary">{formatCurrency(stats.avg_paid)}</span></span>
 						{stats.last_payment_date && (
 							<>
-								<span className="text-gray-200 dark:text-gray-700">·</span>
-								<span className="hidden sm:inline">Últ: <span className="font-medium text-gray-600 dark:text-gray-400">{new Date(stats.last_payment_date + 'T00:00:00').toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' })}</span></span>
+								<span className="text-content-muted">·</span>
+								<span className="hidden sm:inline">Últ: <span className="font-medium text-content-secondary">{new Date(stats.last_payment_date + 'T00:00:00').toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' })}</span></span>
 							</>
 						)}
 					</div>

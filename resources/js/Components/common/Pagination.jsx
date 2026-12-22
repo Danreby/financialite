@@ -33,7 +33,7 @@ export default function Pagination({ links = [], className = '' }) {
             return (
               <li key={key}>
                 <span 
-                  className="px-2.5 py-1 rounded border border-transparent text-gray-400 dark:text-gray-600 inline-flex items-center justify-center"
+                  className="px-2.5 py-1 rounded border border-transparent text-content-muted inline-flex items-center justify-center"
                   aria-disabled="true"
                 >
                   {isFirst && <ArrowIcon type="left" size={14} aria-hidden="true" />}
@@ -57,7 +57,7 @@ export default function Pagination({ links = [], className = '' }) {
                 className={
                   isActive
                     ? 'px-2.5 py-1 rounded border border-theme-accent bg-theme-accent text-white shadow-sm'
-                    : 'px-2.5 py-1 rounded border border-gray-200 bg-white text-gray-700 hover:bg-gray-100 dark:border-gray-700 dark:bg-[#111] dark:text-gray-200 dark:hover:bg-gray-800'
+                    : 'px-2.5 py-1 rounded border border-line bg-surface-raised text-content-secondary hover:bg-surface-sunken'
                 }
               >
                 <span className="inline-flex items-center justify-center gap-1">

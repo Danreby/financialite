@@ -3,14 +3,14 @@ import SecondaryButton from '@/Components/common/buttons/SecondaryButton'
 
 export default function ExtratoActionsBar({ transactionCount = 0, onExport }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl px-4 py-3 themed-card">
+    <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 surface-card relative overflow-hidden">
       <div className="flex items-center gap-2">
         <span className="text-lg">📊</span>
         <div>
-          <p className="text-xs font-semibold text-gray-900 dark:text-gray-100">
+          <p className="text-xs font-semibold text-content-primary">
             Extrato Detalhado
           </p>
-          <p className="text-[10px] text-gray-500 dark:text-gray-400">
+          <p className="text-xs text-content-muted">
             {transactionCount > 0
               ? `Exibindo ${transactionCount} ${transactionCount === 1 ? 'registro' : 'registros'}`
               : 'Nenhum registro para exibir'}

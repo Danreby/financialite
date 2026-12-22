@@ -4,15 +4,15 @@ import SecondaryButton from '@/Components/common/buttons/SecondaryButton'
 export default function ExtratoEmptyState({ onClearFilters, hasActiveFilters = false }) {
   return (
     <div className="flex flex-col items-center justify-center py-16 px-4 text-center">
-      <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-gray-100 dark:bg-gray-900">
+      <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-surface-sunken">
         <span className="text-3xl">📄</span>
       </div>
 
-      <h3 className="text-base font-semibold text-gray-900 dark:text-gray-100 mb-1">
+      <h3 className="text-base font-semibold text-content-primary mb-1">
         Nenhuma movimentação encontrada
       </h3>
 
-      <p className="text-sm text-gray-500 dark:text-gray-400 max-w-sm mb-4">
+      <p className="text-sm text-content-muted max-w-sm mb-4">
         {hasActiveFilters
           ? 'Não encontramos transações com os filtros aplicados. Tente ajustar os critérios de busca.'
           : 'Você ainda não possui transações registradas neste período.'}
@@ -24,10 +24,10 @@ export default function ExtratoEmptyState({ onClearFilters, hasActiveFilters = f
         </SecondaryButton>
       )}
 
-      <div className="mt-6 rounded-lg bg-blue-50 dark:bg-blue-900/20 px-4 py-3 max-w-md">
+      <div className="mt-6 rounded-lg bg-info-soft px-4 py-3 max-w-md">
         <div className="flex items-start gap-2">
           <span className="text-lg flex-shrink-0">💡</span>
-          <p className="text-xs text-blue-700 dark:text-blue-300 text-left">
+          <p className="text-xs text-info-strong text-left">
             <strong>Dica:</strong> As transações aparecem aqui após serem registradas. 
             Você pode filtrar por data, banco, categoria ou tipo de movimentação.
           </p>

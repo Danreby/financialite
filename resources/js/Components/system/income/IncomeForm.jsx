@@ -142,13 +142,13 @@ export default function IncomeForm({
     >
       <form onSubmit={handleSubmit} className="space-y-4 mt-4">
         {errors.general && (
-          <div className="rounded-lg bg-red-50 p-3 text-sm text-red-600 dark:bg-red-900/20 dark:text-red-400">
+          <div className="rounded-lg bg-danger-soft p-3 text-sm text-danger-strong">
             {errors.general[0]}
           </div>
         )}
 
         <div>
-          <label className="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-2">
+          <label className="block text-xs font-semibold text-content-secondary mb-2">
             Tipo de renda
           </label>
           <div className="grid grid-cols-3 sm:grid-cols-7 gap-2">
@@ -164,7 +164,7 @@ export default function IncomeForm({
                 className={`flex flex-col items-center gap-1 rounded-xl p-2.5 text-xs font-medium transition-all border ${
                   type === t.value
                     ? 'themed-selected border-theme-accent ring-1 ring-theme-accent/30'
-                    : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300 dark:border-gray-700 dark:bg-[#0f0f0f] dark:text-gray-400 dark:hover:border-gray-600'
+                    : 'border-line bg-surface-raised text-content-secondary hover:border-line'
                 }`}
               >
                 <span className="text-lg">{t.icon}</span>
@@ -172,15 +172,15 @@ export default function IncomeForm({
               </button>
             ))}
           </div>
-          {errors.type && <p className="text-xs text-red-500 mt-1">{errors.type[0]}</p>}
+          {errors.type && <p className="text-xs text-danger-strong mt-1">{errors.type[0]}</p>}
         </div>
 
         <div>
           <label className="flex items-center gap-3 cursor-pointer select-none">
-            <div className={`relative w-11 h-6 rounded-full transition-colors ${isRecurring ? 'bg-theme-accent' : 'bg-gray-300 dark:bg-gray-600'}`}>
-              <div className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform ${isRecurring ? 'translate-x-5' : ''}`} />
+            <div className={`relative w-11 h-6 rounded-full transition-colors ${isRecurring ? 'bg-theme-accent' : 'bg-line-strong'}`}>
+              <div className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-surface-raised shadow transition-transform ${isRecurring ? 'translate-x-5' : ''}`} />
             </div>
-            <span className="text-sm text-gray-700 dark:text-gray-300">
+            <span className="text-sm text-content-secondary">
               {isRecurring ? 'Renda recorrente (mensal)' : 'Renda única (avulsa)'}
             </span>
           </label>
@@ -189,21 +189,21 @@ export default function IncomeForm({
         {/* Título e Valor */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1">Título</label>
+            <label className="block text-xs font-semibold text-content-secondary mb-1">Título</label>
             <input
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Ex: Salário CLT"
-              className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm themed-focus dark:border-gray-700 dark:bg-[#0f0f0f] dark:text-gray-100"
+              className="w-full rounded-lg border border-line bg-surface-raised px-3 py-2 text-sm shadow-sm themed-focus text-content-primary"
               maxLength={255}
               required
             />
-            {errors.title && <p className="text-xs text-red-500 mt-1">{errors.title[0]}</p>}
+            {errors.title && <p className="text-xs text-danger-strong mt-1">{errors.title[0]}</p>}
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1">Valor (R$)</label>
+            <label className="block text-xs font-semibold text-content-secondary mb-1">Valor (R$)</label>
             <input
               type="number"
               value={amount}
@@ -211,31 +211,31 @@ export default function IncomeForm({
               placeholder="0,00"
               step="0.01"
               min="0.01"
-              className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm themed-focus dark:border-gray-700 dark:bg-[#0f0f0f] dark:text-gray-100"
+              className="w-full rounded-lg border border-line bg-surface-raised px-3 py-2 text-sm shadow-sm themed-focus text-content-primary"
               required
             />
-            {errors.amount && <p className="text-xs text-red-500 mt-1">{errors.amount[0]}</p>}
+            {errors.amount && <p className="text-xs text-danger-strong mt-1">{errors.amount[0]}</p>}
           </div>
         </div>
 
         {isRecurring ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1">Tipo de dia</label>
+              <label className="block text-xs font-semibold text-content-secondary mb-1">Tipo de dia</label>
               <select
                 value={paymentDayType}
                 onChange={(e) => setPaymentDayType(e.target.value)}
-                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm themed-focus dark:border-gray-700 dark:bg-[#0f0f0f] dark:text-gray-100"
+                className="w-full rounded-lg border border-line bg-surface-raised px-3 py-2 text-sm shadow-sm themed-focus text-content-primary"
               >
                 {PAYMENT_DAY_TYPES.map((pd) => (
                   <option key={pd.value} value={pd.value}>{pd.label}</option>
                 ))}
               </select>
-              {errors.payment_day_type && <p className="text-xs text-red-500 mt-1">{errors.payment_day_type[0]}</p>}
+              {errors.payment_day_type && <p className="text-xs text-danger-strong mt-1">{errors.payment_day_type[0]}</p>}
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1">
+              <label className="block text-xs font-semibold text-content-secondary mb-1">
                 {paymentDayType === 'fixed' ? 'Dia do mês' : 'Nº do dia útil'}
               </label>
               <input
@@ -244,44 +244,44 @@ export default function IncomeForm({
                 onChange={(e) => setPaymentDayValue(e.target.value)}
                 min={1}
                 max={paymentDayType === 'fixed' ? 31 : 25}
-                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm themed-focus dark:border-gray-700 dark:bg-[#0f0f0f] dark:text-gray-100"
+                className="w-full rounded-lg border border-line bg-surface-raised px-3 py-2 text-sm shadow-sm themed-focus text-content-primary"
                 required
               />
-              {errors.payment_day_value && <p className="text-xs text-red-500 mt-1">{errors.payment_day_value[0]}</p>}
+              {errors.payment_day_value && <p className="text-xs text-danger-strong mt-1">{errors.payment_day_value[0]}</p>}
             </div>
           </div>
         ) : (
           <div>
-            <label className="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1">Data de recebimento</label>
+            <label className="block text-xs font-semibold text-content-secondary mb-1">Data de recebimento</label>
             <input
               type="date"
               value={receivedAt}
               onChange={(e) => setReceivedAt(e.target.value)}
-              className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm themed-focus dark:border-gray-700 dark:bg-[#0f0f0f] dark:text-gray-100"
+              className="w-full rounded-lg border border-line bg-surface-raised px-3 py-2 text-sm shadow-sm themed-focus text-content-primary"
             />
-            {errors.received_at && <p className="text-xs text-red-500 mt-1">{errors.received_at[0]}</p>}
+            {errors.received_at && <p className="text-xs text-danger-strong mt-1">{errors.received_at[0]}</p>}
           </div>
         )}
 
         <div>
-          <label className="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1">Descrição (opcional)</label>
+          <label className="block text-xs font-semibold text-content-secondary mb-1">Descrição (opcional)</label>
           <textarea
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Detalhes sobre esta renda..."
             rows={2}
             maxLength={1000}
-            className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm themed-focus dark:border-gray-700 dark:bg-[#0f0f0f] dark:text-gray-100 resize-none"
+            className="w-full rounded-lg border border-line bg-surface-raised px-3 py-2 text-sm shadow-sm themed-focus text-content-primary resize-none"
           />
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1">Cartão vinculado (opcional)</label>
+            <label className="block text-xs font-semibold text-content-secondary mb-1">Cartão vinculado (opcional)</label>
             <select
               value={bankUserId}
               onChange={(e) => setBankUserId(e.target.value)}
-              className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm themed-focus dark:border-gray-700 dark:bg-[#0f0f0f] dark:text-gray-100"
+              className="w-full rounded-lg border border-line bg-surface-raised px-3 py-2 text-sm shadow-sm themed-focus text-content-primary"
             >
               <option value="">Nenhum</option>
               {bankAccounts.map((ba) => (
@@ -291,11 +291,11 @@ export default function IncomeForm({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1">Conta bancária (opcional)</label>
+            <label className="block text-xs font-semibold text-content-secondary mb-1">Conta bancária (opcional)</label>
             <select
               value={bankAccountId}
               onChange={(e) => setBankAccountId(e.target.value)}
-              className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm themed-focus dark:border-gray-700 dark:bg-[#0f0f0f] dark:text-gray-100"
+              className="w-full rounded-lg border border-line bg-surface-raised px-3 py-2 text-sm shadow-sm themed-focus text-content-primary"
             >
               <option value="">Nenhuma</option>
               {bankAccountsList.map((ba) => (
@@ -311,9 +311,9 @@ export default function IncomeForm({
               type="checkbox"
               checked={isActive}
               onChange={(e) => setIsActive(e.target.checked)}
-              className="h-4 w-4 rounded border-gray-300 text-theme-accent focus:ring-theme-accent dark:border-gray-700 dark:bg-[#0f0f0f]"
+              className="h-4 w-4 rounded border-line text-theme-accent focus:ring-theme-accent bg-surface-raised"
             />
-            <span className="text-sm text-gray-700 dark:text-gray-300">Renda ativa</span>
+            <span className="text-sm text-content-secondary">Renda ativa</span>
           </label>
         </div>
 

@@ -40,15 +40,15 @@ export default function ExtratoTransactionRow({ transaction, onSelect }) {
   const statusConfig = {
     paid: {
       label: 'Pago',
-      className: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300',
+      className: 'bg-success-soft text-success-strong',
     },
     overdue: {
       label: 'Vencido',
-      className: 'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300',
+      className: 'bg-danger-soft text-danger-strong',
     },
     unpaid: {
       label: 'Em aberto',
-      className: 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300',
+      className: 'bg-surface-sunken text-content-secondary',
     },
   }
 
@@ -61,30 +61,30 @@ export default function ExtratoTransactionRow({ transaction, onSelect }) {
 
   return (
     <div
-      className={`flex items-center gap-3 rounded-xl px-3 py-2.5 transition ${onSelect ? 'cursor-pointer hover:bg-gray-50/80 dark:hover:bg-gray-900/30 active:bg-gray-100 dark:active:bg-gray-800/50' : 'hover:bg-gray-50/80 dark:hover:bg-gray-900/30'}`}
+      className={`flex items-center gap-3 rounded-xl px-3 py-2.5 transition ${onSelect ? 'cursor-pointer hover:bg-surface-sunken active:bg-surface-sunken' : 'hover:bg-surface-sunken'}`}
       onClick={() => onSelect?.(transaction)}
       role={onSelect ? 'button' : undefined}
       tabIndex={onSelect ? 0 : undefined}
       onKeyDown={(e) => { if (onSelect && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); onSelect(transaction); } }}
     >
       <div
-        className='flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full text-sm bg-red-100 text-red-600 dark:bg-red-900/30 dark:text-red-400'
+        className='flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full text-sm bg-danger-soft text-danger-strong'
       >
         ↓
       </div>
 
       <div className="flex-1 min-w-0">
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">
+          <span className="text-sm font-medium text-content-primary truncate">
             {title}
           </span>
           {installmentLabel && (
-            <span className="rounded-full bg-purple-100 px-1.5 py-0.5 text-[9px] font-semibold text-purple-700 dark:bg-purple-900/40 dark:text-purple-300">
+            <span className="rounded-full bg-theme-accent-soft px-1.5 py-0.5 text-xs font-semibold text-theme-accent">
               {installmentLabel}
             </span>
           )}
           {is_recurring && (
-            <span className="rounded-full bg-blue-100 px-1.5 py-0.5 text-[9px] font-semibold text-blue-700 dark:bg-blue-900/40 dark:text-blue-300">
+            <span className="rounded-full bg-info-soft px-1.5 py-0.5 text-xs font-semibold text-info-strong">
               Recorrente
             </span>
           )}
@@ -94,19 +94,19 @@ export default function ExtratoTransactionRow({ transaction, onSelect }) {
             <CategoryBadge name={category_name} icon={category_icon} color={category_color} size="sm" />
           )}
           {bank_name && (
-            <span className="text-[10px] text-gray-400 dark:text-gray-500">{bank_name}</span>
+            <span className="text-xs text-content-muted">{bank_name}</span>
           )}
-          <span className="text-[10px] text-gray-400 dark:text-gray-500">{formatTime(created_at)}</span>
+          <span className="text-xs text-content-muted">{formatTime(created_at)}</span>
         </div>
       </div>
 
       <div className="flex flex-col items-end gap-1 flex-shrink-0">
         <span
-          className='text-sm font-semibold text-red-500 dark:text-red-400'
+          className='text-sm font-semibold text-danger-strong'
         >
           - {formatCurrency(displayValue)}
         </span>
-        <span className={`rounded-full px-1.5 py-0.5 text-[9px] font-medium ${statusInfo.className}`}>
+        <span className={`rounded-full px-1.5 py-0.5 text-xs font-medium ${statusInfo.className}`}>
           {statusInfo.label}
         </span>
       </div>

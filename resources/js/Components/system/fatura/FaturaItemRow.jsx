@@ -44,10 +44,10 @@ export default function FaturaItemRow({
 
   const statusColor =
     status === "paid"
-      ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300"
+      ? "bg-success-soft text-success-strong"
       : status === "overdue"
-      ? "bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300"
-      : "bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300";
+      ? "bg-danger-soft text-danger-strong"
+      : "bg-surface-sunken text-content-secondary";
 
   const effectiveInstallmentNumber =
     total_installments && total_installments > 1
@@ -67,38 +67,38 @@ export default function FaturaItemRow({
       tabIndex={onClick ? 0 : undefined}
     >
       <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-        <div className="h-8 w-8 lg:h-9 lg:w-9 2xl:h-9 2xl:w-9 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center">
+        <div className="h-8 w-8 lg:h-9 lg:w-9 2xl:h-9 2xl:w-9 rounded-full bg-surface-sunken flex items-center justify-center">
           <span
             className={`h-2 w-2 rounded-full ${
               isDebit || isCredit
                 ? "bg-theme-accent"
-                : "bg-gray-400"
+                : "bg-line-strong"
             }`}
           />
         </div>
         <div className="min-w-0">
           <div className="flex items-center gap-2">
-						<p className="truncate text-sm lg:text-base 2xl:text-base font-medium text-gray-900 dark:text-gray-100">
+						<p className="truncate text-sm lg:text-base 2xl:text-base font-medium text-content-primary">
               {title}
             </p>
             {installmentLabel && (
-							<span className="rounded-full bg-purple-100 px-2.5 py-0.5 text-[11px] sm:text-xs 2xl:text-sm font-semibold uppercase tracking-wide text-purple-700 dark:bg-purple-900/40 dark:text-purple-300">
+							<span className="rounded-full bg-theme-accent-soft px-2.5 py-0.5 text-xs 2xl:text-sm font-semibold text-theme-accent">
                 {installmentLabel}
               </span>
             )}
             {is_recurring && (
-							<span className="rounded-full bg-blue-100 px-2.5 py-0.5 text-[10px] sm:text-[11px] 2xl:text-[11px] font-semibold uppercase tracking-wide text-blue-700 dark:bg-blue-900/40 dark:text-blue-300">
+							<span className="rounded-full bg-info-soft px-2.5 py-0.5 text-xs font-semibold text-info-strong">
                 Recorrente
               </span>
             )}
             {anexos_count > 0 && (
-              <span className="inline-flex items-center gap-0.5 rounded-full bg-blue-50 px-2 py-0.5 text-[10px] sm:text-[11px] font-medium text-blue-600 dark:bg-blue-900/30 dark:text-blue-400" title={`${anexos_count} anexo${anexos_count > 1 ? 's' : ''}`}>
+              <span className="inline-flex items-center gap-0.5 rounded-full bg-info-soft px-2 py-0.5 text-xs font-medium text-info-strong" title={`${anexos_count} anexo${anexos_count > 1 ? 's' : ''}`}>
                 <PaperclipIcon className="w-3 h-3" />
                 {anexos_count}
               </span>
             )}
           </div>
-					<div className="mt-0.5 flex flex-wrap items-center gap-2 text-[11px] lg:text-xs 2xl:text-xs text-gray-500 dark:text-gray-400">
+					<div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs lg:text-xs 2xl:text-xs text-content-muted">
             {bank_name && <span>{bank_name}</span>}
             {category_name && (
               <CategoryBadge
@@ -117,9 +117,9 @@ export default function FaturaItemRow({
           {amountSign}
           {formatCurrency(displayedAmount)}
         </span>
-          <div className="flex items-center gap-2 text-[11px] lg:text-xs 2xl:text-xs text-gray-500 dark:text-gray-400">
+          <div className="flex items-center gap-2 text-xs lg:text-xs 2xl:text-xs text-content-muted">
           {dayLabel && <span>{dayLabel}</span>}
-            <span className={`rounded-full px-2.5 py-0.5 text-[10px] sm:text-[11px] 2xl:text-[11px] ${statusColor}`}>
+            <span className={`rounded-full px-2.5 py-0.5 text-xs ${statusColor}`}>
             {statusLabel}
           </span>
         </div>

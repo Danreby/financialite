@@ -47,37 +47,37 @@ export default function ExtratoSpendingOverview({ summary, transactions = [] }) 
     : 0
 
   return (
-    <div className="rounded-xl p-3 sm:p-4 shadow-sm themed-card">
-      <h3 className="text-xs sm:text-sm font-semibold text-gray-900 dark:text-gray-100 mb-3">
+    <div className="p-3 sm:p-4 surface-card relative overflow-hidden">
+      <h3 className="text-xs sm:text-sm font-semibold text-content-primary mb-3">
         Visão geral do período
       </h3>
 
       <div className="mb-4">
         <div className="flex items-center justify-between mb-1.5">
-          <span className="text-[10px] sm:text-xs text-gray-600 dark:text-gray-400">
+          <span className="text-xs text-content-secondary">
             Receita vs Despesas
           </span>
-          <span className="text-[10px] sm:text-xs font-semibold text-gray-500 dark:text-gray-400">
+          <span className="text-xs font-semibold text-content-muted">
             {incomeVsExpense.toFixed(0)}% usado
           </span>
         </div>
-        <div className="h-3 rounded-full bg-emerald-100 dark:bg-emerald-900/30 overflow-hidden relative">
+        <div className="h-3 rounded-full bg-success-soft overflow-hidden relative">
           <div
             className={`h-full rounded-full transition-all duration-700 ease-out ${
               incomeVsExpense > 90
-                ? 'bg-red-500'
+                ? 'bg-danger'
                 : incomeVsExpense > 70
-                  ? 'bg-amber-500'
-                  : 'bg-emerald-500'
+                  ? 'bg-warning'
+                  : 'bg-success'
             }`}
             style={{ width: `${incomeVsExpense}%` }}
           />
         </div>
         <div className="flex items-center justify-between mt-1">
-          <span className="text-[10px] text-emerald-600 dark:text-emerald-400">
+          <span className="text-xs text-success-strong">
             {formatCurrencyBRL(summary.total_income)}
           </span>
-          <span className="text-[10px] text-red-500 dark:text-red-400">
+          <span className="text-xs text-danger-strong">
             {formatCurrencyBRL(summary.total_expenses)}
           </span>
         </div>
@@ -122,18 +122,18 @@ export default function ExtratoSpendingOverview({ summary, transactions = [] }) 
 
 function StatPill({ label, value, icon, tone = 'neutral' }) {
   const toneClass = {
-    positive: 'bg-emerald-50 dark:bg-emerald-900/20 border-emerald-200 dark:border-emerald-800/40',
-    negative: 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800/40',
-    neutral: 'bg-gray-50 dark:bg-gray-900/40 border-gray-200 dark:border-gray-800',
+    positive: 'bg-success-soft border-success/30',
+    negative: 'bg-danger-soft border-danger/30',
+    neutral: 'bg-surface-sunken border-line',
   }[tone]
 
   return (
     <div className={`rounded-lg border p-2 ${toneClass}`}>
       <div className="flex items-center gap-1.5 mb-0.5">
         <span className="text-xs">{icon}</span>
-        <span className="text-[10px] text-gray-500 dark:text-gray-400 truncate">{label}</span>
+        <span className="text-xs text-content-muted truncate">{label}</span>
       </div>
-      <p className="text-xs sm:text-sm font-bold text-gray-900 dark:text-gray-100">{value}</p>
+      <p className="text-xs sm:text-sm font-bold text-content-primary">{value}</p>
     </div>
   )
 }

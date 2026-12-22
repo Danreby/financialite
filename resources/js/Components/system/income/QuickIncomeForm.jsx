@@ -99,14 +99,14 @@ export default function QuickIncomeForm({
       <form onSubmit={handleSubmit} className="space-y-5 mt-4">
 
         {errors.general && (
-          <div className="rounded-lg bg-red-50 p-3 text-sm text-red-600 dark:bg-red-900/20 dark:text-red-400">
+          <div className="rounded-lg bg-danger-soft p-3 text-sm text-danger-strong">
             {errors.general[0]}
           </div>
         )}
 
         {/* ── Type Grid ── */}
         <div>
-          <p className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">
+          <p className="mb-2.5 text-xs font-semibold text-content-muted">
             Tipo de entrada
           </p>
           <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
@@ -116,17 +116,17 @@ export default function QuickIncomeForm({
                 type="button"
                 onClick={() => setType(t.value)}
                 className={`flex flex-col items-center gap-1.5 rounded-xl p-2.5 text-xs font-medium transition-all duration-200 ${
-                  type === t.value
-                    ? `bg-gradient-to-br ${t.gradient} text-white shadow-md scale-[1.03]`
-                    : 'border border-gray-200 bg-white text-gray-600 hover:border-gray-300 hover:bg-gray-50 dark:border-gray-700 dark:bg-[#0f0f0f] dark:text-gray-400 dark:hover:border-gray-600 dark:hover:bg-[#151515]'
-                }`}
+ type === t.value
+ ? `bg-gradient-to-br ${t.gradient} text-white shadow-md scale-[1.03]`
+                    : 'border border-line bg-surface-raised text-content-secondary hover:border-line hover:bg-surface-sunken'
+ }`}
               >
                 <span className="text-xl leading-none">{t.icon}</span>
                 <span className="w-full truncate text-center leading-tight">{t.label}</span>
               </button>
             ))}
           </div>
-          {errors.type && <p className="mt-1 text-xs text-red-500">{errors.type[0]}</p>}
+          {errors.type && <p className="mt-1 text-xs text-danger-strong">{errors.type[0]}</p>}
         </div>
 
         {/* ── Amount + Title ── */}
@@ -154,7 +154,7 @@ export default function QuickIncomeForm({
         {/* ── Date + Bank Account ── */}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-gray-600 dark:text-gray-300">
+            <label className="mb-1.5 block text-xs font-semibold text-content-secondary">
               Data de recebimento
             </label>
             <input
@@ -162,9 +162,9 @@ export default function QuickIncomeForm({
               value={receivedAt}
               onChange={(e) => setReceivedAt(e.target.value)}
               max={today()}
-              className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm shadow-sm themed-focus dark:border-gray-700 dark:bg-[#0f0f0f] dark:text-gray-100"
+              className="w-full rounded-lg border border-line bg-surface-raised px-3 py-2.5 text-sm shadow-sm themed-focus text-content-primary"
             />
-            {errors.received_at && <p className="mt-1 text-xs text-red-500">{errors.received_at[0]}</p>}
+            {errors.received_at && <p className="mt-1 text-xs text-danger-strong">{errors.received_at[0]}</p>}
           </div>
 
           <div>
@@ -183,7 +183,7 @@ export default function QuickIncomeForm({
               ))}
             </WaveSelectField>
             {bankAccountId && (
-              <p className="mt-1.5 flex items-center gap-1 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+              <p className="mt-1.5 flex items-center gap-1 text-xs font-medium text-success-strong">
                 <Wallet className="h-3 w-3 flex-shrink-0" />
                 O valor será adicionado ao saldo desta conta
               </p>

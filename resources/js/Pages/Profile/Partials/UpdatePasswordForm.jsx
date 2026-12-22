@@ -75,11 +75,11 @@ export default function UpdatePasswordForm({ className = '' }) {
     return (
         <section className={className}>
             <header>
-                <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
+                <h2 className="text-lg font-semibold text-content-primary">
                     {hasPassword ? 'Atualizar senha' : 'Definir senha'}
                 </h2>
 
-                <p className="mt-1 text-sm text-gray-600 dark:text-gray-300">
+                <p className="mt-1 text-sm text-content-secondary">
                     {hasPassword
                         ? 'Use uma senha longa e única para manter sua conta segura.'
                         : 'Defina uma senha para poder acessar sua conta sem o Google.'}
@@ -106,7 +106,7 @@ export default function UpdatePasswordForm({ className = '' }) {
                             <button
                                 type="button"
                                 onClick={() => setShowCurrentPassword((prev) => !prev)}
-                                className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 focus:outline-none"
+                                className="text-content-muted hover:text-content-secondary focus:outline-none"
                                 aria-label={showCurrentPassword ? 'Ocultar senha' : 'Mostrar senha'}
                                 title={showCurrentPassword ? 'Ocultar senha' : 'Mostrar senha'}
                             >
@@ -138,7 +138,7 @@ export default function UpdatePasswordForm({ className = '' }) {
                             <button
                                 type="button"
                                 onClick={() => setShowPassword((prev) => !prev)}
-                                className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 focus:outline-none"
+                                className="text-content-muted hover:text-content-secondary focus:outline-none"
                                 aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
                                 title={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
                             >
@@ -167,7 +167,7 @@ export default function UpdatePasswordForm({ className = '' }) {
                             <button
                                 type="button"
                                 onClick={() => setShowPasswordConfirmation((prev) => !prev)}
-                                className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 focus:outline-none"
+                                className="text-content-muted hover:text-content-secondary focus:outline-none"
                                 aria-label={showPasswordConfirmation ? 'Ocultar senha' : 'Mostrar senha'}
                                 title={showPasswordConfirmation ? 'Ocultar senha' : 'Mostrar senha'}
                             >
@@ -192,7 +192,7 @@ export default function UpdatePasswordForm({ className = '' }) {
                         leave="transition ease-in-out"
                         leaveTo="opacity-0"
                     >
-                        <p className="text-sm text-gray-600 dark:text-gray-300">
+                        <p className="text-sm text-content-secondary">
                             Salvo.
                         </p>
                     </Transition>

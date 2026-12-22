@@ -54,9 +54,9 @@ class ErrorBoundary extends React.Component {
             return (
                 <div className="min-h-[200px] flex items-center justify-center p-6">
                     <div className="text-center max-w-md">
-                        <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-red-100 dark:bg-red-900/30 flex items-center justify-center">
+                        <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-danger-soft flex items-center justify-center">
                             <svg
-                                className="w-8 h-8 text-red-600 dark:text-red-400"
+                                className="w-8 h-8 text-danger-strong"
                                 fill="none"
                                 viewBox="0 0 24 24"
                                 stroke="currentColor"
@@ -71,20 +71,20 @@ class ErrorBoundary extends React.Component {
                             </svg>
                         </div>
                         
-                        <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
+                        <h2 className="text-lg font-semibold text-content-primary mb-2">
                             Algo deu errado
                         </h2>
                         
-                        <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
+                        <p className="text-sm text-content-secondary mb-4">
                             Ocorreu um erro inesperado. Por favor, tente novamente.
                         </p>
                         
                         {process.env.NODE_ENV === 'development' && this.state.error && (
                             <details className="mb-4 text-left">
-                                <summary className="cursor-pointer text-xs text-gray-500 dark:text-gray-500 hover:text-gray-700 dark:hover:text-gray-300">
+                                <summary className="cursor-pointer text-xs text-content-muted hover:text-content-secondary">
                                     Detalhes do erro
                                 </summary>
-                                <pre className="mt-2 p-3 text-xs bg-gray-100 dark:bg-gray-800 rounded overflow-auto max-h-40 text-red-600 dark:text-red-400">
+                                <pre className="mt-2 p-3 text-xs bg-surface-sunken rounded overflow-auto max-h-40 text-danger-strong">
                                     {this.state.error.toString()}
                                     {this.state.errorInfo?.componentStack}
                                 </pre>

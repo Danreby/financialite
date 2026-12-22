@@ -216,9 +216,9 @@ export default function CardForm({ isOpen, onClose, onSuccess }) {
 			<form className="space-y-5" onSubmit={handleSubmit} noValidate>
 
 				<div>
-					<label className="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1.5">
-						<CreditCard className="inline w-4 h-4 mr-1.5 mb-0.5 text-gray-400" />
-						Cartão <span className="text-red-500">*</span>
+					<label className="block text-sm font-medium text-content-secondary mb-1.5">
+						<CreditCard className="inline w-4 h-4 mr-1.5 mb-0.5 text-content-muted" />
+						Cartão <span className="text-danger-strong">*</span>
 					</label>
 					<Autocomplete
 						options={cards}
@@ -233,12 +233,12 @@ export default function CardForm({ isOpen, onClose, onSuccess }) {
 
 				<div className="grid grid-cols-2 gap-3">
 					<div>
-						<label htmlFor="due_day" className="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1.5">
-							Vencimento <span className="text-red-500">*</span>
+						<label htmlFor="due_day" className="block text-sm font-medium text-content-secondary mb-1.5">
+							Vencimento <span className="text-danger-strong">*</span>
 						</label>
 						<div className="relative">
 							<span className="absolute inset-y-0 left-3 flex items-center pointer-events-none">
-								<Calendar className="w-4 h-4 text-gray-400" />
+								<Calendar className="w-4 h-4 text-content-muted" />
 							</span>
 							<input
 								id="due_day"
@@ -250,18 +250,18 @@ export default function CardForm({ isOpen, onClose, onSuccess }) {
 								inputMode="numeric"
 								pattern="\\d{1,2}"
 								placeholder="Ex: 10"
-								className="w-full rounded-xl border border-gray-300 bg-white pl-9 pr-3 py-2.5 text-sm shadow-sm themed-focus dark:border-gray-700 dark:bg-[#0f0f0f] dark:text-gray-100"
+								className="w-full rounded-xl border border-line bg-surface-raised pl-9 pr-3 py-2.5 text-sm shadow-sm themed-focus text-content-primary"
 							/>
 						</div>
-						<p className="mt-1 text-xs text-gray-400">Dia 1 a 31</p>
+						<p className="mt-1 text-xs text-content-muted">Dia 1 a 31</p>
 					</div>
 					<div>
-						<label htmlFor="closing_day" className="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1.5">
-							Fechamento <span className="text-red-500">*</span>
+						<label htmlFor="closing_day" className="block text-sm font-medium text-content-secondary mb-1.5">
+							Fechamento <span className="text-danger-strong">*</span>
 						</label>
 						<div className="relative">
 							<span className="absolute inset-y-0 left-3 flex items-center pointer-events-none">
-								<Calendar className="w-4 h-4 text-gray-400" />
+								<Calendar className="w-4 h-4 text-content-muted" />
 							</span>
 							<input
 								id="closing_day"
@@ -273,15 +273,15 @@ export default function CardForm({ isOpen, onClose, onSuccess }) {
 								inputMode="numeric"
 								pattern="\\d{1,2}"
 								placeholder="Ex: 3"
-								className="w-full rounded-xl border border-gray-300 bg-white pl-9 pr-3 py-2.5 text-sm shadow-sm themed-focus dark:border-gray-700 dark:bg-[#0f0f0f] dark:text-gray-100"
+								className="w-full rounded-xl border border-line bg-surface-raised pl-9 pr-3 py-2.5 text-sm shadow-sm themed-focus text-content-primary"
 							/>
 						</div>
-						<p className="mt-1 text-xs text-gray-400">Dia 1 a 31</p>
+						<p className="mt-1 text-xs text-content-muted">Dia 1 a 31</p>
 					</div>
 				</div>
 
 				<div>
-					<label className="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1.5">
+					<label className="block text-sm font-medium text-content-secondary mb-1.5">
 						Bandeira
 					</label>
 					<Autocomplete
@@ -296,11 +296,11 @@ export default function CardForm({ isOpen, onClose, onSuccess }) {
 				</div>
 
 				<div>
-					<label htmlFor="credit_limit" className="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1.5">
-						Limite de crédito <span className="text-xs font-normal text-gray-400">(opcional)</span>
+					<label htmlFor="credit_limit" className="block text-sm font-medium text-content-secondary mb-1.5">
+						Limite de crédito <span className="text-xs font-normal text-content-muted">(opcional)</span>
 					</label>
 					<div className="relative">
-						<span className="absolute inset-y-0 left-3 flex items-center pointer-events-none text-sm font-semibold text-gray-500 dark:text-gray-400">
+						<span className="absolute inset-y-0 left-3 flex items-center pointer-events-none text-sm font-semibold text-content-muted">
 							R$
 						</span>
 						<input
@@ -311,14 +311,14 @@ export default function CardForm({ isOpen, onClose, onSuccess }) {
 							onKeyDown={handleNumericKeyDown}
 							inputMode="decimal"
 							placeholder="0.00"
-							className="w-full rounded-xl border border-gray-300 bg-white pl-10 pr-3 py-2.5 text-sm shadow-sm themed-focus dark:border-gray-700 dark:bg-[#0f0f0f] dark:text-gray-100"
+							className="w-full rounded-xl border border-line bg-surface-raised pl-10 pr-3 py-2.5 text-sm shadow-sm themed-focus text-content-primary"
 						/>
 					</div>
 				</div>
 
 				<div>
-					<label htmlFor="card_description" className="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1.5">
-						Observações <span className="text-xs font-normal text-gray-400">(opcional)</span>
+					<label htmlFor="card_description" className="block text-sm font-medium text-content-secondary mb-1.5">
+						Observações <span className="text-xs font-normal text-content-muted">(opcional)</span>
 					</label>
 					<textarea
 						id="card_description"
@@ -328,7 +328,7 @@ export default function CardForm({ isOpen, onClose, onSuccess }) {
 						placeholder="Notas sobre este cartão..."
 						maxLength={255}
 						rows={2}
-						className="w-full rounded-xl border border-gray-300 bg-white p-2.5 text-sm shadow-sm resize-none themed-focus dark:border-gray-700 dark:bg-[#0f0f0f] dark:text-gray-100"
+						className="w-full rounded-xl border border-line bg-surface-raised p-2.5 text-sm shadow-sm resize-none themed-focus text-content-primary"
 					/>
 				</div>
 

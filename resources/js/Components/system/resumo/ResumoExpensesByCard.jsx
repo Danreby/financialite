@@ -14,20 +14,20 @@ export default function ResumoExpensesByCard({ cards = [] }) {
   const totalAll = cards.reduce((acc, c) => acc + (c.total || 0), 0)
 
   return (
-    <div className="themed-card rounded-2xl p-4 sm:p-5 h-full flex flex-col">
+    <div className="surface-card relative overflow-hidden p-4 sm:p-5 h-full flex flex-col">
       <div className="flex items-center justify-between mb-4">
-        <h2 className="text-sm sm:text-base font-semibold text-gray-900 dark:text-gray-100 flex items-center gap-2">
-          <CreditCard className="w-4 h-4 sm:w-5 sm:h-5 text-purple-500" />
+        <h2 className="text-sm sm:text-base font-semibold text-content-primary flex items-center gap-2">
+          <CreditCard className="w-4 h-4 sm:w-5 sm:h-5 text-theme-accent" />
           Despesas por Cartão
         </h2>
-        <span className="text-xs sm:text-sm font-bold text-purple-600 dark:text-purple-400">
+        <span className="text-xs sm:text-sm font-bold text-theme-accent">
           {formatCurrencyBRL(totalAll)}
         </span>
       </div>
 
       {cards.length === 0 ? (
         <div className="flex-1 flex items-center justify-center py-8">
-          <p className="text-sm text-gray-400 dark:text-gray-500">Nenhuma despesa no crédito</p>
+          <p className="text-sm text-content-muted">Nenhuma despesa no crédito</p>
         </div>
       ) : (
         <ScrollArea maxHeightClassName="max-h-[400px]" className="flex-1 space-y-3 pr-1">
@@ -37,39 +37,39 @@ export default function ResumoExpensesByCard({ cards = [] }) {
             return (
               <div
                 key={card.bank_user_id}
-                className="rounded-xl border border-gray-200 dark:border-gray-800 overflow-hidden"
+                className="rounded-xl border border-line overflow-hidden"
               >
                 <button
                   type="button"
                   onClick={() => toggleCard(card.bank_user_id)}
-                  className="w-full flex items-center justify-between px-4 py-3 hover:bg-gray-50 dark:hover:bg-gray-900/30 transition-colors"
+                  className="w-full flex items-center justify-between px-4 py-3 hover:bg-surface-sunken transition-colors"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-purple-100 dark:bg-purple-900/30">
-                      <CreditCard className="w-4 h-4 text-purple-600 dark:text-purple-400" />
+                    <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-theme-accent-soft">
+                      <CreditCard className="w-4 h-4 text-theme-accent" />
                     </div>
                     <div className="text-left">
-                      <p className="text-sm font-medium text-gray-900 dark:text-gray-100">
+                      <p className="text-sm font-medium text-content-primary">
                         {card.card_name}
                       </p>
-                      <p className="text-[11px] text-gray-500 dark:text-gray-400">
+                      <p className="text-xs text-content-muted">
                         {card.count} transação{card.count !== 1 ? 'ões' : ''}
                       </p>
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="text-sm font-bold text-gray-900 dark:text-gray-100">
+                    <span className="text-sm font-bold text-content-primary">
                       {formatCurrencyBRL(card.total)}
                     </span>
                     {isExpanded
-                      ? <ChevronUp className="w-4 h-4 text-gray-400" />
-                      : <ChevronDown className="w-4 h-4 text-gray-400" />
+                      ? <ChevronUp className="w-4 h-4 text-content-muted" />
+                      : <ChevronDown className="w-4 h-4 text-content-muted" />
                     }
                   </div>
                 </button>
 
                 {isExpanded && (
-                  <div className="border-t border-gray-100 dark:border-gray-800 px-3 py-2 space-y-1.5 bg-gray-50/50 dark:bg-gray-900/20">
+                  <div className="border-t border-line px-3 py-2 space-y-1.5 bg-surface-sunken">
                     {card.transactions.map((t, idx) => (
                       <div
                         key={t.id ?? idx}
@@ -77,7 +77,7 @@ export default function ResumoExpensesByCard({ cards = [] }) {
                       >
                         <div className="flex items-center gap-2 min-w-0 flex-1">
                           <div className="min-w-0">
-                            <p className="text-xs sm:text-sm font-medium text-gray-800 dark:text-gray-200 truncate">
+                            <p className="text-xs sm:text-sm font-medium text-content-primary truncate">
                               {t.title}
                             </p>
                             <div className="flex items-center gap-1.5 mt-0.5">
@@ -90,22 +90,22 @@ export default function ResumoExpensesByCard({ cards = [] }) {
                                 />
                               )}
                               {t.date && (
-                                <span className="text-[10px] text-gray-400 dark:text-gray-500">{t.date}</span>
+                                <span className="text-xs text-content-muted">{t.date}</span>
                               )}
                               {t.installments && (
-                                <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400 font-medium">
+                                <span className="text-xs px-1.5 py-0.5 rounded-full bg-warning-soft text-warning-strong font-medium">
                                   {t.installments}
                                 </span>
                               )}
                               {t.is_recurring && (
-                                <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400 font-medium">
+                                <span className="text-xs px-1.5 py-0.5 rounded-full bg-info-soft text-info-strong font-medium">
                                   Recorrente
                                 </span>
                               )}
                             </div>
                           </div>
                         </div>
-                        <span className="text-xs sm:text-sm font-semibold text-gray-900 dark:text-gray-100 flex-shrink-0 ml-2">
+                        <span className="text-xs sm:text-sm font-semibold text-content-primary flex-shrink-0 ml-2">
                           {formatCurrencyBRL(t.amount)}
                         </span>
                       </div>

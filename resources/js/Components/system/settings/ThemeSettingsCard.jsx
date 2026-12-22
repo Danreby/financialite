@@ -28,15 +28,15 @@ export default function ThemeSettingsCard() {
   }
 
   return (
-    <div className="bg-white dark:bg-[#0b0b0b] rounded-2xl shadow-md border border-gray-50/90 dark:border-[var(--theme-accent,theme(colors.rose.950/0.5))] ring-1 ring-black/5 dark:ring-black/30 p-6 mb-6">
+    <div className="surface-card p-5 sm:p-6">
       <div className="mb-6">
-        <h2 className="text-lg font-semibold text-gray-900 dark:text-white flex items-center gap-2">
+        <h2 className="text-lg font-semibold text-content-primary flex items-center gap-2">
           <svg className="w-5 h-5" style={{ color: 'var(--theme-accentText)' }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01" />
           </svg>
           Aparência
         </h2>
-        <p className="text-sm text-gray-600 dark:text-gray-400 mt-2">
+        <p className="text-sm text-content-secondary mt-2">
           Escolha o tema de cores que mais combina com você
         </p>
       </div>
@@ -68,7 +68,7 @@ export default function ThemeSettingsCard() {
               className={`relative rounded-xl border-2 p-4 text-left transition-all duration-200 ${
                 isSelected
                   ? 'border-current ring-2 shadow-lg scale-[1.02]'
-                  : 'border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600 hover:shadow-md'
+                  : 'border-line hover:border-line hover:shadow-md'
               } ${saving ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'}`}
               style={isSelected ? {
                 borderColor: themeConfig.colors.accent,
@@ -88,12 +88,12 @@ export default function ThemeSettingsCard() {
               )}
 
               <div className="flex items-center gap-2 mb-2">
-                <span className="text-sm font-semibold text-gray-900 dark:text-gray-100">
+                <span className="text-sm font-semibold text-content-primary">
                   {themeConfig.label}
                 </span>
               </div>
 
-              <p className="text-[11px] text-gray-500 dark:text-gray-400 mb-3">
+              <p className="text-xs text-content-muted mb-3">
                 {themeConfig.description}
               </p>
 

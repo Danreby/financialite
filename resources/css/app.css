@@ -515,6 +515,7 @@
 	}
 
 	.wave-group .wave-char {
+		white-space: pre; /* flex descarta o espaço entre palavras: "SenhaAtual" */
 		transition: 0.2s ease all;
 		transition-delay: calc(var(--index) * 0.025s);
 	}

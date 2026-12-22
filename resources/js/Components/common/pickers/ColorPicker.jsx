@@ -46,39 +46,39 @@ export default function ColorPicker({ value, onChange, label = 'Cor', className 
 
   return (
     <div className={`relative ${className}`}>
-      <label className="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-2">
+      <label className="block text-sm font-medium text-content-secondary mb-2">
         {label}
       </label>
 
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="w-full flex items-center justify-between gap-3 px-4 py-3 rounded-lg border border-gray-300 bg-white shadow-sm hover:bg-gray-50 transition-colors dark:border-gray-700 dark:bg-[#0f0f0f] dark:hover:bg-gray-900/50"
+        className="w-full flex items-center justify-between gap-3 px-4 py-3 rounded-lg border border-line bg-surface-raised shadow-sm hover:bg-surface-sunken transition-colors"
       >
         <div className="flex items-center gap-3">
           {value ? (
             <>
               <div
-                className="w-8 h-8 rounded-md border-2 border-gray-300 dark:border-gray-600 shadow-sm"
+                className="w-8 h-8 rounded-md border-2 border-line shadow-sm"
                 style={{ backgroundColor: value }}
               />
               <div className="text-left">
-                <span className="block text-sm text-gray-700 dark:text-gray-300">
+                <span className="block text-sm text-content-secondary">
                   {selectedColorData?.name || 'Cor customizada'}
                 </span>
-                <span className="block text-xs text-gray-500 dark:text-gray-400">
+                <span className="block text-xs text-content-muted">
                   {value}
                 </span>
               </div>
             </>
           ) : (
-            <span className="text-sm text-gray-500 dark:text-gray-400">
+            <span className="text-sm text-content-muted">
               Selecione uma cor
             </span>
           )}
         </div>
         <svg
-          className={`w-5 h-5 text-gray-400 transition-transform ${isOpen ? 'rotate-180' : ''}`}
+          className={`w-5 h-5 text-content-muted transition-transform ${isOpen ? 'rotate-180' : ''}`}
           fill="none"
           stroke="currentColor"
           viewBox="0 0 24 24"
@@ -106,10 +106,10 @@ export default function ColorPicker({ value, onChange, label = 'Cor', className 
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: -10 }}
               transition={{ duration: 0.2 }}
-              className="absolute left-0 right-0 top-full mt-2 z-50 bg-white rounded-xl shadow-2xl border border-gray-200 overflow-hidden dark:bg-[#0f0f0f] dark:border-gray-800"
+              className="absolute left-0 right-0 top-full mt-2 z-50 bg-surface-raised rounded-xl shadow-2xl border border-line overflow-hidden"
             >
               <div className="p-4">
-                <h3 className="text-sm font-medium text-gray-900 dark:text-gray-100 mb-3">
+                <h3 className="text-sm font-medium text-content-primary mb-3">
                   Cores predefinidas
                 </h3>
 
@@ -123,8 +123,8 @@ export default function ColorPicker({ value, onChange, label = 'Cor', className 
                       whileTap={{ scale: 0.9 }}
                       className={`relative w-full aspect-square rounded-lg transition-all ${
                         value === color.hex
-                          ? 'ring-2 ring-offset-2 ring-theme-accent dark:ring-offset-gray-900'
-                          : 'hover:ring-2 hover:ring-offset-2 hover:ring-gray-400 dark:hover:ring-offset-gray-900'
+                          ? 'ring-2 ring-offset-2 ring-theme-accent ring-offset-surface-raised'
+                          : 'hover:ring-2 hover:ring-offset-2 hover:ring-line hover:ring-offset-surface-raised'
                       }`}
                       style={{ backgroundColor: color.hex }}
                       title={color.name}
@@ -158,14 +158,14 @@ export default function ColorPicker({ value, onChange, label = 'Cor', className 
                     whileTap={{ scale: 0.9 }}
                     className={`relative w-full aspect-square rounded-lg border-2 border-dashed transition-all ${
                       isCustomColor
-                        ? 'border-theme-accent bg-gradient-to-br from-theme-accent-light to-purple-50 dark:from-theme-primary-light dark:to-purple-900/20'
-                        : 'border-gray-300 bg-gray-50 hover:border-gray-400 hover:bg-gray-100 dark:border-gray-700 dark:bg-gray-800 dark:hover:border-gray-600 dark:hover:bg-gray-700'
+                        ? 'border-theme-accent bg-theme-accent-soft'
+                        : 'border-line bg-surface-sunken hover:border-line hover:bg-surface-sunken'
                     }`}
                     title="Selecionar cor customizada"
                   >
                     <div className="flex items-center justify-center h-full">
                       <svg
-                        className="w-5 h-5 text-gray-500 dark:text-gray-400"
+                        className="w-5 h-5 text-content-muted"
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -186,17 +186,17 @@ export default function ColorPicker({ value, onChange, label = 'Cor', className 
                     initial={{ opacity: 0, height: 0 }}
                     animate={{ opacity: 1, height: 'auto' }}
                     exit={{ opacity: 0, height: 0 }}
-                    className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg dark:bg-gray-800/50 mb-3"
+                    className="flex items-center gap-3 p-3 bg-surface-sunken rounded-lg mb-3"
                   >
                     <div
-                      className="w-10 h-10 rounded-md border-2 border-gray-300 dark:border-gray-600"
+                      className="w-10 h-10 rounded-md border-2 border-line"
                       style={{ backgroundColor: value }}
                     />
                     <div className="flex-1">
-                      <p className="text-xs font-medium text-gray-700 dark:text-gray-300">
+                      <p className="text-xs font-medium text-content-secondary">
                         Cor customizada
                       </p>
-                      <p className="text-xs text-gray-500 dark:text-gray-400">{value}</p>
+                      <p className="text-xs text-content-muted">{value}</p>
                     </div>
                   </motion.div>
                 )}
@@ -211,7 +211,7 @@ export default function ColorPicker({ value, onChange, label = 'Cor', className 
               </div>
 
               {value && (
-                <div className="p-3 border-t border-gray-200 dark:border-gray-800">
+                <div className="p-3 border-t border-line">
                   <button
                     type="button"
                     onClick={() => {
@@ -219,7 +219,7 @@ export default function ColorPicker({ value, onChange, label = 'Cor', className 
                       setIsOpen(false)
                       setShowCustom(false)
                     }}
-                    className="w-full px-3 py-2 text-sm text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors dark:text-gray-400 dark:hover:text-gray-200 dark:hover:bg-gray-800"
+                    className="w-full px-3 py-2 text-sm text-content-secondary hover:text-content-primary hover:bg-surface-sunken rounded-lg transition-colors"
                   >
                     Limpar seleção
                   </button>

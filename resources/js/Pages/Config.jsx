@@ -36,8 +36,8 @@ export default function Config({ userTheme = 'rose' }) {
         className="max-w-4xl"
       >
         <motion.div variants={itemVariants} className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Configurações</h1>
-          <p className="mt-2 text-gray-600 dark:text-gray-400">
+          <h1 className="text-3xl font-bold text-content-primary">Configurações</h1>
+          <p className="mt-2 text-content-secondary">
             Gerencie suas informações pessoais, preferências de segurança e aparência
           </p>
         </motion.div>

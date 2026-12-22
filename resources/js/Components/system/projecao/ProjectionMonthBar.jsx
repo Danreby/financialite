@@ -56,7 +56,7 @@ export default function ProjectionMonthBar({ data, maxValue, index = 0 }) {
                 type="button"
                 onClick={() => hasBreakdown && setExpanded((p) => !p)}
                 className={`w-full text-left rounded-xl px-3 py-2.5 transition-colors ${
-                    hasBreakdown ? 'cursor-pointer hover:bg-gray-50 dark:hover:bg-white/[0.03]' : 'cursor-default'
+                    hasBreakdown ? 'cursor-pointer hover:bg-surface-sunken' : 'cursor-default'
                 }`}
                 style={isCurrentMonth ? {
                     backgroundColor: 'color-mix(in srgb, var(--theme-accent) 9%, transparent)',
@@ -72,10 +72,10 @@ export default function ProjectionMonthBar({ data, maxValue, index = 0 }) {
                             />
                         )}
                         <span
-                            className={`text-[11px] font-semibold uppercase tracking-wide ${
+                            className={`text-xs font-semibold ${
                                 isCurrentMonth
                                     ? 'font-bold'
-                                    : 'text-gray-400 dark:text-gray-500'
+                                    : 'text-content-muted'
                             }`}
                             style={isCurrentMonth ? { color: 'var(--theme-accentText)' } : {}}
                         >
@@ -83,7 +83,7 @@ export default function ProjectionMonthBar({ data, maxValue, index = 0 }) {
                         </span>
                     </div>
 
-                    <div className="flex-1 relative h-1.5 rounded-full bg-gray-100 dark:bg-white/[0.07] overflow-hidden">
+                    <div className="flex-1 relative h-1.5 rounded-full bg-surface-sunken overflow-hidden">
                         <motion.div
                             className="absolute left-0 top-0 h-full rounded-full flex overflow-hidden"
                             initial={{ width: 0 }}
@@ -125,12 +125,12 @@ export default function ProjectionMonthBar({ data, maxValue, index = 0 }) {
                             className="text-xs font-bold"
                             style={hasSimulated ? { color: 'var(--theme-accentText)' } : {}}
                         >
-                            <span className={!hasSimulated ? 'text-gray-700 dark:text-gray-200' : ''}>
+                            <span className={!hasSimulated ? 'text-content-secondary' : ''}>
                                 {formatCurrencyBRL(combinedTotal)}
                             </span>
                         </span>
                         {hasSimulated && realTotal > 0 && (
-                            <span className="text-[10px] text-gray-400 dark:text-gray-500 leading-none mt-0.5">
+                            <span className="text-xs text-content-muted leading-none mt-0.5">
                                 {formatCurrencyBRL(realTotal + billKnownTotal)}
                             </span>
                         )}
@@ -141,7 +141,7 @@ export default function ProjectionMonthBar({ data, maxValue, index = 0 }) {
                             xmlns="http://www.w3.org/2000/svg"
                             viewBox="0 0 16 16"
                             fill="currentColor"
-                            className={`h-3 w-3 shrink-0 transition-transform text-gray-300 dark:text-gray-600 ${
+                            className={`h-3 w-3 shrink-0 transition-transform text-content-muted ${
                                 expanded ? 'rotate-180' : ''
                             }`}
                             aria-hidden="true"
@@ -154,7 +154,7 @@ export default function ProjectionMonthBar({ data, maxValue, index = 0 }) {
                 </div>
 
                 {hasSubInfo && (
-                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-1 pl-[68px] text-[10px] text-gray-400 dark:text-gray-600">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-1 pl-[68px] text-xs text-content-muted">
                         {realInstallmentTotal > 0 && (
                             <span>💳 {formatCurrencyBRL(realInstallmentTotal)}</span>
                         )}
@@ -192,20 +192,20 @@ export default function ProjectionMonthBar({ data, maxValue, index = 0 }) {
                         transition={{ duration: 0.2, ease: 'easeInOut' }}
                         className="overflow-hidden"
                     >
-                        <div className="mx-3 mb-2 rounded-lg border border-gray-100 dark:border-white/[0.06] px-3 py-2 flex flex-col gap-1.5">
+                        <div className="mx-3 mb-2 rounded-lg border border-line px-3 py-2 flex flex-col gap-1.5">
 
                             {installmentBreakdown.length > 0 && (
                                 <>
-                                    <span className="text-[10px] uppercase tracking-wider text-gray-400 dark:text-gray-600 font-semibold">
+                                    <span className="text-xs text-content-muted font-semibold">
                                         Parcelamentos
                                     </span>
                                     {installmentBreakdown.map((item) => (
                                         <div key={item.id} className="flex items-center justify-between">
-                                            <span className="flex items-center gap-1.5 text-xs text-gray-600 dark:text-gray-300 truncate">
+                                            <span className="flex items-center gap-1.5 text-xs text-content-secondary truncate">
                                                 <span>💳</span>
                                                 {item.title}
                                             </span>
-                                            <span className="shrink-0 text-xs font-semibold ml-3 text-blue-500 dark:text-blue-400">
+                                            <span className="shrink-0 text-xs font-semibold ml-3 text-info-strong">
                                                 {formatCurrencyBRL(item.amount)}
                                             </span>
                                         </div>
@@ -215,16 +215,16 @@ export default function ProjectionMonthBar({ data, maxValue, index = 0 }) {
 
                             {recurringBreakdown.length > 0 && (
                                 <>
-                                    <span className={`text-[10px] uppercase tracking-wider text-gray-400 dark:text-gray-600 font-semibold ${installmentBreakdown.length > 0 ? 'mt-1' : ''}`}>
+                                    <span className={`text-xs text-content-muted font-semibold ${installmentBreakdown.length > 0 ? 'mt-1' : ''}`}>
                                         Recorrentes
                                     </span>
                                     {recurringBreakdown.map((item) => (
                                         <div key={item.id} className="flex items-center justify-between">
-                                            <span className="flex items-center gap-1.5 text-xs text-gray-600 dark:text-gray-300 truncate">
+                                            <span className="flex items-center gap-1.5 text-xs text-content-secondary truncate">
                                                 <span>🔁</span>
                                                 {item.title}
                                             </span>
-                                            <span className="shrink-0 text-xs font-semibold ml-3 text-cyan-600 dark:text-cyan-400">
+                                            <span className="shrink-0 text-xs font-semibold ml-3 text-info-strong">
                                                 {formatCurrencyBRL(item.amount)}
                                             </span>
                                         </div>
@@ -234,16 +234,16 @@ export default function ProjectionMonthBar({ data, maxValue, index = 0 }) {
 
                             {billBreakdown.length > 0 && (
                                 <>
-                                    <span className={`text-[10px] uppercase tracking-wider text-gray-400 dark:text-gray-600 font-semibold ${(installmentBreakdown.length > 0 || recurringBreakdown.length > 0) ? 'mt-1' : ''}`}>
+                                    <span className={`text-xs text-content-muted font-semibold ${(installmentBreakdown.length > 0 || recurringBreakdown.length > 0) ? 'mt-1' : ''}`}>
                                         Contas a pagar
                                     </span>
                                     {billBreakdown.map((item) => (
                                         <div key={item.id} className="flex items-center justify-between">
-                                            <span className="flex items-center gap-1.5 text-xs text-gray-600 dark:text-gray-300 truncate">
+                                            <span className="flex items-center gap-1.5 text-xs text-content-secondary truncate">
                                                 <span>📋</span>
                                                 {item.title}
                                                 {item.recurrence_type === 'yearly' && (
-                                                    <span className="text-[9px] text-gray-400 dark:text-gray-600 font-medium ml-0.5">(anual)</span>
+                                                    <span className="text-xs text-content-muted font-medium ml-0.5">(anual)</span>
                                                 )}
                                             </span>
                                             {item.amount !== null ? (
@@ -251,7 +251,7 @@ export default function ProjectionMonthBar({ data, maxValue, index = 0 }) {
                                                     {formatCurrencyBRL(item.amount)}
                                                 </span>
                                             ) : (
-                                                <span className="shrink-0 text-[10px] font-medium ml-3 text-gray-400 dark:text-gray-600 italic">
+                                                <span className="shrink-0 text-xs font-medium ml-3 text-content-muted italic">
                                                     variável
                                                 </span>
                                             )}
@@ -262,12 +262,12 @@ export default function ProjectionMonthBar({ data, maxValue, index = 0 }) {
 
                             {simulationBreakdown.length > 0 && (
                                 <>
-                                    <span className={`text-[10px] uppercase tracking-wider text-gray-400 dark:text-gray-600 font-semibold ${(installmentBreakdown.length > 0 || recurringBreakdown.length > 0 || billBreakdown.length > 0) ? 'mt-1' : ''}`}>
+                                    <span className={`text-xs text-content-muted font-semibold ${(installmentBreakdown.length > 0 || recurringBreakdown.length > 0 || billBreakdown.length > 0) ? 'mt-1' : ''}`}>
                                         Simulações
                                     </span>
                                     {simulationBreakdown.map((item) => (
                                         <div key={item.id} className="flex items-center justify-between">
-                                            <span className="flex items-center gap-1.5 text-xs text-gray-600 dark:text-gray-300 truncate">
+                                            <span className="flex items-center gap-1.5 text-xs text-content-secondary truncate">
                                                 <span>{item.recurring ? '🔁' : '🧮'}</span>
                                                 {item.title}
                                             </span>

@@ -26,7 +26,7 @@ function saveSimulations(_items) {
 function StatCard({ label, value, sub, icon, accentBg = false }) {
     return (
         <div
-            className="themed-card rounded-2xl p-3.5 lg:p-4 flex flex-col gap-1.5 relative overflow-hidden"
+            className="surface-card relative overflow-hidden p-3.5 lg:p-4 flex flex-col gap-1.5 relative"
             style={accentBg ? {
                 borderColor: 'color-mix(in srgb, var(--theme-accent) 35%, transparent)',
             } : {}}
@@ -40,7 +40,7 @@ function StatCard({ label, value, sub, icon, accentBg = false }) {
                 />
             )}
             <div className="flex items-center justify-between relative">
-                <span className="text-xs font-medium text-gray-500 dark:text-gray-400">{label}</span>
+                <span className="text-xs font-medium text-content-muted">{label}</span>
                 {icon && (
                     <span className="text-base leading-none" aria-hidden="true">{icon}</span>
                 )}
@@ -49,10 +49,10 @@ function StatCard({ label, value, sub, icon, accentBg = false }) {
                 className="text-xl lg:text-2xl font-bold relative"
                 style={accentBg ? { color: 'var(--theme-accentText)' } : {}}
             >
-                <span className={!accentBg ? 'text-gray-900 dark:text-gray-100' : ''}>{value}</span>
+                <span className={!accentBg ? 'text-content-primary' : ''}>{value}</span>
             </span>
             {sub && (
-                <span className="text-xs text-gray-400 dark:text-gray-500 relative leading-tight">{sub}</span>
+                <span className="text-xs text-content-muted relative leading-tight">{sub}</span>
             )}
         </div>
     );
@@ -134,11 +134,11 @@ export default function Projecao({
                                         <path fillRule="evenodd" d="M0 0h1v15h15v1H0zm10 3.5a.5.5 0 0 1 .5-.5h4a.5.5 0 0 1 .5.5v4a.5.5 0 0 1-1 0V4.9l-3.613 4.417a.5.5 0 0 1-.74.037L7.06 6.767l-3.656 5.027a.5.5 0 0 1-.808-.588l4-5.5a.5.5 0 0 1 .758-.06l2.609 2.61L13.445 4H10.5a.5.5 0 0 1-.5-.5z" />
                                     </svg>
                                 </div>
-                                <h1 className="text-lg sm:text-xl font-bold text-gray-900 dark:text-gray-100">
+                                <h1 className="text-lg sm:text-xl font-bold text-content-primary">
                                     Projeção Financeira
                                 </h1>
                                 <span
-                                    className="hidden sm:inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
+                                    className="hidden sm:inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold"
                                     style={{
                                         backgroundColor: 'color-mix(in srgb, var(--theme-accent) 12%, transparent)',
                                         color: 'var(--theme-accentText)',
@@ -147,7 +147,7 @@ export default function Projecao({
                                     Simulador
                                 </span>
                             </div>
-                            <p className="text-sm text-gray-400 dark:text-gray-500 pl-[42px] sm:pl-[42px]">
+                            <p className="text-sm text-content-muted pl-[42px] sm:pl-[42px]">
                                 Veja o impacto de novas compras nas suas faturas, sem salvar nenhum dado.
                             </p>
                         </div>
@@ -156,7 +156,7 @@ export default function Projecao({
                             <button
                                 type="button"
                                 onClick={handleClear}
-                                className="shrink-0 flex items-center gap-1.5 text-xs text-red-500 dark:text-red-400 hover:text-red-600 dark:hover:text-red-300 font-semibold transition px-3 py-2 rounded-xl border border-red-200 dark:border-red-500/[0.25] hover:bg-red-50 dark:hover:bg-red-500/[0.08]"
+                                className="shrink-0 flex items-center gap-1.5 text-xs text-danger-strong hover:text-danger-strong font-semibold transition px-3 py-2 rounded-xl border border-danger/30 hover:bg-danger-soft"
                             >
                                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" className="h-3.5 w-3.5" aria-hidden="true">
                                     <path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0z"/>
@@ -220,11 +220,11 @@ export default function Projecao({
 
                     <FadeInItem className="flex flex-col gap-3">
 
-                        <div className="themed-card rounded-2xl overflow-hidden">
+                        <div className="surface-card relative overflow-hidden">
                             <button
                                 type="button"
                                 onClick={() => setShowForm((p) => !p)}
-                                className="w-full flex items-center justify-between px-4 py-3.5 text-left hover:bg-gray-50 dark:hover:bg-white/[0.02] transition-colors"
+                                className="w-full flex items-center justify-between px-4 py-3.5 text-left hover:bg-surface-sunken transition-colors"
                             >
                                 <div className="flex items-center gap-2">
                                     <span
@@ -236,7 +236,7 @@ export default function Projecao({
                                             <path d="M8 2a.5.5 0 0 1 .5.5v5h5a.5.5 0 0 1 0 1h-5v5a.5.5 0 0 1-1 0v-5h-5a.5.5 0 0 1 0-1h5v-5A.5.5 0 0 1 8 2"/>
                                         </svg>
                                     </span>
-                                    <span className="text-sm font-semibold text-gray-800 dark:text-gray-100">
+                                    <span className="text-sm font-semibold text-content-primary">
                                         Nova simulação
                                     </span>
                                 </div>
@@ -244,7 +244,7 @@ export default function Projecao({
                                     xmlns="http://www.w3.org/2000/svg"
                                     viewBox="0 0 16 16"
                                     fill="currentColor"
-                                    className={`h-4 w-4 text-gray-400 transition-transform ${showForm ? 'rotate-180' : ''}`}
+                                    className={`h-4 w-4 text-content-muted transition-transform ${showForm ? 'rotate-180' : ''}`}
                                     aria-hidden="true"
                                 >
                                     <path fillRule="evenodd" d="M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z" />
@@ -261,7 +261,7 @@ export default function Projecao({
                                         transition={{ duration: 0.22, ease: 'easeInOut' }}
                                         className="overflow-hidden"
                                     >
-                                        <div className="px-4 pb-4 pt-1 border-t border-gray-100 dark:border-white/[0.06]">
+                                        <div className="px-4 pb-4 pt-1 border-t border-line">
                                             <SimulationPanel
                                                 bankAccounts={bankAccounts}
                                                 categories={categories}
@@ -273,13 +273,13 @@ export default function Projecao({
                             </AnimatePresence>
                         </div>
 
-                        <div className="themed-card rounded-2xl p-4 flex flex-col gap-3">
+                        <div className="surface-card relative overflow-hidden p-4 flex flex-col gap-3">
                             <div className="flex items-center justify-between">
-                                <span className="text-sm font-bold text-gray-800 dark:text-gray-100">
+                                <span className="text-sm font-bold text-content-primary">
                                     Simulações
                                 </span>
                                 <span
-                                    className="text-[11px] font-semibold rounded-full px-2 py-0.5"
+                                    className="text-xs font-semibold rounded-full px-2 py-0.5"
                                     style={hasSimulations ? {
                                         backgroundColor: 'color-mix(in srgb, var(--theme-accent) 13%, transparent)',
                                         color: 'var(--theme-accentText)',
@@ -307,10 +307,10 @@ export default function Projecao({
                                         >
                                             🧮
                                         </div>
-                                        <p className="text-sm font-medium text-gray-400 dark:text-gray-500">
+                                        <p className="text-sm font-medium text-content-muted">
                                             Nenhuma simulação
                                         </p>
-                                        <p className="text-xs text-gray-300 dark:text-gray-600 max-w-[200px] leading-relaxed">
+                                        <p className="text-xs text-content-muted max-w-[200px] leading-relaxed">
                                             Adicione uma compra acima para ver o impacto nas suas faturas
                                         </p>
                                     </motion.div>
@@ -333,7 +333,7 @@ export default function Projecao({
                     </FadeInItem>
 
                     <FadeInItem>
-                        <div className="themed-card rounded-2xl p-4 lg:p-5">
+                        <div className="surface-card relative overflow-hidden p-4 lg:p-5">
                             <ProjectionTimeline
                                 projectionData={projectionData}
                                 monthsAhead={monthsAhead}

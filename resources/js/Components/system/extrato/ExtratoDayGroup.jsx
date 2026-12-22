@@ -13,7 +13,7 @@ export default function ExtratoDayGroup({ group, onSelectTransaction }) {
       <button
         type="button"
         onClick={() => setIsExpanded(!isExpanded)}
-        className="flex w-full items-center justify-between px-4 py-2.5 sticky top-0 z-10 bg-gray-50/95 dark:bg-[#070707]/95 backdrop-blur-sm border-b border-gray-100 dark:border-gray-800/50 hover:bg-gray-100/95 dark:hover:bg-gray-800/50 transition-colors group"
+        className="flex w-full items-center justify-between px-4 py-2.5 sticky top-0 z-10 bg-surface-sunken backdrop-blur-sm border-b border-line hover:bg-surface-sunken transition-colors group"
         aria-expanded={isExpanded}
         aria-label={`${isExpanded ? 'Ocultar' : 'Mostrar'} transações de ${label}`}
       >
@@ -21,7 +21,7 @@ export default function ExtratoDayGroup({ group, onSelectTransaction }) {
           <motion.svg
             animate={{ rotate: isExpanded ? 90 : 0 }}
             transition={{ duration: 0.2 }}
-            className="h-3 w-3 text-gray-400 group-hover:text-gray-600 dark:group-hover:text-gray-300"
+            className="h-3 w-3 text-content-muted group-hover:text-content-secondary"
             fill="none"
             viewBox="0 0 24 24"
             stroke="currentColor"
@@ -29,17 +29,17 @@ export default function ExtratoDayGroup({ group, onSelectTransaction }) {
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
           </motion.svg>
 
-          <span className="text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wide">
+          <span className="text-xs font-semibold text-content-secondary">
             {label}
           </span>
 
-          <span className="rounded-full bg-gray-200 dark:bg-gray-700 px-2 py-0.5 text-[9px] font-semibold text-gray-600 dark:text-gray-400">
+          <span className="rounded-full bg-surface-sunken px-2 py-0.5 text-xs font-semibold text-content-secondary">
             {transactionCount}
           </span>
         </div>
 
-        <span className="text-xs font-medium text-gray-500 dark:text-gray-400">
-          Total: <strong className="text-gray-700 dark:text-gray-300">{formatCurrencyBRL(day_total)}</strong>
+        <span className="text-xs font-medium text-content-muted">
+          Total: <strong className="text-content-secondary">{formatCurrencyBRL(day_total)}</strong>
         </span>
       </button>
 

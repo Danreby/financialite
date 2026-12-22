@@ -31,13 +31,13 @@ export default function TransactionsList({ transactions = [], onEdit, onDelete, 
   if (!transactions.length) {
     return (
       <div className="flex flex-col items-center justify-center py-14 text-center">
-        <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-gray-100 dark:bg-white/5">
-          <Receipt className="h-7 w-7 text-gray-300 dark:text-gray-600" />
+        <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-surface-sunken">
+          <Receipt className="h-7 w-7 text-content-muted" />
         </div>
-        <p className="text-sm font-semibold text-gray-600 dark:text-gray-300">
+        <p className="text-sm font-semibold text-content-secondary">
           Nenhuma transação encontrada
         </p>
-        <p className="mt-1 text-xs text-gray-400 dark:text-gray-500">
+        <p className="mt-1 text-xs text-content-muted">
           Tente ajustar os filtros ou selecionar outro período.
         </p>
       </div>
@@ -55,14 +55,14 @@ export default function TransactionsList({ transactions = [], onEdit, onDelete, 
         return (
           <div key={dateKey}>
             <div className="flex items-center justify-between px-1 mb-1">
-              <span className="text-[11px] font-semibold capitalize text-gray-500 dark:text-gray-400">
+              <span className="text-xs font-semibold capitalize text-content-muted">
                 {formatGroupLabel(dateKey)}
               </span>
-              <span className="text-[11px] font-semibold tabular-nums text-red-500 dark:text-red-400">
+              <span className="text-xs font-semibold tabular-nums text-danger-strong">
                 -{formatCurrencyBRL(debitTotal)}
               </span>
             </div>
-            <div className="rounded-xl border border-gray-100 dark:border-gray-800/60 divide-y divide-gray-100 dark:divide-gray-800/40 overflow-hidden">
+            <div className="rounded-xl border border-line divide-y divide-line overflow-hidden">
               {txList.map((tx) => (
                 <TransactionRow
                   key={tx.id}

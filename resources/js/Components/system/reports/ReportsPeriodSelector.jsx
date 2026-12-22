@@ -12,18 +12,18 @@ export default function ReportsPeriodSelector({
   const safeValue = selectedKey || (hasPeriods ? periods[periods.length - 1]?.key : "");
 
   return (
-    <div className="rounded-2xl p-3 shadow-md themed-card sm:p-3 lg:p-4">
+    <div className="p-3 surface-card relative overflow-hidden sm:p-3 lg:p-4">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h2 className="text-base sm:text-lg font-semibold text-gray-900 dark:text-gray-100">
+          <h2 className="text-base sm:text-lg font-semibold text-content-primary">
             Fatura por período
           </h2>
-          <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-300 mt-1">
+          <p className="text-xs sm:text-sm text-content-secondary mt-1">
             Escolha um mês/ano para visualizar a fatura e todas as transações daquele período.
           </p>
         </div>
         {isLoading && (
-          <span className="text-[11px] sm:text-xs text-gray-500 dark:text-gray-400">Carregando...</span>
+          <span className="text-xs text-content-muted">Carregando...</span>
         )}
       </div>
 
@@ -32,7 +32,7 @@ export default function ReportsPeriodSelector({
           value={safeValue}
           onChange={(event) => onChange?.(event.target.value)}
           disabled={!hasPeriods || isLoading}
-          className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs sm:text-sm shadow-sm themed-focus dark:border-gray-700 dark:bg-[#0f0f0f] dark:text-gray-100 sm:min-w-[230px]"
+          className="w-full rounded-lg border border-line bg-surface-raised px-3 py-2 text-xs sm:text-sm shadow-sm themed-focus text-content-primary sm:min-w-[230px]"
         >
           {hasPeriods ? (
             periods.map((period) => (
@@ -49,15 +49,15 @@ export default function ReportsPeriodSelector({
           type="button"
           onClick={() => onOpen?.(safeValue)}
           disabled={!hasPeriods || !safeValue || isLoading}
-          className="h-[42px] sm:h-[42px] rounded-full px-4 text-[11px] sm:text-xs font-semibold uppercase tracking-wide w-full sm:w-auto flex items-center justify-center whitespace-nowrap"
+          className="h-[42px] sm:h-[42px] rounded-full px-4 text-xs font-semibold w-full sm:w-auto flex items-center justify-center whitespace-nowrap"
         >
           Ver fatura
         </PrimaryButton>
       </div>
 
-      <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 text-xs sm:text-sm text-gray-600 dark:text-gray-300">
+      <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 text-xs sm:text-sm text-content-secondary">
         <p>
-          Períodos detectados: <span className="font-semibold text-gray-900 dark:text-gray-100">{periods.length}</span>
+          Períodos detectados: <span className="font-semibold text-content-primary">{periods.length}</span>
         </p>
         <p className="sm:text-right">
           Último período: {hasPeriods ? periods[periods.length - 1]?.label : "-"}

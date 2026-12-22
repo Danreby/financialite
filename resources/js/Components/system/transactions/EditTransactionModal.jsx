@@ -190,25 +190,25 @@ export default function EditTransactionModal({
 
           <div className="flex flex-col gap-1">
             <div className="inline-flex items-center gap-2 rounded-full p-1 text-xs font-medium">
-              <label className="inline-flex cursor-pointer items-center gap-2 rounded-full px-3 py-1 text-gray-700 transition hover:bg-white hover:shadow-sm dark:text-gray-200 dark:hover:bg-gray-800">
+              <label className="inline-flex cursor-pointer items-center gap-2 rounded-full px-3 py-1 text-content-secondary transition hover:bg-surface-raised hover:shadow-sm">
                 <input
                   type="radio"
                   name="edit_type"
                   value="debit"
                   checked={type === "debit"}
                   onChange={(e) => setType(e.target.value)}
-                  className="h-3 w-3 appearance-none rounded-full border border-gray-400 themed-radio dark:border-gray-600"
+                  className="h-3 w-3 appearance-none rounded-full border border-line themed-radio"
                 />
                 <span>Débito</span>
               </label>
-              <label className="inline-flex cursor-pointer items-center gap-2 rounded-full px-3 py-1 text-gray-700 transition hover:bg-white hover:shadow-sm dark:text-gray-200 dark:hover:bg-gray-800">
+              <label className="inline-flex cursor-pointer items-center gap-2 rounded-full px-3 py-1 text-content-secondary transition hover:bg-surface-raised hover:shadow-sm">
                 <input
                   type="radio"
                   name="edit_type"
                   value="credit"
                   checked={type === "credit"}
                   onChange={(e) => setType(e.target.value)}
-                  className="h-3 w-3 appearance-none rounded-full border border-gray-400 checked:border-emerald-600 checked:bg-emerald-600 dark:border-gray-600"
+                  className="h-3 w-3 appearance-none rounded-full border border-line checked:border-success/30 checked:bg-success"
                 />
                 <span>Crédito</span>
               </label>
@@ -253,7 +253,7 @@ export default function EditTransactionModal({
           </div>
 
           <div className="flex items-center justify-between md:col-span-2">
-            <span className="text-sm md:text-base font-medium text-gray-700 dark:text-gray-200">
+            <span className="text-sm md:text-base font-medium text-content-secondary">
               Transação recorrente
             </span>
             <BareButton
@@ -265,11 +265,11 @@ export default function EditTransactionModal({
               className={`relative inline-flex h-6 w-11 items-center rounded-full transition focus:outline-none focus:ring-2 themed-ring focus:ring-offset-2 ${
                 isRecurring
                   ? "themed-toggle-on"
-                  : "bg-gray-300 dark:bg-gray-700"
+                  : "bg-line-strong"
               }`}
             >
               <span
-                className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition ${
+                className={`inline-block h-5 w-5 transform rounded-full bg-surface-raised shadow transition ${
                   isRecurring ? "translate-x-5" : "translate-x-1"
                 }`}
               />
@@ -277,7 +277,7 @@ export default function EditTransactionModal({
           </div>
 
           <div className="flex items-center justify-between md:col-span-2">
-            <span className="text-sm md:text-base font-medium text-gray-700 dark:text-gray-200">
+            <span className="text-sm md:text-base font-medium text-content-secondary">
               Marcar como pago
             </span>
             <BareButton
@@ -291,14 +291,14 @@ export default function EditTransactionModal({
                   return next;
                 });
               }}
-              className={`relative inline-flex h-6 w-11 items-center rounded-full transition focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:ring-offset-2 ${
+              className={`relative inline-flex h-6 w-11 items-center rounded-full transition focus:outline-none focus:ring-2 focus:ring-success/30 focus:ring-offset-2 ${
                 status === "paid"
-                  ? "bg-emerald-600 shadow-lg shadow-emerald-600/40"
-                  : "bg-gray-300 dark:bg-gray-700"
+                  ? "bg-success"
+                  : "bg-line-strong"
               }`}
             >
               <span
-                className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition ${
+                className={`inline-block h-5 w-5 transform rounded-full bg-surface-raised shadow transition ${
                   status === "paid" ? "translate-x-5" : "translate-x-1"
                 }`}
               />
@@ -316,14 +316,14 @@ export default function EditTransactionModal({
           )}
 
           <div className="flex flex-col gap-1">
-            <label htmlFor="edit_category_id" className="text-xs font-medium text-gray-600 dark:text-gray-300">
+            <label htmlFor="edit_category_id" className="text-xs font-medium text-content-secondary">
               Categoria
             </label>
             <select
               id="edit_category_id"
               value={categoryId}
               onChange={(e) => setCategoryId(e.target.value)}
-              className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm md:text-base shadow-sm dark:border-gray-700 dark:bg-[#0f0f0f] dark:text-gray-100"
+              className="w-full rounded-md border border-line bg-surface-raised px-3 py-2 text-sm md:text-base shadow-sm text-content-primary"
             >
               <option value="">Sem categoria</option>
               {categories.map((category) => (
@@ -335,14 +335,14 @@ export default function EditTransactionModal({
           </div>
 
           <div className="flex flex-col gap-1">
-            <label htmlFor="edit_bank_user_id" className="text-xs font-medium text-gray-600 dark:text-gray-300">
+            <label htmlFor="edit_bank_user_id" className="text-xs font-medium text-content-secondary">
               Cartão
             </label>
             <select
               id="edit_bank_user_id"
               value={bankUserId}
               onChange={(e) => setBankUserId(e.target.value)}
-              className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm md:text-base shadow-sm dark:border-gray-700 dark:bg-[#0f0f0f] dark:text-gray-100"
+              className="w-full rounded-md border border-line bg-surface-raised px-3 py-2 text-sm md:text-base shadow-sm text-content-primary"
             >
               <option value="">Sem cartão</option>
               {bankAccounts.map((account) => (
@@ -358,7 +358,7 @@ export default function EditTransactionModal({
           <SecondaryButton
             type="button"
             onClick={onClose}
-            className="rounded-lg px-4 md:px-5 py-2 md:py-2.5 text-sm md:text-base font-medium text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
+            className="rounded-lg px-4 md:px-5 py-2 md:py-2.5 text-sm md:text-base font-medium text-content-secondary hover:bg-surface-sunken"
           >
             Cancelar
           </SecondaryButton>

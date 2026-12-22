@@ -31,11 +31,11 @@ export default function ReportsTopTransactions({ transactions = [], onSelect, li
 
   if (top.length === 0) {
     return (
-      <div className="rounded-2xl p-3 shadow-md themed-card sm:p-3 lg:p-4">
-        <h2 className="text-base sm:text-lg font-semibold text-gray-900 dark:text-gray-100">
+      <div className="p-3 surface-card relative overflow-hidden sm:p-3 lg:p-4">
+        <h2 className="text-base sm:text-lg font-semibold text-content-primary">
           Maiores transações
         </h2>
-        <p className="mt-2 text-xs sm:text-sm text-gray-500 dark:text-gray-400">
+        <p className="mt-2 text-xs sm:text-sm text-content-muted">
           Nenhuma transação encontrada.
         </p>
       </div>
@@ -49,13 +49,13 @@ export default function ReportsTopTransactions({ transactions = [], onSelect, li
     : 1
 
   return (
-    <div className="rounded-2xl p-3 shadow-md themed-card sm:p-3 lg:p-4">
+    <div className="p-3 surface-card relative overflow-hidden sm:p-3 lg:p-4">
       <div className="flex items-center justify-between mb-3">
         <div>
-          <h2 className="text-base sm:text-lg font-semibold text-gray-900 dark:text-gray-100">
+          <h2 className="text-base sm:text-lg font-semibold text-content-primary">
             Maiores transações
           </h2>
-          <p className="text-[10px] sm:text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+          <p className="text-xs text-content-muted mt-0.5">
             Top {top.length} por valor no período
           </p>
         </div>
@@ -72,7 +72,7 @@ export default function ReportsTopTransactions({ transactions = [], onSelect, li
               key={`${tx.id}-${i}`}
               className={`rounded-xl p-2.5 border border-transparent transition-colors ${
                 onSelect
-                  ? 'cursor-pointer hover:bg-gray-50 dark:hover:bg-white/[0.04] hover:border-gray-100 dark:hover:border-white/[0.07] active:bg-gray-100 dark:active:bg-white/[0.07]'
+                  ? 'cursor-pointer hover:bg-surface-sunken hover:border-line active:bg-surface-sunken'
                   : ''
               }`}
               onClick={() => onSelect?.(tx)}
@@ -87,11 +87,11 @@ export default function ReportsTopTransactions({ transactions = [], onSelect, li
             >
               <div className="flex items-start justify-between gap-2 mb-1.5">
                 <div className="flex items-center gap-2 min-w-0 flex-1">
-                  <span className="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full text-[10px] font-bold bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400">
+                  <span className="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full text-xs font-bold bg-surface-sunken text-content-muted">
                     {i + 1}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="text-xs sm:text-sm font-medium text-gray-900 dark:text-gray-100 truncate">
+                    <p className="text-xs sm:text-sm font-medium text-content-primary truncate">
                       {tx.title}
                     </p>
                     <div className="flex flex-wrap items-center gap-1.5 mt-0.5">
@@ -103,30 +103,30 @@ export default function ReportsTopTransactions({ transactions = [], onSelect, li
                           size="sm"
                         />
                       )}
-                      <span className="text-[10px] text-gray-400 dark:text-gray-500">
+                      <span className="text-xs text-content-muted">
                         {formatDate(tx.created_at)}
                       </span>
                     </div>
                   </div>
                 </div>
                 <div className="flex flex-col items-end flex-shrink-0">
-                  <span className={`text-xs sm:text-sm font-bold ${isCredit ? 'text-emerald-600 dark:text-emerald-400' : 'themed-amount'}`}>
+                  <span className={`text-xs sm:text-sm font-bold ${isCredit ? 'text-success-strong' : 'themed-amount'}`}>
                     {formatCurrencyBRL(value)}
                   </span>
                   {isCredit && tx.total_installments > 1 && (
-                    <span className="text-[9px] text-gray-400 dark:text-gray-500">
+                    <span className="text-xs text-content-muted">
                       {tx.display_installment ?? tx.current_installment ?? 1}/{tx.total_installments}x
                     </span>
                   )}
                 </div>
               </div>
 
-              <div className="h-1.5 rounded-full bg-gray-100 dark:bg-gray-800 overflow-hidden">
+              <div className="h-1.5 rounded-full bg-surface-sunken overflow-hidden">
                 <div
                   className={`h-full rounded-full transition-all duration-500 ease-out ${
                     isCredit
-                      ? 'bg-emerald-400 dark:bg-emerald-500'
-                      : 'bg-red-400 dark:bg-red-500'
+                      ? 'bg-success'
+                      : 'bg-danger'
                   }`}
                   style={{ width: `${pct}%` }}
                 />

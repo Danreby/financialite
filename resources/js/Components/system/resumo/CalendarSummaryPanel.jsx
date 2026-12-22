@@ -14,26 +14,26 @@ import { getIconEmoji } from '@/Utils/categoryIcons'
 
 function StatCard({ icon: Icon, label, value, color = 'gray', subtext }) {
   const colorMap = {
-    red: 'bg-red-50 dark:bg-red-950/20 text-red-600 dark:text-red-400',
-    green: 'bg-emerald-50 dark:bg-emerald-950/20 text-emerald-600 dark:text-emerald-400',
-    blue: 'bg-blue-50 dark:bg-blue-950/20 text-blue-600 dark:text-blue-400',
-    purple: 'bg-purple-50 dark:bg-purple-950/20 text-purple-600 dark:text-purple-400',
-    amber: 'bg-amber-50 dark:bg-amber-950/20 text-amber-600 dark:text-amber-400',
-    gray: 'bg-gray-50 dark:bg-gray-900/30 text-gray-600 dark:text-gray-400',
+    red: 'bg-danger-soft text-danger-strong',
+    green: 'bg-success-soft text-success-strong',
+    blue: 'bg-info-soft text-info-strong',
+    purple: 'bg-theme-accent-soft text-theme-accent',
+    amber: 'bg-warning-soft text-warning-strong',
+    gray: 'bg-surface-sunken text-content-secondary',
   }
 
   return (
-    <div className="flex items-center gap-3 p-3 rounded-xl bg-gray-50 dark:bg-gray-900/30">
+    <div className="flex items-center gap-3 p-3 rounded-xl bg-surface-sunken">
       <div className={`w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0 ${colorMap[color]}`}>
         <Icon className="w-4 h-4" />
       </div>
       <div className="min-w-0">
-        <p className="text-[10px] sm:text-xs text-gray-500 dark:text-gray-400 leading-tight">{label}</p>
-        <p className="text-sm sm:text-base font-semibold text-gray-900 dark:text-gray-100 leading-tight mt-0.5">
+        <p className="text-xs text-content-muted leading-tight">{label}</p>
+        <p className="text-sm sm:text-base font-semibold text-content-primary leading-tight mt-0.5">
           {value}
         </p>
         {subtext && (
-          <p className="text-[10px] text-gray-400 dark:text-gray-500 mt-0.5">{subtext}</p>
+          <p className="text-xs text-content-muted mt-0.5">{subtext}</p>
         )}
       </div>
     </div>
@@ -78,9 +78,9 @@ export default function CalendarSummaryPanel({ data = {} }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="themed-card rounded-2xl p-4 sm:p-5">
-        <h3 className="text-xs sm:text-sm font-semibold text-gray-900 dark:text-gray-100 flex items-center gap-2 mb-3">
-          <BarChart3 className="w-4 h-4 text-[var(--theme-accentText)]" />
+      <div className="surface-card relative overflow-hidden p-4 sm:p-5">
+        <h3 className="text-xs sm:text-sm font-semibold text-content-primary flex items-center gap-2 mb-3">
+          <BarChart3 className="w-4 h-4 text-theme-accent" />
           Resumo do Mês
         </h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -115,36 +115,36 @@ export default function CalendarSummaryPanel({ data = {} }) {
       </div>
 
       {calendarStats && (
-        <div className="themed-card rounded-2xl p-4 sm:p-5">
-          <h3 className="text-xs sm:text-sm font-semibold text-gray-900 dark:text-gray-100 flex items-center gap-2 mb-3">
-            <TrendingDown className="w-4 h-4 text-[var(--theme-accentText)]" />
+        <div className="surface-card relative overflow-hidden p-4 sm:p-5">
+          <h3 className="text-xs sm:text-sm font-semibold text-content-primary flex items-center gap-2 mb-3">
+            <TrendingDown className="w-4 h-4 text-theme-accent" />
             Análise do Calendário
           </h3>
           <div className="space-y-2">
             {calendarStats.mostExpensiveDay && (
-              <div className="flex items-center justify-between p-3 rounded-xl bg-red-50 dark:bg-red-950/15">
+              <div className="flex items-center justify-between p-3 rounded-xl bg-danger-soft">
                 <div>
-                  <p className="text-[10px] sm:text-xs text-gray-500 dark:text-gray-400">Dia mais caro</p>
-                  <p className="text-xs sm:text-sm font-semibold text-gray-900 dark:text-gray-100">
+                  <p className="text-xs text-content-muted">Dia mais caro</p>
+                  <p className="text-xs sm:text-sm font-semibold text-content-primary">
                     {new Date(calendarStats.mostExpensiveDay.date + 'T00:00:00').toLocaleDateString('pt-BR', {
                       day: '2-digit',
                       month: 'short',
                     })}
                   </p>
                 </div>
-                <span className="text-sm font-bold text-red-500 dark:text-red-400">
+                <span className="text-sm font-bold text-danger-strong">
                   {formatCurrencyBRL(calendarStats.mostExpensiveDay.total)}
                 </span>
               </div>
             )}
-            <div className="flex items-center justify-between p-3 rounded-xl bg-gray-50 dark:bg-gray-900/30">
+            <div className="flex items-center justify-between p-3 rounded-xl bg-surface-sunken">
               <div>
-                <p className="text-[10px] sm:text-xs text-gray-500 dark:text-gray-400">Média por dia ativo</p>
-                <p className="text-xs sm:text-sm font-semibold text-gray-900 dark:text-gray-100">
+                <p className="text-xs text-content-muted">Média por dia ativo</p>
+                <p className="text-xs sm:text-sm font-semibold text-content-primary">
                   {formatCurrencyBRL(calendarStats.avgPerActiveDay)}
                 </p>
               </div>
-              <span className="text-[10px] sm:text-xs px-2 py-1 rounded-full bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400 font-medium">
+              <span className="text-xs px-2 py-1 rounded-full bg-info-soft text-info-strong font-medium">
                 {calendarStats.daysWithTransactions} dias
               </span>
             </div>
@@ -153,9 +153,9 @@ export default function CalendarSummaryPanel({ data = {} }) {
       )}
 
       {topCategories.length > 0 && (
-        <div className="themed-card rounded-2xl p-4 sm:p-5">
-          <h3 className="text-xs sm:text-sm font-semibold text-gray-900 dark:text-gray-100 flex items-center gap-2 mb-3">
-            <TrendingUp className="w-4 h-4 text-[var(--theme-accentText)]" />
+        <div className="surface-card relative overflow-hidden p-4 sm:p-5">
+          <h3 className="text-xs sm:text-sm font-semibold text-content-primary flex items-center gap-2 mb-3">
+            <TrendingUp className="w-4 h-4 text-theme-accent" />
             Top Categorias
           </h3>
           <div className="space-y-2">
@@ -172,15 +172,15 @@ export default function CalendarSummaryPanel({ data = {} }) {
                           {getIconEmoji(cat.category_icon) || cat.category_icon}
                         </span>
                       )}
-                      <span className="text-xs font-medium text-gray-700 dark:text-gray-300 truncate">
+                      <span className="text-xs font-medium text-content-secondary truncate">
                         {cat.category_name}
                       </span>
                     </div>
-                    <span className="text-xs font-semibold text-gray-900 dark:text-gray-100 flex-shrink-0 ml-2">
+                    <span className="text-xs font-semibold text-content-primary flex-shrink-0 ml-2">
                       {formatCurrencyBRL(cat.total)}
                     </span>
                   </div>
-                  <div className="h-1.5 rounded-full bg-gray-100 dark:bg-gray-800 overflow-hidden">
+                  <div className="h-1.5 rounded-full bg-surface-sunken overflow-hidden">
                     <div
                       className="h-full rounded-full transition-all duration-300"
                       style={{
@@ -197,26 +197,26 @@ export default function CalendarSummaryPanel({ data = {} }) {
       )}
 
       {topCards.length > 0 && (
-        <div className="themed-card rounded-2xl p-4 sm:p-5">
-          <h3 className="text-xs sm:text-sm font-semibold text-gray-900 dark:text-gray-100 flex items-center gap-2 mb-3">
-            <CreditCard className="w-4 h-4 text-[var(--theme-accentText)]" />
+        <div className="surface-card relative overflow-hidden p-4 sm:p-5">
+          <h3 className="text-xs sm:text-sm font-semibold text-content-primary flex items-center gap-2 mb-3">
+            <CreditCard className="w-4 h-4 text-theme-accent" />
             Cartões
           </h3>
           <div className="space-y-2">
             {topCards.map((card, idx) => (
               <div
                 key={card.bank_user_id ?? idx}
-                className="flex items-center justify-between p-3 rounded-xl bg-gray-50 dark:bg-gray-900/30"
+                className="flex items-center justify-between p-3 rounded-xl bg-surface-sunken"
               >
                 <div className="min-w-0">
-                  <p className="text-xs sm:text-sm font-medium text-gray-900 dark:text-gray-100 truncate">
+                  <p className="text-xs sm:text-sm font-medium text-content-primary truncate">
                     {card.card_name}
                   </p>
-                  <p className="text-[10px] text-gray-500 dark:text-gray-400">
+                  <p className="text-xs text-content-muted">
                     {card.count} {card.count === 1 ? 'transação' : 'transações'}
                   </p>
                 </div>
-                <span className="text-xs sm:text-sm font-semibold text-gray-900 dark:text-gray-100 flex-shrink-0 ml-2">
+                <span className="text-xs sm:text-sm font-semibold text-content-primary flex-shrink-0 ml-2">
                   {formatCurrencyBRL(card.total)}
                 </span>
               </div>

@@ -9,7 +9,7 @@ function DeltaChip({ value, inverted = false }) {
 
   if (neutral) {
     return (
-      <span className="inline-flex items-center gap-0.5 rounded-full bg-gray-100 dark:bg-gray-800 px-2 py-0.5 text-[10px] font-semibold text-gray-500 dark:text-gray-400">
+      <span className="inline-flex items-center gap-0.5 rounded-full bg-surface-sunken px-2 py-0.5 text-xs font-semibold text-content-muted">
         ↔ 0%
       </span>
     )
@@ -17,10 +17,10 @@ function DeltaChip({ value, inverted = false }) {
 
   return (
     <span
-      className={`inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+      className={`inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-xs font-semibold ${
         positive
-          ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300'
-          : 'bg-rose-100 dark:bg-rose-900/30 text-rose-700 dark:text-rose-300'
+          ? 'bg-success-soft text-success-strong'
+          : 'bg-danger-soft text-danger-strong'
       }`}
     >
       {positive ? '↑' : '↓'} {pct}%
@@ -74,12 +74,12 @@ export default function ReportsMonthComparison({ monthlySummary = [] }) {
   ]
 
   return (
-    <div className="rounded-2xl p-3 shadow-md themed-card sm:p-3 lg:p-4">
+    <div className="p-3 surface-card relative overflow-hidden sm:p-3 lg:p-4">
       <div className="mb-3">
-        <h2 className="text-base sm:text-lg font-semibold text-gray-900 dark:text-gray-100">
+        <h2 className="text-base sm:text-lg font-semibold text-content-primary">
           Comparativo de meses
         </h2>
-        <p className="text-[10px] sm:text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+        <p className="text-xs text-content-muted mt-0.5">
           {previous.month_label} → {current.month_label}
         </p>
       </div>
@@ -93,35 +93,35 @@ export default function ReportsMonthComparison({ monthlySummary = [] }) {
           return (
             <div key={row.label}>
               <div className="flex items-center justify-between mb-1">
-                <span className="text-xs text-gray-600 dark:text-gray-400 font-medium">{row.label}</span>
+                <span className="text-xs text-content-secondary font-medium">{row.label}</span>
                 <DeltaChip value={row.delta} inverted={row.inverted} />
               </div>
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
-                  <span className="text-[10px] w-14 text-gray-400 dark:text-gray-500 flex-shrink-0 truncate">
+                  <span className="text-xs w-14 text-content-muted flex-shrink-0 truncate">
                     {previous.month_label?.split(' ')[0]}
                   </span>
-                  <div className="flex-1 h-2 rounded-full bg-gray-100 dark:bg-gray-800 overflow-hidden">
+                  <div className="flex-1 h-2 rounded-full bg-surface-sunken overflow-hidden">
                     <div
-                      className="h-full rounded-full bg-gray-300 dark:bg-gray-600 transition-all duration-500"
+                      className="h-full rounded-full bg-line-strong transition-all duration-500"
                       style={{ width: `${prevPct}%` }}
                     />
                   </div>
-                  <span className="text-[10px] font-medium text-gray-600 dark:text-gray-400 w-20 text-right flex-shrink-0">
+                  <span className="text-xs font-medium text-content-secondary w-20 text-right flex-shrink-0">
                     {formatCurrencyBRL(row.prev)}
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-[10px] w-14 text-gray-500 dark:text-gray-400 flex-shrink-0 truncate font-semibold">
+                  <span className="text-xs w-14 text-content-muted flex-shrink-0 truncate font-semibold">
                     {current.month_label?.split(' ')[0]}
                   </span>
-                  <div className="flex-1 h-2 rounded-full bg-gray-100 dark:bg-gray-800 overflow-hidden">
+                  <div className="flex-1 h-2 rounded-full bg-surface-sunken overflow-hidden">
                     <div
-                      className="h-full rounded-full bg-[var(--theme-accent)] transition-all duration-500"
+                      className="h-full rounded-full bg-theme-accent transition-all duration-500"
                       style={{ width: `${curPct}%` }}
                     />
                   </div>
-                  <span className="text-[10px] font-semibold text-gray-900 dark:text-gray-100 w-20 text-right flex-shrink-0">
+                  <span className="text-xs font-semibold text-content-primary w-20 text-right flex-shrink-0">
                     {formatCurrencyBRL(row.cur)}
                   </span>
                 </div>

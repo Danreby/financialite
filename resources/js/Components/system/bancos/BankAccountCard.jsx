@@ -14,10 +14,10 @@ const BankAccountCard = React.forwardRef(function BankAccountCard(
 
   const balanceColor =
     balance > 0
-      ? 'text-emerald-600 dark:text-emerald-400'
+      ? 'text-success-strong'
       : balance < 0
-        ? 'text-red-600 dark:text-red-400'
-        : 'text-gray-600 dark:text-gray-400';
+        ? 'text-danger-strong'
+        : 'text-content-secondary';
 
   return (
     <motion.div
@@ -27,7 +27,7 @@ const BankAccountCard = React.forwardRef(function BankAccountCard(
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -10 }}
       transition={{ duration: 0.25 }}
-      className="group relative rounded-2xl p-4 sm:p-5 themed-card themed-card-hover"
+      className="group relative p-4 sm:p-5 surface-card relative overflow-hidden themed-card-hover"
     >
       <div className="flex items-start justify-between gap-2 mb-3">
         <div className="flex items-center gap-3 min-w-0">
@@ -35,10 +35,10 @@ const BankAccountCard = React.forwardRef(function BankAccountCard(
             <Landmark className="h-5 w-5 text-white" strokeWidth={1.75} aria-hidden="true" />
           </div>
           <div className="min-w-0">
-            <p className="text-sm font-semibold text-gray-900 dark:text-gray-100 truncate">
+            <p className="text-sm font-semibold text-content-primary truncate">
               {accountName}
             </p>
-            <p className="text-[11px] text-gray-400 dark:text-gray-500">Conta corrente</p>
+            <p className="text-xs text-content-muted">Conta corrente</p>
           </div>
         </div>
 
@@ -47,7 +47,7 @@ const BankAccountCard = React.forwardRef(function BankAccountCard(
             type="button"
             onClick={() => onStatement(account)}
             disabled={saving}
-            className="rounded-lg p-1.5 text-gray-400 hover:text-theme-accent hover:bg-theme-accent/10 transition-colors"
+            className="rounded-lg p-1.5 text-content-muted hover:text-theme-accent hover:bg-theme-accent/10 transition-colors"
             aria-label="Ver extrato"
             title="Extrato da conta"
           >
@@ -57,7 +57,7 @@ const BankAccountCard = React.forwardRef(function BankAccountCard(
             type="button"
             onClick={() => onAdjust(account)}
             disabled={saving}
-            className="rounded-lg p-1.5 text-gray-400 hover:text-emerald-500 hover:bg-emerald-50 dark:hover:bg-emerald-900/20 transition-colors"
+            className="rounded-lg p-1.5 text-content-muted hover:text-success-strong hover:bg-success-soft transition-colors"
             aria-label="Ajustar saldo"
             title="Adicionar ou subtrair valor"
           >
@@ -67,7 +67,7 @@ const BankAccountCard = React.forwardRef(function BankAccountCard(
             type="button"
             onClick={() => onEdit(account)}
             disabled={saving}
-            className="rounded-lg p-1.5 text-gray-400 hover:text-theme-accent hover:bg-theme-accent/10 transition-colors"
+            className="rounded-lg p-1.5 text-content-muted hover:text-theme-accent hover:bg-theme-accent/10 transition-colors"
             aria-label="Editar conta"
             title="Editar saldo"
           >
@@ -77,7 +77,7 @@ const BankAccountCard = React.forwardRef(function BankAccountCard(
             type="button"
             onClick={() => onDelete({ bankUserId: account.id, name: accountName })}
             disabled={saving}
-            className="rounded-lg p-1.5 text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
+            className="rounded-lg p-1.5 text-content-muted hover:text-danger-strong hover:bg-danger-soft transition-colors"
             aria-label="Remover conta"
             title="Remover conta"
           >
@@ -95,8 +95,8 @@ const BankAccountCard = React.forwardRef(function BankAccountCard(
       </div>
 
       {account.income_count > 0 && (
-        <div className="mt-2 flex items-center gap-1.5 text-[11px] text-gray-500 dark:text-gray-400">
-          <TrendingUp className="h-3 w-3 text-emerald-500 flex-shrink-0" strokeWidth={2} />
+        <div className="mt-2 flex items-center gap-1.5 text-xs text-content-muted">
+          <TrendingUp className="h-3 w-3 text-success-strong flex-shrink-0" strokeWidth={2} />
           <span>
             {account.income_count} {account.income_count === 1 ? 'receita vinculada' : 'receitas vinculadas'}
             {account.income_total ? ` · ${formatCurrencyBRL(account.income_total)}/mês` : ''}

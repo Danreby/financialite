@@ -212,11 +212,11 @@ export default function FileUpload({
                 onClick={() => !disabled && fileInputRef.current?.click()}
                 className={`
                     relative flex flex-col items-center justify-center 
-                    border-2 border-dashed rounded-xl p-6 cursor-pointer
-                    transition-all duration-200 ease-in-out
+ border-2 border-dashed rounded-xl p-6 cursor-pointer
+ transition-all duration-200 ease-in-out
                     ${isDragging
                         ? 'border-theme-accent bg-theme-accent-light'
-                        : 'border-gray-300 dark:border-gray-600 hover:border-theme-accent dark:hover:border-theme-accent hover:bg-gray-50 dark:hover:bg-gray-800/50'
+                        : 'border-line hover:border-theme-accent dark:hover:border-theme-accent hover:bg-surface-sunken'
                     }
                     ${disabled ? 'opacity-50 cursor-not-allowed' : ''}
                 `}
@@ -233,14 +233,14 @@ export default function FileUpload({
 
                 <UploadIcon
                     className={`w-10 h-10 mb-3 transition-colors ${
-                        isDragging ? 'text-theme-accent' : 'text-gray-400 dark:text-gray-500'
+                        isDragging ? 'text-theme-accent' : 'text-content-muted'
                     }`}
                 />
 
-                <p className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                <p className="text-sm font-medium text-content-secondary">
                     {isDragging ? 'Solte os arquivos aqui' : 'Arraste arquivos ou clique para selecionar'}
                 </p>
-                <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                <p className="mt-1 text-xs text-content-muted">
                     {ALLOWED_EXTENSIONS.slice(0, 5).join(', ')}... (máx. {formatFileSize(MAX_FILE_SIZE)})
                 </p>
             </div>
@@ -254,13 +254,13 @@ export default function FileUpload({
                         className="space-y-2"
                     >
                         <div className="flex items-center justify-between">
-                            <span className="text-xs font-medium text-gray-600 dark:text-gray-400">
+                            <span className="text-xs font-medium text-content-secondary">
                                 {selectedFiles.length} arquivo(s) selecionado(s)
                             </span>
                             <button
                                 type="button"
                                 onClick={handleClearAll}
-                                className="text-xs text-gray-500 hover:text-red-500 dark:text-gray-400 dark:hover:text-red-400"
+                                className="text-xs text-content-muted hover:text-danger-strong"
                             >
                                 Limpar todos
                             </button>
@@ -274,9 +274,9 @@ export default function FileUpload({
                                     initial={{ opacity: 0, x: -20 }}
                                     animate={{ opacity: 1, x: 0 }}
                                     exit={{ opacity: 0, x: 20 }}
-                                    className="flex items-center gap-3 p-2 bg-gray-50 dark:bg-gray-800 rounded-lg"
+                                    className="flex items-center gap-3 p-2 bg-surface-sunken rounded-lg"
                                 >
-                                    <div className="flex-shrink-0 w-10 h-10 rounded-lg overflow-hidden bg-gray-100 dark:bg-gray-700 flex items-center justify-center">
+                                    <div className="flex-shrink-0 w-10 h-10 rounded-lg overflow-hidden bg-surface-sunken flex items-center justify-center">
                                         {item.preview ? (
                                             <img
                                                 src={item.preview}
@@ -291,10 +291,10 @@ export default function FileUpload({
                                     </div>
 
                                     <div className="flex-1 min-w-0">
-                                        <p className="text-sm font-medium text-gray-700 dark:text-gray-300 truncate">
+                                        <p className="text-sm font-medium text-content-secondary truncate">
                                             {item.file.name}
                                         </p>
-                                        <p className="text-xs text-gray-500 dark:text-gray-400">
+                                        <p className="text-xs text-content-muted">
                                             {formatFileSize(item.file.size)}
                                         </p>
                                     </div>
@@ -302,7 +302,7 @@ export default function FileUpload({
                                     <button
                                         type="button"
                                         onClick={() => handleRemoveFile(item.id)}
-                                        className="p-1 text-gray-400 hover:text-red-500 dark:hover:text-red-400 transition-colors"
+                                        className="p-1 text-content-muted hover:text-danger-strong transition-colors"
                                     >
                                         <XIcon className="w-4 h-4" />
                                     </button>
@@ -316,9 +316,9 @@ export default function FileUpload({
                             disabled={uploading || selectedFiles.length === 0}
                             className={`
                                 w-full flex items-center justify-center gap-2 px-4 py-2.5 
-                                rounded-lg text-sm font-semibold transition-all
+ rounded-lg text-sm font-semibold transition-all
                                 ${uploading || selectedFiles.length === 0
-                                    ? 'bg-gray-200 dark:bg-gray-700 text-gray-500 cursor-not-allowed'
+                                    ? 'bg-surface-sunken text-content-muted cursor-not-allowed'
                                     : 'bg-theme-accent hover:bg-theme-accent-hover text-white shadow-md hover:shadow-lg'
                                 }
                             `}

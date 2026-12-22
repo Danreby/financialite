@@ -103,8 +103,8 @@ export default function CategoryForm({ isOpen, onClose, onSuccess, categories = 
 
 				{/* Nome */}
 				<div>
-					<label htmlFor="name" className="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1.5">
-						Nome da categoria <span className="text-red-500">*</span>
+					<label htmlFor="name" className="block text-sm font-medium text-content-secondary mb-1.5">
+						Nome da categoria <span className="text-danger-strong">*</span>
 					</label>
 					<input
 						id="name"
@@ -112,13 +112,13 @@ export default function CategoryForm({ isOpen, onClose, onSuccess, categories = 
 						type="text"
 						maxLength={120}
 						placeholder="Ex: Mercado, Lazer, Shopping"
-						className="w-full rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-sm shadow-sm themed-focus dark:border-gray-700 dark:bg-[#0f0f0f] dark:text-gray-100"
+						className="w-full rounded-xl border border-line bg-surface-raised px-3 py-2.5 text-sm shadow-sm themed-focus text-content-primary"
 						required
 					/>
 				</div>
 
 				<div>
-					<label className="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-2">
+					<label className="block text-sm font-medium text-content-secondary mb-2">
 						Tipo
 					</label>
 					<div className="flex gap-2">
@@ -130,7 +130,7 @@ export default function CategoryForm({ isOpen, onClose, onSuccess, categories = 
 								className={`flex-1 flex items-center justify-center gap-2 rounded-xl border-2 px-4 py-2.5 text-sm font-medium transition-all ${
 									selectedType === opt.value
 										? 'themed-selected border-theme-accent'
-										: 'border-gray-300 bg-white hover:border-gray-400 dark:border-gray-700 dark:bg-[#0f0f0f] dark:hover:border-gray-600'
+										: 'border-line bg-surface-raised hover:border-line'
 								}`}
 							>
 								<span>{opt.emoji}</span> {opt.label}
@@ -141,14 +141,14 @@ export default function CategoryForm({ isOpen, onClose, onSuccess, categories = 
 
 				<div>
 					<div className="flex items-center justify-between mb-2">
-						<label className="block text-sm font-medium text-gray-700 dark:text-gray-200">
+						<label className="block text-sm font-medium text-content-secondary">
 							Ícone
 						</label>
 						{selectedIcon && (
 							<button
 								type="button"
 								onClick={() => setSelectedIcon(null)}
-								className="flex items-center gap-1 text-xs text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors"
+								className="flex items-center gap-1 text-xs text-content-muted hover:text-content-secondary transition-colors"
 							>
 								{AVAILABLE_ICONS.find(i => i.name === selectedIcon)?.icon} Limpar
 							</button>
@@ -163,7 +163,7 @@ export default function CategoryForm({ isOpen, onClose, onSuccess, categories = 
 								className={`flex items-center justify-center p-3 rounded-lg border-2 transition-all ${
 									selectedIcon === iconItem.name
 										? 'themed-selected border-theme-accent scale-110'
-										: 'border-gray-300 bg-white hover:border-gray-400 hover:bg-gray-50 dark:border-gray-700 dark:bg-[#0f0f0f] dark:hover:bg-gray-900/50'
+										: 'border-line bg-surface-raised hover:border-line hover:bg-surface-sunken'
 								}`}
 								title={iconItem.label}
 							>
@@ -175,14 +175,14 @@ export default function CategoryForm({ isOpen, onClose, onSuccess, categories = 
 
 				<div>
 					<div className="flex items-center justify-between mb-2">
-						<label className="block text-sm font-medium text-gray-700 dark:text-gray-200">
+						<label className="block text-sm font-medium text-content-secondary">
 							Cor
 						</label>
 						{selectedColor && (
 							<button
 								type="button"
 								onClick={() => setSelectedColor(null)}
-								className="flex items-center gap-1.5 text-xs text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors"
+								className="flex items-center gap-1.5 text-xs text-content-muted hover:text-content-secondary transition-colors"
 							>
 								<span className="w-3 h-3 rounded-full inline-block" style={{ backgroundColor: selectedColor }} />
 								{AVAILABLE_COLORS.find(c => c.hex === selectedColor)?.name} — Limpar
@@ -197,8 +197,8 @@ export default function CategoryForm({ isOpen, onClose, onSuccess, categories = 
 								onClick={() => setSelectedColor(colorItem.hex)}
 								className={`w-full aspect-square rounded-lg border-2 transition-all ${
 									selectedColor === colorItem.hex
-										? 'border-theme-accent ring-2 ring-theme-accent ring-offset-2 dark:ring-offset-gray-900 scale-110'
-										: 'border-gray-300 hover:border-gray-400 dark:border-gray-700 dark:hover:border-gray-600'
+										? 'border-theme-accent ring-2 ring-theme-accent ring-offset-2 ring-offset-surface-raised scale-110'
+										: 'border-line hover:border-line'
 								}`}
 								title={colorItem.name}
 								style={{ backgroundColor: colorItem.hex }}
@@ -208,7 +208,7 @@ export default function CategoryForm({ isOpen, onClose, onSuccess, categories = 
 				</div>
 
 				{(selectedIcon || selectedColor) && (
-					<div className="flex items-center gap-3 p-3 rounded-xl border border-dashed border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/40">
+					<div className="flex items-center gap-3 p-3 rounded-xl border border-dashed border-line bg-surface-sunken">
 						<div
 							className="w-10 h-10 rounded-xl flex items-center justify-center text-xl shadow-sm flex-shrink-0"
 							style={{ backgroundColor: selectedColor || '#6B7280' }}
@@ -218,10 +218,10 @@ export default function CategoryForm({ isOpen, onClose, onSuccess, categories = 
 								: '🏷️'}
 						</div>
 						<div>
-							<p className="text-xs text-gray-500 dark:text-gray-400">Prévia da categoria</p>
-							<p className="text-sm font-semibold text-gray-900 dark:text-gray-100">
+							<p className="text-xs text-content-muted">Prévia da categoria</p>
+							<p className="text-sm font-semibold text-content-primary">
 								{selectedIcon ? AVAILABLE_ICONS.find(i => i.name === selectedIcon)?.label : 'Sem ícone'}
-								{selectedColor && <span className="ml-1.5 text-xs font-normal text-gray-500">· {AVAILABLE_COLORS.find(c => c.hex === selectedColor)?.name}</span>}
+								{selectedColor && <span className="ml-1.5 text-xs font-normal text-content-muted">· {AVAILABLE_COLORS.find(c => c.hex === selectedColor)?.name}</span>}
 							</p>
 						</div>
 					</div>

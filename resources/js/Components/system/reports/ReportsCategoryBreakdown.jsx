@@ -39,11 +39,11 @@ export default function ReportsCategoryBreakdown({ transactions = [] }) {
 
   if (breakdown.length === 0) {
     return (
-      <div className="rounded-2xl p-3 shadow-md themed-card sm:p-3 lg:p-4">
-        <h2 className="text-base sm:text-lg font-semibold text-gray-900 dark:text-gray-100">
+      <div className="p-3 surface-card relative overflow-hidden sm:p-3 lg:p-4">
+        <h2 className="text-base sm:text-lg font-semibold text-content-primary">
           Gastos por categoria
         </h2>
-        <p className="mt-2 text-xs sm:text-sm text-gray-500 dark:text-gray-400">
+        <p className="mt-2 text-xs sm:text-sm text-content-muted">
           Nenhuma transação encontrada.
         </p>
       </div>
@@ -56,12 +56,12 @@ export default function ReportsCategoryBreakdown({ transactions = [] }) {
   const restTotal = rest.reduce((s, i) => s + i.total, 0)
 
   return (
-    <div className="rounded-2xl p-3 shadow-md themed-card sm:p-3 lg:p-4">
+    <div className="p-3 surface-card relative overflow-hidden sm:p-3 lg:p-4">
       <div className="flex items-center justify-between mb-3">
-        <h2 className="text-base sm:text-lg font-semibold text-gray-900 dark:text-gray-100">
+        <h2 className="text-base sm:text-lg font-semibold text-content-primary">
           Gastos por categoria
         </h2>
-        <span className="text-[10px] sm:text-xs text-gray-500 dark:text-gray-400">
+        <span className="text-xs text-content-muted">
           {breakdown.length} {breakdown.length === 1 ? 'categoria' : 'categorias'} · {transactions.length} transações
         </span>
       </div>
@@ -80,22 +80,22 @@ export default function ReportsCategoryBreakdown({ transactions = [] }) {
                     {item.icon}
                   </span>
                   <div className="min-w-0">
-                    <span className="text-xs sm:text-sm font-medium text-gray-800 dark:text-gray-200 truncate block">
+                    <span className="text-xs sm:text-sm font-medium text-content-primary truncate block">
                       {item.name}
                     </span>
-                    <span className="text-[10px] text-gray-400 dark:text-gray-500">
+                    <span className="text-xs text-content-muted">
                       {item.count} transação(ões)
                     </span>
                   </div>
                 </div>
                 <div className="flex flex-col items-end flex-shrink-0 ml-3">
-                  <span className="text-xs sm:text-sm font-bold text-gray-900 dark:text-gray-100">
+                  <span className="text-xs sm:text-sm font-bold text-content-primary">
                     {formatCurrencyBRL(item.total)}
                   </span>
-                  <span className="text-[10px] text-gray-500 dark:text-gray-400">{pct}%</span>
+                  <span className="text-xs text-content-muted">{pct}%</span>
                 </div>
               </div>
-              <div className="h-2.5 rounded-full bg-gray-100 dark:bg-gray-800 overflow-hidden">
+              <div className="h-2.5 rounded-full bg-surface-sunken overflow-hidden">
                 <div
                   className="h-full rounded-full transition-all duration-700 ease-out"
                   style={{
@@ -110,12 +110,12 @@ export default function ReportsCategoryBreakdown({ transactions = [] }) {
         })}
 
         {rest.length > 0 && (
-          <div className="pt-2 border-t border-gray-100 dark:border-gray-800">
+          <div className="pt-2 border-t border-line">
             <div className="flex items-center justify-between">
-              <span className="text-xs text-gray-500 dark:text-gray-400">
+              <span className="text-xs text-content-muted">
                 +{rest.length} outra(s) categoria(s)
               </span>
-              <span className="text-xs font-semibold text-gray-700 dark:text-gray-300">
+              <span className="text-xs font-semibold text-content-secondary">
                 {formatCurrencyBRL(restTotal)}
               </span>
             </div>
@@ -123,10 +123,10 @@ export default function ReportsCategoryBreakdown({ transactions = [] }) {
         )}
       </div>
 
-      <div className="mt-4 pt-3 border-t border-gray-100 dark:border-gray-800">
+      <div className="mt-4 pt-3 border-t border-line">
         <div className="flex items-center justify-between">
-          <span className="text-xs sm:text-sm font-medium text-gray-600 dark:text-gray-400">Total</span>
-          <span className="text-sm sm:text-lg font-bold text-gray-900 dark:text-gray-100">
+          <span className="text-xs sm:text-sm font-medium text-content-secondary">Total</span>
+          <span className="text-sm sm:text-lg font-bold text-content-primary">
             {formatCurrencyBRL(totalAll)}
           </span>
         </div>

@@ -7,16 +7,16 @@ import { getIconEmoji } from "@/Utils/categoryIcons";
 import { formatCurrency, formatDate } from "@/Lib/formatters";
 
 const STATUS_CONFIG = {
-  overdue: { label: "Vencida", cls: "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400" },
-  unpaid: { label: "Pendente", cls: "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400" },
-  paid: { label: "Paga", cls: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400" },
+  overdue: { label: "Vencida", cls: "bg-danger-soft text-danger-strong" },
+  unpaid: { label: "Pendente", cls: "bg-warning-soft text-warning-strong" },
+  paid: { label: "Paga", cls: "bg-success-soft text-success-strong" },
 };
 
 function StatusBadge({ status }) {
   const cfg = STATUS_CONFIG[status];
   if (!cfg) return null;
   return (
-    <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${cfg.cls}`}>
+    <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${cfg.cls}`}>
       {cfg.label}
     </span>
   );
@@ -25,7 +25,7 @@ function StatusBadge({ status }) {
 function CategoryDot({ icon, name, color }) {
   const emoji = icon ? (getIconEmoji(icon) || icon) : null;
   return (
-    <span className="inline-flex items-center gap-1 text-[11px] text-gray-500 dark:text-gray-400">
+    <span className="inline-flex items-center gap-1 text-xs text-content-muted">
       {emoji ? (
         <span className="text-sm leading-none">{emoji}</span>
       ) : (
@@ -68,7 +68,7 @@ export default function TransactionRow({ transaction, onEdit, onDelete, onShowDe
 
   return (
     <div
-      className="group relative flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-gray-50 dark:hover:bg-white/[0.03] transition-colors cursor-pointer"
+      className="group relative flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-surface-sunken transition-colors cursor-pointer"
       onClick={handleRowClick}
       onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); handleRowClick(); } }}
       role={onShowDetails ? "button" : undefined}
@@ -77,8 +77,8 @@ export default function TransactionRow({ transaction, onEdit, onDelete, onShowDe
       <div
         className={`hidden sm:flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl ${
           isCredit
-            ? "bg-purple-100 text-purple-600 dark:bg-purple-900/30 dark:text-purple-400"
-            : "bg-red-100 text-red-600 dark:bg-red-900/30 dark:text-red-400"
+            ? "bg-theme-accent-soft text-theme-accent"
+            : "bg-danger-soft text-danger-strong"
         }`}
       >
         {isCredit ? <CreditCard className="h-4 w-4" /> : <ArrowDownLeft className="h-4 w-4" />}
@@ -86,19 +86,19 @@ export default function TransactionRow({ transaction, onEdit, onDelete, onShowDe
 
       <div
         className={`sm:hidden absolute left-0 top-2 bottom-2 w-1 rounded-r-full ${
-          isCredit ? "bg-purple-400" : "bg-red-400"
+          isCredit ? "bg-theme-accent" : "bg-danger"
         }`}
       />
 
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-          <p className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate max-w-[200px] sm:max-w-none">
+          <p className="text-sm font-medium text-content-primary truncate max-w-[200px] sm:max-w-none">
             {title}
           </p>
           <StatusBadge status={status} />
           {is_recurring && (
             <Tooltip label="Recorrente">
-              <span className="inline-flex items-center gap-0.5 rounded-full bg-violet-100 px-1.5 py-0.5 text-[10px] font-semibold text-violet-700 dark:bg-violet-900/30 dark:text-violet-400">
+              <span className="inline-flex items-center gap-0.5 rounded-full bg-theme-accent-soft px-1.5 py-0.5 text-xs font-semibold text-theme-accent">
                 <RefreshCw className="h-2.5 w-2.5" />
                 <span className="hidden xs:inline">Recorrente</span>
               </span>
@@ -106,7 +106,7 @@ export default function TransactionRow({ transaction, onEdit, onDelete, onShowDe
           )}
           {anexos_count > 0 && (
             <Tooltip label={`${anexos_count} anexo${anexos_count > 1 ? "s" : ""}`}>
-              <span className="inline-flex items-center gap-0.5 rounded-full bg-blue-50 px-1.5 py-0.5 text-[10px] font-medium text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">
+              <span className="inline-flex items-center gap-0.5 rounded-full bg-info-soft px-1.5 py-0.5 text-xs font-medium text-info-strong">
                 <Paperclip className="h-2.5 w-2.5" />
                 {anexos_count}
               </span>
@@ -119,17 +119,17 @@ export default function TransactionRow({ transaction, onEdit, onDelete, onShowDe
             <CategoryDot icon={category_icon} name={category_name} color={category_color} />
           )}
           {bank_name && (
-            <span className="text-[11px] text-gray-400 dark:text-gray-500">
+            <span className="text-xs text-content-muted">
               {bank_name}
               {installmentDisplay && (
-                <span className="ml-1 rounded bg-purple-100 dark:bg-purple-900/30 px-1 py-px text-[9px] font-semibold text-purple-700 dark:text-purple-300">
+                <span className="ml-1 rounded bg-theme-accent-soft px-1 py-px text-xs font-semibold text-theme-accent">
                   {installmentDisplay}
                 </span>
               )}
             </span>
           )}
           {description && (
-            <span className="hidden sm:inline text-[11px] text-gray-400 dark:text-gray-500 truncate max-w-[160px]">
+            <span className="hidden sm:inline text-xs text-content-muted truncate max-w-[160px]">
               {description}
             </span>
           )}
@@ -140,13 +140,13 @@ export default function TransactionRow({ transaction, onEdit, onDelete, onShowDe
         <span
           className={`text-sm font-bold tabular-nums ${
             isCredit
-              ? "text-purple-600 dark:text-purple-400"
-              : "text-red-600 dark:text-red-400"
+              ? "text-theme-accent"
+              : "text-danger-strong"
           }`}
         >
           {isCredit ? "" : "-"}{formatCurrency(amount)}
         </span>
-        <span className="text-[11px] text-gray-400 dark:text-gray-500 tabular-nums">
+        <span className="text-xs text-content-muted tabular-nums">
           {formatDate(created_at)}
         </span>
       </div>
@@ -157,7 +157,7 @@ export default function TransactionRow({ transaction, onEdit, onDelete, onShowDe
             type="button"
             onClick={stopAnd(onEdit)}
             aria-label={`Editar ${title}`}
-            className="rounded-lg p-1.5 text-gray-400 hover:text-gray-600 hover:bg-gray-100 dark:text-gray-500 dark:hover:text-gray-300 dark:hover:bg-white/10 transition-colors"
+            className="rounded-lg p-1.5 text-content-muted hover:text-content-secondary hover:bg-surface-sunken transition-colors"
           >
             <EditIcon type={1} size={16} />
           </button>
@@ -167,7 +167,7 @@ export default function TransactionRow({ transaction, onEdit, onDelete, onShowDe
             type="button"
             onClick={stopAnd(onDelete)}
             aria-label={`Remover ${title}`}
-            className="rounded-lg p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 dark:text-gray-500 dark:hover:text-red-400 dark:hover:bg-red-900/20 transition-colors"
+            className="rounded-lg p-1.5 text-content-muted hover:text-danger-strong hover:bg-danger-soft transition-colors"
           >
             <RemoveIcon type={1} size={16} />
           </button>

@@ -11,17 +11,17 @@ const FALLBACK_COLORS = [
 
 export default function ResumoCategoryAverages({ averages = [] }) {
   return (
-    <div className="themed-card rounded-2xl p-4 sm:p-5">
+    <div className="surface-card relative overflow-hidden p-4 sm:p-5">
       <div className="flex items-center justify-between mb-4">
-        <h2 className="text-sm sm:text-base font-semibold text-gray-900 dark:text-gray-100 flex items-center gap-2">
-          <BarChart3 className="w-4 h-4 sm:w-5 sm:h-5 text-[var(--theme-accentText)]" />
+        <h2 className="text-sm sm:text-base font-semibold text-content-primary flex items-center gap-2">
+          <BarChart3 className="w-4 h-4 sm:w-5 sm:h-5 text-theme-accent" />
           Média por Categoria (últimos 4 meses)
         </h2>
       </div>
 
       {averages.length === 0 ? (
         <div className="flex items-center justify-center py-8">
-          <p className="text-sm text-gray-400 dark:text-gray-500">Dados insuficientes para calcular médias</p>
+          <p className="text-sm text-content-muted">Dados insuficientes para calcular médias</p>
         </div>
       ) : (
         <ScrollArea maxHeightClassName="max-h-[400px]" className="pr-1">
@@ -35,7 +35,7 @@ export default function ResumoCategoryAverages({ averages = [] }) {
               return (
                 <div
                   key={item.category_id ?? idx}
-                  className="rounded-xl border border-gray-200 dark:border-gray-800 p-3 sm:p-4 bg-white dark:bg-[#0b0b0b] hover:shadow-md transition-shadow"
+                  className="rounded-xl border border-line p-3 sm:p-4 bg-surface-raised hover:shadow-md transition-shadow"
                 >
                   <div className="flex items-center gap-2 mb-3">
                     {item.category_icon && (
@@ -45,35 +45,35 @@ export default function ResumoCategoryAverages({ averages = [] }) {
                       className="w-2 h-2 rounded-full flex-shrink-0"
                       style={{ backgroundColor: color }}
                     />
-                    <span className="text-xs sm:text-sm font-medium text-gray-800 dark:text-gray-200 truncate">
+                    <span className="text-xs sm:text-sm font-medium text-content-primary truncate">
                       {item.category_name}
                     </span>
                   </div>
 
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
-                      <span className="text-[11px] text-gray-500 dark:text-gray-400">Este mês</span>
-                      <span className="text-xs sm:text-sm font-bold text-gray-900 dark:text-gray-100">
+                      <span className="text-xs text-content-muted">Este mês</span>
+                      <span className="text-xs sm:text-sm font-bold text-content-primary">
                         {formatCurrencyBRL(item.current_total)}
                       </span>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-[11px] text-gray-500 dark:text-gray-400">Média 4m</span>
-                      <span className="text-xs text-gray-600 dark:text-gray-300">
+                      <span className="text-xs text-content-muted">Média 4m</span>
+                      <span className="text-xs text-content-secondary">
                         {formatCurrencyBRL(item.average)}
                       </span>
                     </div>
-                    <div className="h-px bg-gray-100 dark:bg-gray-800" />
+                    <div className="h-px bg-surface-sunken" />
                     <div className="flex items-center justify-between">
-                      <span className="text-[11px] text-gray-500 dark:text-gray-400">Diferença</span>
+                      <span className="text-xs text-content-muted">Diferença</span>
                       <div className="flex items-center gap-1">
-                        {isAbove && <TrendingUp className="w-3 h-3 text-red-500" />}
-                        {isBelow && <TrendingDown className="w-3 h-3 text-emerald-500" />}
-                        {isEqual && <Minus className="w-3 h-3 text-gray-400" />}
+                        {isAbove && <TrendingUp className="w-3 h-3 text-danger-strong" />}
+                        {isBelow && <TrendingDown className="w-3 h-3 text-success-strong" />}
+                        {isEqual && <Minus className="w-3 h-3 text-content-muted" />}
                         <span className={`text-xs font-semibold ${
-                          isAbove ? 'text-red-500 dark:text-red-400' :
-                          isBelow ? 'text-emerald-600 dark:text-emerald-400' :
-                          'text-gray-500'
+                          isAbove ? 'text-danger-strong' :
+                          isBelow ? 'text-success-strong' :
+                          'text-content-muted'
                         }`}>
                           {isAbove ? '+' : ''}{item.diff_percent}%
                         </span>

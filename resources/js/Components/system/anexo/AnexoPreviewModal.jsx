@@ -42,19 +42,19 @@ export default function AnexoPreviewModal({
             title={anexo.original_name}
         >
             <div className="space-y-4">
-                <div className="relative min-h-[300px] max-h-[70vh] overflow-auto bg-gray-100 dark:bg-gray-900 rounded-lg">
+                <div className="relative min-h-[300px] max-h-[70vh] overflow-auto bg-surface-sunken rounded-lg">
                     {loading && (
-                        <div className="absolute inset-0 flex items-center justify-center bg-gray-100 dark:bg-gray-900">
-                            <LoadingSpinner className="w-8 h-8 text-gray-400" />
+                        <div className="absolute inset-0 flex items-center justify-center bg-surface-sunken">
+                            <LoadingSpinner className="w-8 h-8 text-content-muted" />
                         </div>
                     )}
 
                     {error && (
-                        <div className="absolute inset-0 flex flex-col items-center justify-center bg-gray-100 dark:bg-gray-900">
+                        <div className="absolute inset-0 flex flex-col items-center justify-center bg-surface-sunken">
                             <span className={getFileIconColor(anexo.icon_type)}>
                                 {getFileIcon(anexo.icon_type, 'w-16 h-16')}
                             </span>
-                            <p className="mt-4 text-sm text-gray-500 dark:text-gray-400">
+                            <p className="mt-4 text-sm text-content-muted">
                                 Não foi possível carregar o preview.
                             </p>
                             <button
@@ -89,7 +89,7 @@ export default function AnexoPreviewModal({
                     )}
                 </div>
 
-                <div className="flex items-center justify-between text-sm text-gray-600 dark:text-gray-400">
+                <div className="flex items-center justify-between text-sm text-content-secondary">
                     <div className="flex items-center gap-4">
                         <span>{anexo.formatted_size}</span>
                         <span>•</span>

@@ -25,7 +25,7 @@ export default function Tooltip({ label, position = "top", children }) {
     <div className="relative inline-flex group/tooltip">
       {children}
       <div
-        className={`pointer-events-none absolute z-30 whitespace-nowrap rounded-md bg-gray-900 px-2 py-1 text-[10px] font-medium text-gray-100 shadow-lg opacity-0 group-hover/tooltip:opacity-100 group-focus-within/tooltip:opacity-100 transition ${positionClasses}`}
+        className={`pointer-events-none absolute z-30 whitespace-nowrap rounded-md bg-gray-900 px-2 py-1 text-xs font-medium text-gray-100 shadow-lg opacity-0 group-hover/tooltip:opacity-100 group-focus-within/tooltip:opacity-100 transition ${positionClasses}`}
       >
         {label}
       </div>

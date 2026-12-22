@@ -9,10 +9,10 @@ export default function SavingsCard({ goal, onEdit, onDelete, onDeposit, onWithd
     <div
       className={`group relative rounded-xl border transition-all duration-200 ${
         isCompleted
-          ? 'border-emerald-200 bg-emerald-50/50 dark:border-emerald-800/60 dark:bg-emerald-950/20'
+          ? 'border-success/30 bg-success-soft'
           : goal.is_active
-            ? 'border-gray-200 bg-white shadow-sm hover:shadow-md dark:border-gray-800 dark:bg-[#0b0b0b]'
-            : 'border-gray-200/60 bg-gray-50 opacity-60 dark:border-gray-800/60 dark:bg-[#0a0a0a]'
+            ? 'border-line bg-surface-raised shadow-sm hover:shadow-md'
+            : 'border-line bg-surface-sunken opacity-60'
       }`}
     >
       <div className="flex items-start gap-3 p-3 sm:p-4">
@@ -23,11 +23,11 @@ export default function SavingsCard({ goal, onEdit, onDelete, onDeposit, onWithd
 
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2">
-            <h4 className="text-sm font-semibold text-gray-900 dark:text-gray-100 truncate">
+            <h4 className="text-sm font-semibold text-content-primary truncate">
               {goal.title}
             </h4>
             {isCompleted && (
-              <span className="rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase"
+              <span className="rounded-full px-2 py-0.5 text-xs font-semibold"
                 style={{ backgroundColor: 'rgba(34, 197, 94, 0.25)', color: '#16a34a' }}>
                 ✅ Concluída
               </span>
@@ -35,21 +35,21 @@ export default function SavingsCard({ goal, onEdit, onDelete, onDeposit, onWithd
           </div>
 
           {goal.description && (
-            <p className="mt-0.5 text-[11px] text-gray-400 dark:text-gray-500 truncate">
+            <p className="mt-0.5 text-xs text-content-muted truncate">
               {goal.description}
             </p>
           )}
 
           <div className="mt-2">
-            <div className="flex items-center justify-between text-[11px] mb-1">
-              <span className="text-gray-500 dark:text-gray-400">
+            <div className="flex items-center justify-between text-xs mb-1">
+              <span className="text-content-muted">
                 {formatCurrencyBRL(goal.current_amount)} de {formatCurrencyBRL(goal.target_amount)}
               </span>
               <span className="font-semibold" style={{ color: 'var(--theme-accentText)' }}>
                 {progress}%
               </span>
             </div>
-            <div className="h-2 w-full rounded-full bg-gray-200 dark:bg-gray-800 overflow-hidden">
+            <div className="h-2 w-full rounded-full bg-surface-sunken overflow-hidden">
               <div
                 className="h-full rounded-full transition-all duration-500 ease-out"
                 style={{
@@ -58,20 +58,20 @@ export default function SavingsCard({ goal, onEdit, onDelete, onDeposit, onWithd
                 }}
               />
             </div>
-            <p className="text-[10px] text-gray-400 mt-1">
+            <p className="text-xs text-content-muted mt-1">
               Faltam {formatCurrencyBRL(goal.remaining || 0)}
             </p>
           </div>
         </div>
       </div>
 
-      <div className="flex items-center justify-end gap-1 border-t border-gray-100 px-3 py-1.5 dark:border-gray-800/60 flex-wrap">
+      <div className="flex items-center justify-end gap-1 border-t border-line px-3 py-1.5 flex-wrap">
         {!isCompleted && (
           <>
             <button
               type="button"
               onClick={() => onDeposit?.(goal)}
-              className="rounded-lg px-2.5 py-1 text-[11px] font-medium text-emerald-600 hover:bg-emerald-50 transition dark:text-emerald-400 dark:hover:bg-emerald-900/20"
+              className="rounded-lg px-2.5 py-1 text-xs font-medium text-success-strong hover:bg-success-soft transition"
             >
               + Depositar
             </button>
@@ -79,7 +79,7 @@ export default function SavingsCard({ goal, onEdit, onDelete, onDeposit, onWithd
               <button
                 type="button"
                 onClick={() => onWithdraw?.(goal)}
-                className="rounded-lg px-2.5 py-1 text-[11px] font-medium text-amber-600 hover:bg-amber-50 transition dark:text-amber-400 dark:hover:bg-amber-900/20"
+                className="rounded-lg px-2.5 py-1 text-xs font-medium text-warning-strong hover:bg-warning-soft transition"
               >
                 - Retirar
               </button>
@@ -89,14 +89,14 @@ export default function SavingsCard({ goal, onEdit, onDelete, onDeposit, onWithd
         <button
           type="button"
           onClick={() => onEdit?.(goal)}
-          className="rounded-lg px-2.5 py-1 text-[11px] font-medium text-blue-600 hover:bg-blue-50 transition dark:text-blue-400 dark:hover:bg-blue-900/20"
+          className="rounded-lg px-2.5 py-1 text-xs font-medium text-info-strong hover:bg-info-soft transition"
         >
           Editar
         </button>
         <button
           type="button"
           onClick={() => onDelete?.(goal)}
-          className="rounded-lg px-2.5 py-1 text-[11px] font-medium text-red-500 hover:bg-red-50 transition dark:text-red-400 dark:hover:bg-red-900/20"
+          className="rounded-lg px-2.5 py-1 text-xs font-medium text-danger-strong hover:bg-danger-soft transition"
         >
           Remover
         </button>

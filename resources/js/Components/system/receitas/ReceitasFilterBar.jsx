@@ -30,23 +30,21 @@ export default function ReceitasFilterBar({
   const hasActiveFilters = filterType || filterStatus || searchTerm
 
   return (
-    <div className="rounded-2xl themed-card p-4 sm:p-5 flex flex-col gap-4">
+    <div className="surface-card relative overflow-hidden p-4 sm:p-5 flex flex-col gap-4">
       <div className="relative">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-content-muted pointer-events-none" />
         <input
           type="text"
           value={searchTerm}
           onChange={(e) => onSearch(e.target.value)}
           placeholder="Buscar por título, descrição ou banco..."
-          className="w-full pl-9 pr-8 py-2.5 rounded-xl text-sm bg-gray-100 dark:bg-gray-800 border-0 
-                     text-gray-700 dark:text-gray-300 placeholder-gray-400
-                     focus:ring-2 focus:ring-emerald-500/40 transition"
+          className="w-full pl-9 pr-8 py-2.5 rounded-xl text-sm bg-surface-sunken border-0 text-content-primary placeholder-content-muted focus:ring-2 focus:ring-theme-accent/40 transition"
           maxLength={255}
         />
         {searchTerm && (
           <button
             onClick={() => onSearch('')}
-            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition"
+            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-content-muted hover:text-content-secondary transition"
           >
             <X className="w-4 h-4" />
           </button>
@@ -62,8 +60,8 @@ export default function ReceitasFilterBar({
               onClick={() => onFilterType(pill.value)}
               className={`px-3 py-1.5 rounded-full text-xs font-medium transition-all
                 ${isActive
-                  ? 'bg-emerald-600 text-white shadow-sm'
-                  : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700'
+                  ? 'bg-theme-accent text-white shadow-sm'
+                  : 'bg-surface-sunken text-content-secondary hover:bg-surface-sunken'
                 }`}
             >
               {pill.label}
@@ -82,8 +80,8 @@ export default function ReceitasFilterBar({
                 onClick={() => onFilterStatus(opt.value)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all
                   ${isActive
-                    ? 'bg-gray-800 dark:bg-gray-200 text-white dark:text-gray-900'
-                    : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300'
+                    ? 'bg-theme-accent-soft text-theme-accent'
+                    : 'text-content-muted hover:text-content-secondary'
                   }`}
               >
                 {opt.label}
@@ -95,7 +93,7 @@ export default function ReceitasFilterBar({
         {hasActiveFilters && (
           <button
             onClick={() => { onFilterType(''); onFilterStatus(''); onSearch(''); }}
-            className="text-xs text-red-500 hover:text-red-600 font-medium transition flex items-center gap-1"
+            className="text-xs text-danger-strong hover:text-danger-strong font-medium transition flex items-center gap-1"
           >
             <X className="w-3 h-3" /> Limpar filtros
           </button>

@@ -219,7 +219,7 @@ export default function CompactFileUpload({
                     relative rounded-lg border-2 border-dashed transition-all
                     ${isDragging
                         ? 'border-theme-accent bg-theme-accent-light'
-                        : 'border-gray-300 dark:border-gray-600 hover:border-theme-accent dark:hover:border-theme-accent'
+                        : 'border-line hover:border-theme-accent dark:hover:border-theme-accent'
                     }
                     ${disabled ? 'opacity-50 cursor-not-allowed' : ''}
                 `}
@@ -240,18 +240,18 @@ export default function CompactFileUpload({
                             flex-shrink-0 p-1 sm:p-2 rounded sm:rounded-lg transition-colors
                             ${isDragging 
                                 ? 'bg-theme-accent-light' 
-                                : 'bg-gray-100 dark:bg-gray-800'
+                                : 'bg-surface-sunken'
                             }
                         `}>
                             <PaperclipIcon className={`w-3.5 h-3.5 sm:w-5 sm:h-5 ${
                                 isDragging 
                                     ? 'text-theme-accent' 
-                                    : 'text-gray-500 dark:text-gray-400'
+                                    : 'text-content-muted'
                             }`} />
                         </div>
                         
                         <div className="flex-1 min-w-0">
-                            <p className="text-[10px] sm:text-sm font-medium text-gray-700 dark:text-gray-300 truncate leading-tight">
+                            <p className="text-xs sm:text-sm font-medium text-content-secondary truncate leading-tight">
                                 {selectedFiles.length > 0 
                                     ? `${selectedFiles.length} arquivo${selectedFiles.length > 1 ? 's' : ''}`
                                     : isDragging 
@@ -259,10 +259,10 @@ export default function CompactFileUpload({
                                         : 'Anexar arquivo'
                                 }
                             </p>
-                            <p className="text-[9px] sm:text-xs text-gray-500 dark:text-gray-400 truncate hidden sm:block leading-tight mt-0.5">
+                            <p className="text-xs text-content-muted truncate hidden sm:block leading-tight mt-0.5">
                                 {ALLOWED_EXTENSIONS.slice(0, 4).join(', ')}... (máx. {formatFileSize(MAX_FILE_SIZE)})
                             </p>
-                            <p className="text-[8px] sm:text-xs text-gray-500 dark:text-gray-400 truncate sm:hidden leading-tight mt-0.5">
+                            <p className="text-[8px] sm:text-xs text-content-muted truncate sm:hidden leading-tight mt-0.5">
                                 JPG, PNG, PDF... (máx. 10MB)
                             </p>
                         </div>
@@ -277,7 +277,7 @@ export default function CompactFileUpload({
                                         e.stopPropagation();
                                         setShowFiles(!showFiles);
                                     }}
-                                    className="p-1 sm:p-2 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 rounded sm:rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+                                    className="p-1 sm:p-2 text-content-muted hover:text-content-secondary rounded sm:rounded-lg hover:bg-surface-sunken transition-colors"
                                     title={showFiles ? 'Ocultar arquivos' : 'Ver arquivos'}
                                 >
                                     <svg
@@ -295,9 +295,9 @@ export default function CompactFileUpload({
                                     onClick={handleUpload}
                                     disabled={uploading}
                                     className={`
-                                        flex items-center gap-0.5 sm:gap-1.5 px-1.5 py-1 sm:px-3 sm:py-2 rounded sm:rounded-lg text-[10px] sm:text-sm font-medium transition-all
+                                        flex items-center gap-0.5 sm:gap-1.5 px-1.5 py-1 sm:px-3 sm:py-2 rounded sm:rounded-lg text-xs sm:text-sm font-medium transition-all
                                         ${uploading
-                                            ? 'bg-gray-300 dark:bg-gray-700 text-gray-500 cursor-not-allowed'
+                                            ? 'bg-line-strong text-content-muted cursor-not-allowed'
                                             : 'bg-theme-accent hover:bg-theme-accent-hover text-white'
                                         }
                                     `}
@@ -322,7 +322,7 @@ export default function CompactFileUpload({
                                 type="button"
                                 onClick={() => !disabled && fileInputRef.current?.click()}
                                 disabled={disabled}
-                                className="px-2 py-1 sm:px-4 sm:py-2 bg-theme-accent hover:bg-theme-accent-hover text-white text-[10px] sm:text-sm font-medium rounded sm:rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
+                                className="px-2 py-1 sm:px-4 sm:py-2 bg-theme-accent hover:bg-theme-accent-hover text-white text-xs sm:text-sm font-medium rounded sm:rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
                             >
                                 <span className="hidden sm:inline">Selecionar</span>
                                 <span className="sm:hidden">+</span>
@@ -340,7 +340,7 @@ export default function CompactFileUpload({
                         exit={{ opacity: 0, height: 0 }}
                         className="overflow-hidden"
                     >
-                        <div className="space-y-1 p-1 sm:p-2 bg-gray-50 dark:bg-gray-900/30 rounded-lg max-h-24 sm:max-h-40 overflow-y-auto scrollbar-custom">
+                        <div className="space-y-1 p-1 sm:p-2 bg-surface-sunken rounded-lg max-h-24 sm:max-h-40 overflow-y-auto scrollbar-custom">
                             {selectedFiles.map((item) => (
                                 <motion.div
                                     key={item.id}
@@ -348,9 +348,9 @@ export default function CompactFileUpload({
                                     initial={{ opacity: 0, x: -10 }}
                                     animate={{ opacity: 1, x: 0 }}
                                     exit={{ opacity: 0, x: 10 }}
-                                    className="flex items-center gap-1.5 sm:gap-2 p-1 sm:p-2 bg-white dark:bg-gray-800 rounded group hover:bg-gray-50 dark:hover:bg-gray-800/80"
+                                    className="flex items-center gap-1.5 sm:gap-2 p-1 sm:p-2 bg-surface-raised rounded group hover:bg-surface-sunken"
                                 >
-                                    <div className="flex-shrink-0 w-6 h-6 sm:w-8 sm:h-8 rounded overflow-hidden bg-gray-100 dark:bg-gray-700 flex items-center justify-center">
+                                    <div className="flex-shrink-0 w-6 h-6 sm:w-8 sm:h-8 rounded overflow-hidden bg-surface-sunken flex items-center justify-center">
                                         {item.preview ? (
                                             <img
                                                 src={item.preview}
@@ -365,10 +365,10 @@ export default function CompactFileUpload({
                                     </div>
 
                                     <div className="flex-1 min-w-0">
-                                        <p className="text-[10px] sm:text-xs font-medium text-gray-700 dark:text-gray-300 truncate leading-tight">
+                                        <p className="text-xs font-medium text-content-secondary truncate leading-tight">
                                             {item.file.name}
                                         </p>
-                                        <p className="text-[9px] sm:text-xs text-gray-500 dark:text-gray-400 leading-tight">
+                                        <p className="text-xs text-content-muted leading-tight">
                                             {formatFileSize(item.file.size)}
                                         </p>
                                     </div>
@@ -376,7 +376,7 @@ export default function CompactFileUpload({
                                     <button
                                         type="button"
                                         onClick={() => handleRemoveFile(item.id)}
-                                        className="flex-shrink-0 p-0.5 sm:p-1 text-gray-400 hover:text-red-500 dark:hover:text-red-400 opacity-100 sm:opacity-0 group-hover:opacity-100 transition-all"
+                                        className="flex-shrink-0 p-0.5 sm:p-1 text-content-muted hover:text-danger-strong opacity-100 sm:opacity-0 group-hover:opacity-100 transition-all"
                                         title="Remover arquivo"
                                     >
                                         <XIcon className="w-3 h-3 sm:w-4 sm:h-4" />

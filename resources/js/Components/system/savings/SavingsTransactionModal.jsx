@@ -65,13 +65,13 @@ export default function SavingsTransactionModal({ isOpen, onClose, onConfirm, go
       maxWidth="sm"
     >
       <div className="mt-4 space-y-4">
-        <div className="rounded-xl border border-gray-200 bg-gray-50 p-3 dark:border-gray-700 dark:bg-[#0f0f0f]">
+        <div className="rounded-xl border border-line bg-surface-sunken p-3">
           <div className="flex items-center gap-3">
             <span className="text-2xl">{goal.icon || '💰'}</span>
             <div className="flex-1 min-w-0">
-              <h4 className="text-sm font-semibold text-gray-900 dark:text-gray-100 truncate">{goal.title}</h4>
-              <div className="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-                <span>Saldo: <strong className="text-gray-700 dark:text-gray-200">{formatCurrency(goal.current_amount)}</strong></span>
+              <h4 className="text-sm font-semibold text-content-primary truncate">{goal.title}</h4>
+              <div className="flex items-center gap-2 text-xs text-content-muted mt-0.5">
+                <span>Saldo: <strong className="text-content-secondary">{formatCurrency(goal.current_amount)}</strong></span>
                 <span>•</span>
                 <span>Meta: {formatCurrency(goal.target_amount)}</span>
               </div>
@@ -79,7 +79,7 @@ export default function SavingsTransactionModal({ isOpen, onClose, onConfirm, go
           </div>
 
           <div className="mt-2.5">
-            <div className="w-full h-1.5 rounded-full bg-gray-200 dark:bg-gray-700 overflow-hidden">
+            <div className="w-full h-1.5 rounded-full bg-surface-sunken overflow-hidden">
               <div
                 className="h-full rounded-full transition-all duration-500"
                 style={{
@@ -88,7 +88,7 @@ export default function SavingsTransactionModal({ isOpen, onClose, onConfirm, go
                 }}
               />
             </div>
-            <div className="flex justify-between mt-1 text-[10px] text-gray-400">
+            <div className="flex justify-between mt-1 text-xs text-content-muted">
               <span>{goal.progress ?? 0}%</span>
               <span>Falta {formatCurrency(remaining > 0 ? remaining : 0)}</span>
             </div>
@@ -96,14 +96,14 @@ export default function SavingsTransactionModal({ isOpen, onClose, onConfirm, go
         </div>
 
         {error && (
-          <div className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600 dark:bg-red-900/20 dark:text-red-400">
+          <div className="rounded-lg bg-danger-soft px-3 py-2 text-sm text-danger-strong">
             {error}
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1">
+            <label className="block text-xs font-semibold text-content-secondary mb-1">
               Valor (R$)
             </label>
             <input
@@ -114,15 +114,15 @@ export default function SavingsTransactionModal({ isOpen, onClose, onConfirm, go
               step="0.01"
               min="0.01"
               max={!isDeposit ? maxWithdraw : undefined}
-              className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm shadow-sm themed-focus dark:border-gray-700 dark:bg-[#0f0f0f] dark:text-gray-100"
+              className="w-full rounded-lg border border-line bg-surface-raised px-3 py-2.5 text-sm shadow-sm themed-focus text-content-primary"
               autoFocus
               required
             />
             {!isDeposit && (
-              <p className="text-[10px] text-gray-400 mt-1">Máximo disponível: {formatCurrency(maxWithdraw)}</p>
+              <p className="text-xs text-content-muted mt-1">Máximo disponível: {formatCurrency(maxWithdraw)}</p>
             )}
             {isDeposit && remaining > 0 && (
-              <p className="text-[10px] text-gray-400 mt-1">Faltam {formatCurrency(remaining)} para completar a meta</p>
+              <p className="text-xs text-content-muted mt-1">Faltam {formatCurrency(remaining)} para completar a meta</p>
             )}
           </div>
 
@@ -133,7 +133,7 @@ export default function SavingsTransactionModal({ isOpen, onClose, onConfirm, go
                   key={val}
                   type="button"
                   onClick={() => setAmount(String(val))}
-                  className="rounded-lg border border-gray-200 bg-white px-3 py-1 text-xs text-gray-600 transition hover:bg-gray-50 dark:border-gray-700 dark:bg-[#0f0f0f] dark:text-gray-400 dark:hover:bg-gray-800"
+                  className="rounded-lg border border-line bg-surface-raised px-3 py-1 text-xs text-content-secondary transition hover:bg-surface-sunken"
                 >
                   {val === maxWithdraw ? 'Tudo' : formatCurrency(val)}
                 </button>

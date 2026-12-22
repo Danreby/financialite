@@ -163,10 +163,10 @@ export default function Categorias({ categories }) {
 				<FadeInItem type="fast">
 					<header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 						<div>
-							<h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-gray-100">
+							<h1 className="text-xl sm:text-2xl font-bold text-content-primary">
 								Categorias
 							</h1>
-							<p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 mt-0.5">
+							<p className="text-xs sm:text-sm text-content-muted mt-0.5">
 								Organize suas transações com categorias personalizadas.
 							</p>
 						</div>
@@ -219,7 +219,7 @@ export default function Categorias({ categories }) {
 								className={`rounded-xl px-4 py-2 text-sm font-medium transition-all ${
 									typeFilter === tab.value
 										? 'bg-theme-accent text-white shadow-sm'
-										: 'bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-700'
+										: 'bg-surface-sunken text-content-secondary hover:bg-surface-sunken'
 								}`}
 							>
 								{tab.label}
@@ -229,17 +229,17 @@ export default function Categorias({ categories }) {
 				</FadeInItem>
 
 				<FadeInItem type="subtle">
-					<div className="rounded-2xl p-4 sm:p-5 shadow-md themed-card space-y-4">
+					<div className="p-4 sm:p-5 surface-card relative overflow-hidden space-y-4">
 						<div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 							<div className="flex items-center gap-2.5">
 								<div className="flex h-8 w-8 items-center justify-center rounded-lg bg-theme-accent/10 dark:bg-theme-accent/20 flex-shrink-0">
 									<span className="text-base">🏷️</span>
 								</div>
 								<div>
-									<h2 className="text-base sm:text-lg font-semibold text-gray-900 dark:text-gray-100">
+									<h2 className="text-base sm:text-lg font-semibold text-content-primary">
 										Suas Categorias
 									</h2>
-									<p className="text-[11px] sm:text-xs text-gray-500 dark:text-gray-400">
+									<p className="text-xs text-content-muted">
 										{localCategories.length} {localCategories.length === 1 ? 'categoria' : 'categorias'} cadastradas
 									</p>
 								</div>
@@ -251,11 +251,11 @@ export default function Categorias({ categories }) {
 									placeholder="Buscar categoria..."
 									value={searchQuery}
 									onChange={(e) => setSearchQuery(e.target.value)}
-									className="w-full rounded-lg border border-gray-200 bg-gray-50 pl-9 pr-3 py-2 text-xs sm:text-sm text-gray-900 placeholder-gray-400 transition-colors focus:border-theme-accent focus:outline-none focus:ring-1 focus:ring-theme-accent dark:border-gray-700 dark:bg-gray-800/50 dark:text-gray-100 dark:placeholder-gray-500"
+									className="w-full rounded-lg border border-line bg-surface-sunken pl-9 pr-3 py-2 text-xs sm:text-sm text-content-primary placeholder-content-muted transition-colors focus:border-theme-accent focus:outline-none focus:ring-1 focus:ring-theme-accent"
 									maxLength={255}
 								/>
 								<svg
-									className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400"
+									className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-content-muted"
 									fill="none"
 									viewBox="0 0 24 24"
 									strokeWidth={1.5}
@@ -299,19 +299,19 @@ export default function Categorias({ categories }) {
 
 				{AVAILABLE_ICONS.length > 0 && (
 					<FadeInItem type="subtle">
-						<div className="rounded-2xl p-4 sm:p-5 shadow-md themed-card">
-							<h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100 mb-3">
+						<div className="p-4 sm:p-5 surface-card relative overflow-hidden">
+							<h3 className="text-sm font-semibold text-content-primary mb-3">
 								Ícones disponíveis
 							</h3>
 							<div className="flex flex-wrap gap-2">
 								{AVAILABLE_ICONS.map((iconDef) => (
 									<div
 										key={iconDef.name}
-										className="flex flex-col items-center gap-1 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50 px-3 py-2 text-center hover:border-theme-accent/50 transition-colors"
+										className="flex flex-col items-center gap-1 rounded-xl border border-line bg-surface-sunken px-3 py-2 text-center hover:border-theme-accent/50 transition-colors"
 										title={iconDef.label}
 									>
 										<span className="text-xl">{iconDef.icon}</span>
-										<span className="text-[10px] text-gray-500 dark:text-gray-400 leading-tight max-w-[56px] truncate">{iconDef.label}</span>
+										<span className="text-xs text-content-muted leading-tight max-w-[56px] truncate">{iconDef.label}</span>
 									</div>
 								))}
 							</div>
@@ -355,13 +355,13 @@ export default function Categorias({ categories }) {
 
 function StatMini({ label, value, icon }) {
 	return (
-		<div className="rounded-2xl p-3 sm:p-4 shadow-md themed-card flex items-center gap-3">
+		<div className="p-3 sm:p-4 surface-card relative overflow-hidden flex items-center gap-3">
 			<div className="flex h-9 w-9 items-center justify-center rounded-xl bg-theme-accent/10 dark:bg-theme-accent/20 flex-shrink-0">
 				<span className="text-lg">{icon}</span>
 			</div>
 			<div className="min-w-0">
-				<p className="text-xs text-gray-500 dark:text-gray-400 truncate">{label}</p>
-				<p className="text-lg sm:text-xl font-bold text-gray-900 dark:text-gray-100">{value}</p>
+				<p className="text-xs text-content-muted truncate">{label}</p>
+				<p className="text-lg sm:text-xl font-bold text-content-primary">{value}</p>
 			</div>
 		</div>
 	);

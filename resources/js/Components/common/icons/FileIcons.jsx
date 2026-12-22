@@ -252,11 +252,11 @@ export function getFileIcon(iconType, className = 'w-5 h-5') {
 
 export function getFileIconColor(iconType) {
     const colors = {
-        image: 'text-blue-500 dark:text-blue-400',
-        pdf: 'text-red-500 dark:text-red-400',
-        spreadsheet: 'text-green-500 dark:text-green-400',
-        document: 'text-indigo-500 dark:text-indigo-400',
-        file: 'text-gray-500 dark:text-gray-400',
+        image: 'text-info-strong',
+        pdf: 'text-danger-strong',
+        spreadsheet: 'text-success-strong',
+        document: 'text-info-strong',
+        file: 'text-content-muted',
     };
 
     return colors[iconType] || colors.file;

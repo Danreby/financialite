@@ -15,9 +15,9 @@ const STATUS_LABELS = {
 }
 
 const STATUS_CLASSES = {
-  paid: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300',
-  unpaid: 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300',
-  overdue: 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300',
+  paid: 'bg-success-soft text-success-strong',
+  unpaid: 'bg-info-soft text-info-strong',
+  overdue: 'bg-danger-soft text-danger-strong',
 }
 
 function parseYearMonth(ym) {
@@ -97,8 +97,8 @@ export default function Parcelamentos({ installments = [], bankAccounts = [], ca
       <FadeInContainer className="w-full max-w-[1450px] 2xl:max-w-[1500px] mx-auto px-3 py-2 space-y-4 sm:px-4 sm:py-3 lg:px-5 lg:py-4">
         <FadeInItem type="fast">
           <header className="space-y-1">
-            <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-gray-100">Parcelamentos</h1>
-            <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 max-w-2xl">
+            <h1 className="text-xl sm:text-2xl font-bold text-content-primary">Parcelamentos</h1>
+            <p className="text-xs sm:text-sm text-content-muted max-w-2xl">
               Acompanhe todas as suas compras parceladas: quantas parcelas restam, quando termina cada pagamento e muito mais.
             </p>
           </header>
@@ -115,7 +115,7 @@ export default function Parcelamentos({ installments = [], bankAccounts = [], ca
         </FadeInItem>
 
         <FadeInItem type="subtle">
-          <div className="rounded-2xl p-3 sm:p-4 shadow-md themed-card">
+          <div className="p-3 sm:p-4 surface-card relative overflow-hidden">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:flex-wrap">
               <div className="flex gap-1 flex-wrap">
                 {[
@@ -131,7 +131,7 @@ export default function Parcelamentos({ installments = [], bankAccounts = [], ca
                     className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
                       filterStatus === opt.value
                         ? 'bg-theme-accent text-white'
-                        : 'bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700'
+                        : 'bg-surface-sunken text-content-secondary hover:bg-surface-sunken'
                     }`}
                   >
                     {opt.label}
@@ -146,10 +146,10 @@ export default function Parcelamentos({ installments = [], bankAccounts = [], ca
                     placeholder="Buscar..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full rounded-lg border border-gray-200 bg-gray-50 pl-8 pr-3 py-1.5 text-xs text-gray-900 placeholder-gray-400 focus:border-theme-accent focus:outline-none focus:ring-1 focus:ring-theme-accent dark:border-gray-700 dark:bg-gray-800/50 dark:text-gray-100 dark:placeholder-gray-500"
+                    className="w-full rounded-lg border border-line bg-surface-sunken pl-8 pr-3 py-1.5 text-xs text-content-primary placeholder-content-muted focus:border-theme-accent focus:outline-none focus:ring-1 focus:ring-theme-accent"
                     maxLength={255}
                   />
-                  <svg className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" aria-hidden>
+                  <svg className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 h-4 w-4 text-content-muted" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" aria-hidden>
                     <path strokeLinecap="round" strokeLinejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
                   </svg>
                 </div>
@@ -158,7 +158,7 @@ export default function Parcelamentos({ installments = [], bankAccounts = [], ca
                   <select
                     value={filterCard}
                     onChange={(e) => setFilterCard(e.target.value)}
-                    className="rounded-lg border border-gray-200 bg-gray-50 px-2 py-1.5 text-xs text-gray-900 focus:border-theme-accent focus:outline-none dark:border-gray-700 dark:bg-gray-800/50 dark:text-gray-100"
+                    className="rounded-lg border border-line bg-surface-sunken px-2 py-1.5 text-xs text-content-primary focus:border-theme-accent focus:outline-none"
                   >
                     <option value="">Todos os cartões</option>
                     {bankAccounts.map((acc) => (
@@ -171,7 +171,7 @@ export default function Parcelamentos({ installments = [], bankAccounts = [], ca
                   <select
                     value={filterCategory}
                     onChange={(e) => setFilterCategory(e.target.value)}
-                    className="rounded-lg border border-gray-200 bg-gray-50 px-2 py-1.5 text-xs text-gray-900 focus:border-theme-accent focus:outline-none dark:border-gray-700 dark:bg-gray-800/50 dark:text-gray-100"
+                    className="rounded-lg border border-line bg-surface-sunken px-2 py-1.5 text-xs text-content-primary focus:border-theme-accent focus:outline-none"
                   >
                     <option value="">Todas as categorias</option>
                     {categories.map((cat) => (
@@ -183,7 +183,7 @@ export default function Parcelamentos({ installments = [], bankAccounts = [], ca
                 <select
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value)}
-                  className="rounded-lg border border-gray-200 bg-gray-50 px-2 py-1.5 text-xs text-gray-900 focus:border-theme-accent focus:outline-none dark:border-gray-700 dark:bg-gray-800/50 dark:text-gray-100"
+                  className="rounded-lg border border-line bg-surface-sunken px-2 py-1.5 text-xs text-content-primary focus:border-theme-accent focus:outline-none"
                 >
                   <option value="remaining_desc">Mais parcelas restantes</option>
                   <option value="amount_desc">Maior valor</option>
@@ -193,7 +193,7 @@ export default function Parcelamentos({ installments = [], bankAccounts = [], ca
               </div>
             </div>
 
-            <p className="mt-2 text-[11px] text-gray-500 dark:text-gray-400">
+            <p className="mt-2 text-xs text-content-muted">
               {filtered.length} parcelamento(s) encontrado(s)
             </p>
           </div>
@@ -201,9 +201,9 @@ export default function Parcelamentos({ installments = [], bankAccounts = [], ca
 
         <FadeInItem type="subtle">
           {filtered.length > 0 ? (
-            <div className="rounded-2xl shadow-md themed-card overflow-hidden">
+            <div className="surface-card relative overflow-hidden">
               <ScrollArea maxHeightClassName="max-h-[400px] sm:max-h-[530px]">
-                <div className="divide-y divide-gray-100 dark:divide-gray-800">
+                <div className="divide-y divide-line">
                   <AnimatePresence mode="popLayout" initial={false}>
                     {filtered.map((tx) => (
                       <InstallmentRow key={tx.id} tx={tx} />
@@ -246,12 +246,12 @@ function InstallmentRow({ tx }) {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className={`p-3 sm:p-4 transition-colors ${isLate ? 'bg-red-50/50 dark:bg-red-900/10' : isDone ? 'bg-emerald-50/30 dark:bg-emerald-900/5' : ''}`}
+      className={`p-3 sm:p-4 transition-colors ${isLate ? 'bg-danger-soft' : isDone ? 'bg-success-soft' : ''}`}
     >
       <div className="flex items-start gap-3">
         <div className={`mt-0.5 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl text-sm font-semibold ${
-          isDone ? 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300'
-          : isLate ? 'bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-300'
+          isDone ? 'bg-success-soft text-success-strong'
+          : isLate ? 'bg-danger-soft text-danger-strong'
           : 'bg-theme-accent/10 dark:bg-theme-accent/20 text-theme-accent'
         }`}>
           {isDone ? '✅' : isLate ? '⚠️' : '🔄'}
@@ -259,16 +259,16 @@ function InstallmentRow({ tx }) {
 
         <div className="flex-1 min-w-0">
           <div className="flex flex-wrap items-center gap-2 mb-0.5">
-            <span className="text-sm font-semibold text-gray-900 dark:text-gray-100 truncate">{tx.title}</span>
-            <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${STATUS_CLASSES[tx.status] ?? STATUS_CLASSES.unpaid}`}>
+            <span className="text-sm font-semibold text-content-primary truncate">{tx.title}</span>
+            <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold ${STATUS_CLASSES[tx.status] ?? STATUS_CLASSES.unpaid}`}>
               {STATUS_LABELS[tx.status] ?? tx.status}
             </span>
-            <span className="inline-flex items-center rounded-full bg-purple-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-purple-700 dark:bg-purple-900/40 dark:text-purple-300">
+            <span className="inline-flex items-center rounded-full bg-theme-accent-soft px-2 py-0.5 text-xs font-semibold text-theme-accent">
               {tx.current_installment}/{tx.total_installments}x
             </span>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 text-[11px] text-gray-500 dark:text-gray-400 mb-2">
+          <div className="flex flex-wrap items-center gap-2 text-xs text-content-muted mb-2">
             {tx.bank_name && <span>💳 {tx.bank_name}</span>}
             {tx.category_name && (
               <CategoryBadge
@@ -282,13 +282,13 @@ function InstallmentRow({ tx }) {
           </div>
 
           <div className="mb-2">
-            <div className="flex items-center justify-between text-[10px] text-gray-500 dark:text-gray-400 mb-0.5">
+            <div className="flex items-center justify-between text-xs text-content-muted mb-0.5">
               <span>{tx.current_installment} paga(s)</span>
               <span>{remaining} restante(s)</span>
             </div>
-            <div className="h-2 w-full rounded-full bg-gray-100 dark:bg-gray-800 overflow-hidden">
+            <div className="h-2 w-full rounded-full bg-surface-sunken overflow-hidden">
               <div
-                className={`h-full rounded-full transition-all duration-700 ${isDone ? 'bg-emerald-500' : isLate ? 'bg-red-500' : 'bg-theme-accent'}`}
+                className={`h-full rounded-full transition-all duration-700 ${isDone ? 'bg-success' : isLate ? 'bg-danger' : 'bg-theme-accent'}`}
                 style={{ width: `${progress}%` }}
               />
             </div>
@@ -305,7 +305,7 @@ function InstallmentRow({ tx }) {
         <button
           type="button"
           onClick={() => setExpanded((p) => !p)}
-          className="flex-shrink-0 ml-1 rounded-lg p-1.5 text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+          className="flex-shrink-0 ml-1 rounded-lg p-1.5 text-content-muted hover:bg-surface-sunken transition-colors"
           aria-label={expanded ? 'Recolher' : 'Expandir'}
         >
           <svg
@@ -330,19 +330,19 @@ function InstallmentRow({ tx }) {
             transition={{ duration: 0.22 }}
             className="overflow-hidden"
           >
-            <div className="mt-3 pl-12 space-y-1 text-xs text-gray-600 dark:text-gray-400">
+            <div className="mt-3 pl-12 space-y-1 text-xs text-content-secondary">
               {tx.description && (
-                <p><span className="font-medium text-gray-700 dark:text-gray-300">Descrição:</span> {tx.description}</p>
+                <p><span className="font-medium text-content-secondary">Descrição:</span> {tx.description}</p>
               )}
-              <p><span className="font-medium text-gray-700 dark:text-gray-300">Primeira cobrança:</span> {startLabel}</p>
-              <p><span className="font-medium text-gray-700 dark:text-gray-300">Última parcela:</span> {completionLabel}</p>
+              <p><span className="font-medium text-content-secondary">Primeira cobrança:</span> {startLabel}</p>
+              <p><span className="font-medium text-content-secondary">Última parcela:</span> {completionLabel}</p>
               <p>
-                <span className="font-medium text-gray-700 dark:text-gray-300">Progresso:</span>{' '}
+                <span className="font-medium text-content-secondary">Progresso:</span>{' '}
                 {tx.current_installment} de {tx.total_installments} parcelas pagas ({progress}%)
               </p>
               {!isDone && (
                 <p>
-                  <span className="font-medium text-gray-700 dark:text-gray-300">Faltam:</span>{' '}
+                  <span className="font-medium text-content-secondary">Faltam:</span>{' '}
                   {remaining} parcela(s) totalizando {formatCurrencyBRL(remainingAmount)}
                 </p>
               )}
@@ -356,9 +356,9 @@ function InstallmentRow({ tx }) {
 
 function InfoChip({ label, value, accent }) {
   return (
-    <div className="rounded-lg bg-gray-50 dark:bg-gray-800/50 px-2.5 py-1.5">
-      <p className="text-[10px] text-gray-500 dark:text-gray-400 leading-tight">{label}</p>
-      <p className={`text-xs font-semibold truncate ${accent ? 'text-theme-accent' : 'text-gray-900 dark:text-gray-100'}`}>
+    <div className="rounded-lg bg-surface-sunken px-2.5 py-1.5">
+      <p className="text-xs text-content-muted leading-tight">{label}</p>
+      <p className={`text-xs font-semibold truncate ${accent ? 'text-theme-accent' : 'text-content-primary'}`}>
         {value}
       </p>
     </div>
@@ -367,13 +367,13 @@ function InfoChip({ label, value, accent }) {
 
 function StatCard({ label, value, icon, highlight, danger }) {
   return (
-    <div className={`rounded-2xl p-3 sm:p-4 shadow-md themed-card flex items-center gap-3 ${danger ? 'border border-red-200 dark:border-red-800' : ''}`}>
-      <div className={`flex h-9 w-9 items-center justify-center rounded-xl flex-shrink-0 ${danger ? 'bg-red-100 dark:bg-red-900/30' : 'bg-theme-accent/10 dark:bg-theme-accent/20'}`}>
+    <div className={`p-3 sm:p-4 surface-card relative overflow-hidden flex items-center gap-3 ${danger ? 'border border-danger/30' : ''}`}>
+      <div className={`flex h-9 w-9 items-center justify-center rounded-xl flex-shrink-0 ${danger ? 'bg-danger-soft' : 'bg-theme-accent/10 dark:bg-theme-accent/20'}`}>
         <span className="text-lg">{icon}</span>
       </div>
       <div className="min-w-0">
-        <p className="text-xs text-gray-500 dark:text-gray-400 truncate">{label}</p>
-        <p className={`text-base sm:text-lg font-bold truncate ${danger ? 'text-red-600 dark:text-red-400' : 'text-gray-900 dark:text-gray-100'}`}>
+        <p className="text-xs text-content-muted truncate">{label}</p>
+        <p className={`text-base sm:text-lg font-bold truncate ${danger ? 'text-danger-strong' : 'text-content-primary'}`}>
           {value}
         </p>
       </div>

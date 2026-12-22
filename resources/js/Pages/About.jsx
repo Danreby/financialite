@@ -81,17 +81,17 @@ export default function About() {
                 💰
               </span>
             </FadeInItem>
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-semibold text-gray-900 dark:text-gray-100">
+            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-semibold text-content-primary">
               Financialite
             </h1>
-            <p className="mt-1 text-base sm:text-lg text-gray-600 dark:text-gray-300 max-w-2xl">
+            <p className="mt-1 text-base sm:text-lg text-content-secondary max-w-2xl">
               Seu gerenciador financeiro pessoal inteligente e moderno
             </p>
-            <p className="mt-4 text-sm sm:text-base text-gray-600 dark:text-gray-400 max-w-3xl leading-relaxed">
+            <p className="mt-4 text-sm sm:text-base text-content-secondary max-w-3xl leading-relaxed">
               Desenvolvido por{' '}
               <a
                 href="https://danreby.github.io/danreby-portifolio/"
-                className="font-semibold text-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors duration-200"
+                className="font-semibold text-info-strong hover:text-info-strong transition-colors duration-200"
                 target="_blank"
                 rel="noopener noreferrer"
               >
@@ -105,7 +105,7 @@ export default function About() {
 
         <FadeInItem>
           <section className="mb-4">
-            <h2 className="text-2xl sm:text-3xl font-semibold text-gray-900 dark:text-gray-100 mb-4">
+            <h2 className="text-2xl sm:text-3xl font-semibold text-content-primary mb-4">
               Recursos Disponíveis
             </h2>
             <FadeInContainer stagger className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -125,10 +125,10 @@ export default function About() {
 
         <FadeInItem>
           <section className="mb-4 themed-section-highlight rounded-3xl p-6 sm:p-8 lg:p-10">
-            <h2 className="text-2xl sm:text-3xl font-semibold text-gray-900 dark:text-gray-100 mb-4">
+            <h2 className="text-2xl sm:text-3xl font-semibold text-content-primary mb-4">
               Sobre o Projeto
             </h2>
-            <div className="space-y-4 text-gray-700 dark:text-gray-300 leading-relaxed">
+            <div className="space-y-4 text-content-secondary leading-relaxed">
               <p className="text-base sm:text-lg">
                 Financialite é uma aplicação em constante evolução, desenvolvida com as tecnologias
                 mais modernas para garantir uma experiência de usuário excepcional. Novos recursos são
@@ -137,24 +137,24 @@ export default function About() {
                   href="https://github.com/Danreby/financialite"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="font-semibold text-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors duration-200"
+                  className="font-semibold text-info-strong hover:text-info-strong transition-colors duration-200"
                 >
                   repositório
                 </a>{' '}
                 no GitHub.
               </p>
               <p className="text-base sm:text-lg">
-                <span className="font-semibold text-blue-600 dark:text-blue-400">100% Pessoal:</span>{' '}
+                <span className="font-semibold text-info-strong">100% Pessoal:</span>{' '}
                 Este projeto não será monetizado, não contém anúncios e seus dados estão seguros. É
                 desenvolvido puramente para fins pessoais e não comerciais.
               </p>
               <p className="text-base sm:text-lg">
-                <span className="font-semibold text-green-600 dark:text-green-400">Código Aberto:</span>{' '}
+                <span className="font-semibold text-success-strong">Código Aberto:</span>{' '}
                 Sinta-se à vontade para explorar o repositório, contribuir com sugestões ou reportar
                 bugs através do GitHub.
               </p>
               <p className="text-base sm:text-lg">
-                <span className="font-semibold text-red-600 dark:text-red-400">Doações:</span>{' '}
+                <span className="font-semibold text-danger-strong">Doações:</span>{' '}
                 Sinta-se à vontade para apoiar o projeto através de doações, contribuindo para a manutenção e desenvolvimento contínuo da aplicação.
               </p>
             </div>
@@ -162,8 +162,8 @@ export default function About() {
         </FadeInItem>
 
         <FadeInItem>
-          <section className="rounded-2xl p-6 sm:p-8 lg:p-10 shadow-md themed-card">
-            <h2 className="text-2xl sm:text-3xl font-semibold text-gray-900 dark:text-gray-100 mb-4">
+          <section className="p-6 sm:p-8 lg:p-10 surface-card relative overflow-hidden">
+            <h2 className="text-2xl sm:text-3xl font-semibold text-content-primary mb-4">
               QR Code
             </h2>
 
@@ -178,20 +178,20 @@ export default function About() {
                 />
               </div>
               {/* <div className="text-center space-y-1">
-                <p className="text-sm font-medium text-gray-700 dark:text-gray-300">Bernardo Santos Rolim</p>
-                <p className="text-xs text-gray-500 dark:text-gray-400">Nubank · Chave aleatória</p>
+                <p className="text-sm font-medium text-content-secondary">Bernardo Santos Rolim</p>
+                <p className="text-xs text-content-muted">Nubank · Chave aleatória</p>
               </div> */}
             </div>
           </section>
         </FadeInItem>
 
         <FadeInItem>
-          <section className="rounded-2xl p-6 sm:p-8 lg:p-10 shadow-md themed-card">
-            <h2 className="text-2xl sm:text-3xl font-semibold text-gray-900 dark:text-gray-100 mb-4">
+          <section className="p-6 sm:p-8 lg:p-10 surface-card relative overflow-hidden">
+            <h2 className="text-2xl sm:text-3xl font-semibold text-content-primary mb-4">
               📱 Aplicativo Mobile
             </h2>
             <div className="space-y-4">
-              <p className="text-base sm:text-lg text-gray-700 dark:text-gray-300 leading-relaxed">
+              <p className="text-base sm:text-lg text-content-secondary leading-relaxed">
                 O Financialite também está disponível como aplicativo Android!
                 {/* Gerencie suas finanças de qualquer lugar, com sincronização em tempo real
                 com a versão web. */}
@@ -210,12 +210,12 @@ export default function About() {
                   href="https://github.com/Danreby/FinancialiteAPK/releases"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-sm font-medium text-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+                  className="inline-flex items-center gap-1.5 text-sm font-medium text-info-strong hover:text-info-strong transition-colors"
                 >
                   Ver todas as versões →
                 </a> */}
               </div>
-              <p className="text-xs text-gray-500 dark:text-gray-400">
+              <p className="text-xs text-content-muted">
                 Ao instalar, pode ser necessário habilitar &quot;Fontes desconhecidas&quot; nas configurações do Android.
               </p>
             </div>
@@ -224,7 +224,7 @@ export default function About() {
 
         <FadeInItem>
           <section className="mb-4">
-            <h2 className="text-2xl sm:text-3xl font-semibold text-gray-900 dark:text-gray-100 mb-4">
+            <h2 className="text-2xl sm:text-3xl font-semibold text-content-primary mb-4">
               Conecte-se Comigo
             </h2>
             <FadeInContainer stagger className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -243,8 +243,8 @@ export default function About() {
         </FadeInItem>
 
         <FadeInItem>
-          <section className="rounded-2xl p-6 sm:p-8 lg:p-10 shadow-md themed-card">
-            <h2 className="text-2xl sm:text-3xl font-semibold text-gray-900 dark:text-gray-100 mb-4">
+          <section className="p-6 sm:p-8 lg:p-10 surface-card relative overflow-hidden">
+            <h2 className="text-2xl sm:text-3xl font-semibold text-content-primary mb-4">
               Tecnologias Utilizadas
             </h2>
             <FadeInContainer stagger className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">

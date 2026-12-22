@@ -4,23 +4,23 @@ import { AlertTriangle, XCircle, CheckCircle, Info, Bell } from 'lucide-react'
 const CONFIG = {
   warning: {
     Icon: AlertTriangle,
-    bg: 'bg-amber-100 dark:bg-amber-900/30',
-    text: 'text-amber-600 dark:text-amber-400',
+    bg: 'bg-warning-soft',
+    text: 'text-warning-strong',
   },
   error: {
     Icon: XCircle,
-    bg: 'bg-red-100 dark:bg-red-900/30',
-    text: 'text-red-600 dark:text-red-400',
+    bg: 'bg-danger-soft',
+    text: 'text-danger-strong',
   },
   success: {
     Icon: CheckCircle,
-    bg: 'bg-emerald-100 dark:bg-emerald-900/30',
-    text: 'text-emerald-600 dark:text-emerald-400',
+    bg: 'bg-success-soft',
+    text: 'text-success-strong',
   },
   info: {
     Icon: Info,
-    bg: 'bg-blue-100 dark:bg-blue-900/30',
-    text: 'text-blue-600 dark:text-blue-400',
+    bg: 'bg-info-soft',
+    text: 'text-info-strong',
   },
 }
 

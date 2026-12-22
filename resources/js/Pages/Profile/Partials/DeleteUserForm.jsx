@@ -58,11 +58,11 @@ export default function DeleteUserForm({ className = '' }) {
     return (
         <section className={`space-y-6 ${className}`}>
             <header>
-                <h2 className="text-lg font-semibold text-red-600 dark:text-red-400">
+                <h2 className="text-lg font-semibold text-danger-strong">
                     Excluir conta
                 </h2>
 
-                <p className="mt-1 text-sm text-gray-600 dark:text-gray-300">
+                <p className="mt-1 text-sm text-content-secondary">
                     Ao excluir sua conta, todos os seus dados serão apagados
                     permanentemente. Faça download de qualquer informação que
                     deseja guardar antes de continuar.
@@ -75,11 +75,11 @@ export default function DeleteUserForm({ className = '' }) {
 
             <Modal show={confirmingUserDeletion} onClose={closeModal}>
                 <form onSubmit={deleteUser} className="p-6">
-                    <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
+                    <h2 className="text-lg font-semibold text-content-primary">
                         Tem certeza de que deseja excluir sua conta?
                     </h2>
 
-                    <p className="mt-1 text-sm text-gray-600 dark:text-gray-300">
+                    <p className="mt-1 text-sm text-content-secondary">
                         Depois de excluir a conta, todos os recursos e dados
                         serão apagados permanentemente.{' '}
                         {hasPassword

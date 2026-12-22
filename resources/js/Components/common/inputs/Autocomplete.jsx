@@ -153,7 +153,7 @@ export default function Autocomplete({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -4 }}
             transition={{ duration: 0.15 }}
-            className="max-h-48 overflow-auto rounded-lg border border-gray-200 bg-white shadow-lg dark:border-gray-700 dark:bg-[#0f0f0f]"
+            className="max-h-48 overflow-auto rounded-lg border border-line bg-surface-raised shadow-lg"
           >
             {filtered.map((opt, idx) => (
               <li
@@ -166,7 +166,7 @@ export default function Autocomplete({
                 className={`cursor-pointer px-3 py-2 text-sm transition-colors
                   ${highlightIndex === idx
                     ? 'bg-theme-accent/10 text-theme-accent dark:bg-theme-accent/20'
-                    : 'text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800'
+                    : 'text-content-secondary hover:bg-surface-sunken'
                   }
                   ${String(opt[valueKey]) === String(value)
                     ? 'font-semibold'
@@ -189,7 +189,7 @@ export default function Autocomplete({
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -4 }}
           transition={{ duration: 0.15 }}
-          className="rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-500 shadow-lg dark:border-gray-700 dark:bg-[#0f0f0f] dark:text-gray-400"
+          className="rounded-lg border border-line bg-surface-raised px-3 py-2 text-sm text-content-muted shadow-lg"
         >
           Nenhum resultado encontrado
         </motion.div>
@@ -217,11 +217,11 @@ export default function Autocomplete({
         onKeyDown={handleKeyDown}
         placeholder={placeholder}
         disabled={disabled}
-        className={`w-full rounded-md border bg-white p-2 text-sm shadow-sm transition-colors
-          dark:bg-[#0f0f0f] dark:text-gray-100
+        className={`w-full rounded-md border bg-surface-raised p-2 text-sm shadow-sm transition-colors
+ text-content-primary
           ${error
-            ? 'border-red-500 focus:border-red-500 focus:ring-red-500'
-            : 'border-gray-300 dark:border-gray-700 focus:border-theme-accent focus:ring-theme-accent'
+            ? 'border-danger/30 focus:border-danger/30 focus:ring-danger/30'
+            : 'border-line focus:border-theme-accent focus:ring-theme-accent'
           }
           disabled:opacity-50 disabled:cursor-not-allowed`}
       />

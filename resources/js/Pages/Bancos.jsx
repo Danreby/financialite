@@ -163,8 +163,8 @@ export default function Bancos({ stats: initialStats, activity: initialActivity 
         <FadeInItem type="fast">
           <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-gray-100">Bancos</h1>
-              <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 mt-0.5">
+              <h1 className="text-xl sm:text-2xl font-bold text-content-primary">Bancos</h1>
+              <p className="text-xs sm:text-sm text-content-muted mt-0.5">
                 Gerencie suas contas bancárias e transferências.
               </p>
             </div>
@@ -180,43 +180,43 @@ export default function Bancos({ stats: initialStats, activity: initialActivity 
         </FadeInItem>
 
         <FadeInItem type="subtle">
-          <section className="rounded-2xl p-5 sm:p-6 shadow-md themed-card grid grid-cols-1 lg:grid-cols-[1fr_auto] gap-5 lg:items-center">
+          <section className="p-5 sm:p-6 surface-card relative overflow-hidden grid grid-cols-1 lg:grid-cols-[1fr_auto] gap-5 lg:items-center">
             <div>
-              <p className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-1.5">Saldo Total</p>
+              <p className="text-xs font-medium text-content-muted mb-1.5">Saldo Total</p>
               <AnimatedCurrency
                 value={stats?.total_balance ?? 0}
-                className="text-3xl sm:text-4xl font-bold text-gray-900 dark:text-gray-100"
+                className="text-3xl sm:text-4xl font-bold text-content-primary"
               />
             </div>
 
-            <div className="themed-strip rounded-2xl overflow-hidden grid grid-cols-3 divide-x divide-gray-100 dark:divide-white/[0.06] lg:min-w-[380px]">
+            <div className="themed-strip rounded-2xl overflow-hidden grid grid-cols-3 divide-x divide-line lg:min-w-[380px]">
               <div className="min-w-0 p-3.5">
-                <div className="flex items-center gap-1.5 text-gray-500 dark:text-gray-400">
+                <div className="flex items-center gap-1.5 text-content-muted">
                   <Landmark className="h-3.5 w-3.5 shrink-0 text-theme-accent" aria-hidden="true" />
-                  <span className="truncate text-[11px] font-medium">Contas</span>
+                  <span className="truncate text-xs font-medium">Contas</span>
                 </div>
-                <div className="mt-1.5 truncate text-lg font-bold tabular-nums text-gray-900 dark:text-gray-100">
+                <div className="mt-1.5 truncate text-lg font-bold tabular-nums text-content-primary">
                   {stats?.total_accounts ?? accounts.length}
                 </div>
               </div>
               <div className="min-w-0 p-3.5">
-                <div className="flex items-center gap-1.5 text-gray-500 dark:text-gray-400">
+                <div className="flex items-center gap-1.5 text-content-muted">
                   <TrendingUp className="h-3.5 w-3.5 shrink-0 text-theme-accent" aria-hidden="true" />
-                  <span className="truncate text-[11px] font-medium">Receitas</span>
+                  <span className="truncate text-xs font-medium">Receitas</span>
                 </div>
-                <div className="mt-1.5 truncate text-lg font-bold tabular-nums text-gray-900 dark:text-gray-100">
+                <div className="mt-1.5 truncate text-lg font-bold tabular-nums text-content-primary">
                   {incomeSourceCount}
                 </div>
-                <div className="mt-0.5 truncate text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+                <div className="mt-0.5 truncate text-xs font-medium text-success-strong">
                   {formatCurrencyBRL(stats?.total_incomes ?? 0)}/mês
                 </div>
               </div>
               <div className="min-w-0 p-3.5">
-                <div className="flex items-center gap-1.5 text-gray-500 dark:text-gray-400">
+                <div className="flex items-center gap-1.5 text-content-muted">
                   <Activity className="h-3.5 w-3.5 shrink-0 text-theme-accent" aria-hidden="true" />
-                  <span className="truncate text-[11px] font-medium">Movimentações</span>
+                  <span className="truncate text-xs font-medium">Movimentações</span>
                 </div>
-                <div className="mt-1.5 truncate text-lg font-bold tabular-nums text-gray-900 dark:text-gray-100">
+                <div className="mt-1.5 truncate text-lg font-bold tabular-nums text-content-primary">
                   {initialActivity?.total ?? 0}
                 </div>
               </div>
@@ -227,15 +227,15 @@ export default function Bancos({ stats: initialStats, activity: initialActivity 
         <FadeInItem type="subtle">
           <div className="flex items-center justify-between mb-1">
             <div>
-              <h2 className="text-base sm:text-lg font-semibold text-gray-900 dark:text-gray-100">
+              <h2 className="text-base sm:text-lg font-semibold text-content-primary">
                 Suas Contas Bancárias
               </h2>
-              <p className="text-[11px] sm:text-xs text-gray-500 dark:text-gray-400">
+              <p className="text-xs text-content-muted">
                 {accounts.length} {accounts.length === 1 ? 'conta cadastrada' : 'contas cadastradas'}
               </p>
             </div>
             {saving && (
-              <span className="text-xs text-gray-400 dark:text-gray-500 animate-pulse">Salvando...</span>
+              <span className="text-xs text-content-muted animate-pulse">Salvando...</span>
             )}
           </div>
 
@@ -256,7 +256,7 @@ export default function Bancos({ stats: initialStats, activity: initialActivity 
               </AnimatePresence>
             </div>
           ) : (
-            <div className="rounded-2xl shadow-md themed-card p-4">
+            <div className="surface-card relative overflow-hidden p-4">
               <EmptyState
                 icon="🏦"
                 title="Nenhuma conta bancária"

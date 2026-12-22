@@ -35,13 +35,13 @@ export default function EditCardModal({
 	return (
 		<Modal isOpen={isOpen} onClose={onClose} maxWidth="lg" title="Editar cartão">
 			<form className="space-y-4" onSubmit={onSubmit} noValidate>
-				<div className="flex items-center gap-3 p-3 rounded-xl bg-gray-50 dark:bg-gray-800/50">
+				<div className="flex items-center gap-3 p-3 rounded-xl bg-surface-sunken">
 					<span className="text-2xl">💳</span>
 					<div>
-						<p className="text-sm font-medium text-gray-900 dark:text-gray-100">
+						<p className="text-sm font-medium text-content-primary">
 							{card?.name || ''}
 						</p>
-						<p className="text-xs text-gray-500 dark:text-gray-400">
+						<p className="text-xs text-content-muted">
 							{card?.due_day
 								? `Vencimento atual: dia ${card.due_day}`
 								: 'Sem vencimento definido'}
@@ -51,7 +51,7 @@ export default function EditCardModal({
 
 				<div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
 					<div className="flex flex-col gap-1.5">
-						<label className="text-sm font-medium text-gray-700 dark:text-gray-200">
+						<label className="text-sm font-medium text-content-secondary">
 							Dia de vencimento
 						</label>
 						<input
@@ -62,13 +62,13 @@ export default function EditCardModal({
 							onKeyDown={handleNumericInput}
 							value={dueDayInput}
 							onChange={(e) => onDueDayChange(e.target.value)}
-							className="w-full rounded-xl border border-gray-300 bg-white p-2.5 text-sm shadow-sm focus:border-theme-accent focus:ring-1 focus:ring-theme-accent dark:border-gray-700 dark:bg-[#0f0f0f] dark:text-gray-100"
+							className="w-full rounded-xl border border-line bg-surface-raised p-2.5 text-sm shadow-sm focus:border-theme-accent focus:ring-1 focus:ring-theme-accent text-content-primary"
 							placeholder="Ex: 10"
 						/>
 					</div>
 
 					<div className="flex flex-col gap-1.5">
-						<label className="text-sm font-medium text-gray-700 dark:text-gray-200">
+						<label className="text-sm font-medium text-content-secondary">
 							Dia de fechamento
 						</label>
 						<input
@@ -79,7 +79,7 @@ export default function EditCardModal({
 							onKeyDown={handleNumericInput}
 							value={closingDayInput ?? ''}
 							onChange={(e) => onClosingDayChange?.(e.target.value)}
-							className="w-full rounded-xl border border-gray-300 bg-white p-2.5 text-sm shadow-sm focus:border-theme-accent focus:ring-1 focus:ring-theme-accent dark:border-gray-700 dark:bg-[#0f0f0f] dark:text-gray-100"
+							className="w-full rounded-xl border border-line bg-surface-raised p-2.5 text-sm shadow-sm focus:border-theme-accent focus:ring-1 focus:ring-theme-accent text-content-primary"
 							placeholder="Ex: 5"
 						/>
 					</div>
@@ -87,13 +87,13 @@ export default function EditCardModal({
 
 				<div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
 					<div className="flex flex-col gap-1.5">
-						<label className="text-sm font-medium text-gray-700 dark:text-gray-200">
+						<label className="text-sm font-medium text-content-secondary">
 							Bandeira
 						</label>
 						<select
 							value={brandInput ?? ''}
 							onChange={(e) => onBrandChange?.(e.target.value)}
-							className="w-full rounded-xl border border-gray-300 bg-white p-2.5 text-sm shadow-sm focus:border-theme-accent focus:ring-1 focus:ring-theme-accent dark:border-gray-700 dark:bg-[#0f0f0f] dark:text-gray-100"
+							className="w-full rounded-xl border border-line bg-surface-raised p-2.5 text-sm shadow-sm focus:border-theme-accent focus:ring-1 focus:ring-theme-accent text-content-primary"
 						>
 							{BRAND_OPTIONS.map((opt) => (
 								<option key={opt.value} value={opt.value}>{opt.label}</option>
@@ -102,7 +102,7 @@ export default function EditCardModal({
 					</div>
 
 					<div className="flex flex-col gap-1.5">
-						<label className="text-sm font-medium text-gray-700 dark:text-gray-200">
+						<label className="text-sm font-medium text-content-secondary">
 							Limite de crédito (R$)
 						</label>
 						<input
@@ -111,14 +111,14 @@ export default function EditCardModal({
 							min={0}
 							value={creditLimitInput ?? ''}
 							onChange={(e) => onCreditLimitChange?.(e.target.value)}
-							className="w-full rounded-xl border border-gray-300 bg-white p-2.5 text-sm shadow-sm focus:border-theme-accent focus:ring-1 focus:ring-theme-accent dark:border-gray-700 dark:bg-[#0f0f0f] dark:text-gray-100"
+							className="w-full rounded-xl border border-line bg-surface-raised p-2.5 text-sm shadow-sm focus:border-theme-accent focus:ring-1 focus:ring-theme-accent text-content-primary"
 							placeholder="Ex: 5000.00"
 						/>
 					</div>
 				</div>
 
 				<div className="flex flex-col gap-1.5">
-					<label className="text-sm font-medium text-gray-700 dark:text-gray-200">
+					<label className="text-sm font-medium text-content-secondary">
 						Descrição
 					</label>
 					<textarea
@@ -127,7 +127,7 @@ export default function EditCardModal({
 						placeholder="Observações sobre este cartão..."
 						maxLength={500}
 						rows={2}
-						className="w-full rounded-xl border border-gray-300 bg-white p-2.5 text-sm shadow-sm resize-none focus:border-theme-accent focus:ring-1 focus:ring-theme-accent dark:border-gray-700 dark:bg-[#0f0f0f] dark:text-gray-100"
+						className="w-full rounded-xl border border-line bg-surface-raised p-2.5 text-sm shadow-sm resize-none focus:border-theme-accent focus:ring-1 focus:ring-theme-accent text-content-primary"
 					/>
 				</div>
 

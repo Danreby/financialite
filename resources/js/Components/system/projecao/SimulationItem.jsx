@@ -25,7 +25,7 @@ export default function SimulationItem({ simulation, onRemove }) {
     })();
 
     return (
-        <div className="themed-card rounded-xl flex items-stretch gap-0 overflow-hidden">
+        <div className="surface-card relative overflow-hidden flex items-stretch gap-0">
             <div
                 className="w-1 shrink-0"
                 style={{
@@ -38,11 +38,11 @@ export default function SimulationItem({ simulation, onRemove }) {
             <div className="flex flex-1 items-start justify-between gap-2 px-3 py-2.5 min-w-0">
                 <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-sm font-semibold text-gray-800 dark:text-gray-100 truncate">
+                        <span className="text-sm font-semibold text-content-primary truncate">
                             {title}
                         </span>
                         <span
-                            className="shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold"
+                            className="shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold"
                             style={isCredit ? {
                                 backgroundColor: 'color-mix(in srgb, var(--theme-accent) 13%, transparent)',
                                 color: 'var(--theme-accentText)',
@@ -54,13 +54,13 @@ export default function SimulationItem({ simulation, onRemove }) {
                             {isCredit ? 'Crédito' : 'Débito'}
                         </span>
                         {isRecurring && (
-                            <span className="shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400">
+                            <span className="shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold bg-info-soft text-info-strong">
                                 🔁 Recorrente
                             </span>
                         )}
                         {categoryName && (
                             <span
-                                className="shrink-0 rounded-full px-2 py-0.5 text-[10px] font-medium"
+                                className="shrink-0 rounded-full px-2 py-0.5 text-xs font-medium"
                                 style={{
                                     backgroundColor: categoryColor ? `${categoryColor}22` : 'rgba(148,163,184,0.15)',
                                     color: categoryColor ?? 'rgb(100,116,139)',
@@ -72,26 +72,26 @@ export default function SimulationItem({ simulation, onRemove }) {
                     </div>
 
                     <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs">
-                        <span className="font-semibold text-gray-700 dark:text-gray-200">
+                        <span className="font-semibold text-content-secondary">
                             {formatCurrencyBRL(isRecurring ? installmentAmount : amount)}
                         </span>
                         {!isRecurring && installments > 1 && (
-                            <span className="text-gray-400 dark:text-gray-500">
+                            <span className="text-content-muted">
                                 {installments}× {formatCurrencyBRL(installmentAmount)}
                             </span>
                         )}
                         {isRecurring ? (
-                            <span className="text-gray-400 dark:text-gray-500">
+                            <span className="text-content-muted">
                                 /mês desde {parseYM(startMonth)}
                             </span>
                         ) : (
-                            <span className="text-gray-400 dark:text-gray-500">
+                            <span className="text-content-muted">
                                 {parseYM(startMonth)}
                                 {(installments ?? 1) > 1 ? ` → ${parseYM(endMonth)}` : ''}
                             </span>
                         )}
                         {bankName && (
-                            <span className="text-gray-400 dark:text-gray-500">{bankName}</span>
+                            <span className="text-content-muted">{bankName}</span>
                         )}
                     </div>
                 </div>
@@ -99,7 +99,7 @@ export default function SimulationItem({ simulation, onRemove }) {
                 <button
                     type="button"
                     onClick={() => onRemove(id)}
-                    className="shrink-0 mt-0.5 rounded-lg p-1.5 text-gray-300 dark:text-gray-600 hover:text-red-500 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/[0.12] transition"
+                    className="shrink-0 mt-0.5 rounded-lg p-1.5 text-content-muted hover:text-danger-strong hover:bg-danger-soft transition"
                     aria-label={`Remover ${title}`}
                 >
                     <svg

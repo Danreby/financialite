@@ -11,7 +11,7 @@ export default function CategoryItem({ category, onEdit, onDelete, saving }) {
 			animate={{ opacity: 1, y: 0 }}
 			exit={{ opacity: 0, y: -8 }}
 			transition={{ duration: 0.2 }}
-			className="group flex items-center gap-3 rounded-xl border border-gray-200/70 bg-white p-3 shadow-sm transition-colors hover:bg-gray-50 dark:border-gray-800 dark:bg-gray-900/50 dark:hover:bg-gray-900/80"
+			className="group flex items-center gap-3 rounded-xl border border-line bg-surface-raised p-3 shadow-sm transition-colors hover:bg-surface-sunken"
 		>
 			<div
 				className="flex h-10 w-10 items-center justify-center rounded-lg flex-shrink-0"
@@ -24,14 +24,14 @@ export default function CategoryItem({ category, onEdit, onDelete, saving }) {
 
 			<div className="flex-1 min-w-0">
 				<div className="flex items-center gap-2">
-					<p className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">
+					<p className="text-sm font-medium text-content-primary truncate">
 						{category.name}
 					</p>
 					{category.type && (
-						<span className={`inline-flex items-center rounded-md px-1.5 py-0.5 text-[10px] font-medium flex-shrink-0 ${
+						<span className={`inline-flex items-center rounded-md px-1.5 py-0.5 text-xs font-medium flex-shrink-0 ${
 							category.type === 'income'
-								? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400'
-								: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400'
+								? 'bg-success-soft text-success-strong'
+								: 'bg-danger-soft text-danger-strong'
 						}`}>
 							{category.type === 'income' ? 'Receita' : 'Despesa'}
 						</span>
@@ -44,7 +44,7 @@ export default function CategoryItem({ category, onEdit, onDelete, saving }) {
 					type="button"
 					onClick={() => onEdit(category)}
 					disabled={saving}
-					className="inline-flex items-center justify-center h-8 w-8 rounded-lg text-gray-500 hover:text-theme-accent hover:bg-theme-accent/10 transition-colors dark:text-gray-400"
+					className="inline-flex items-center justify-center h-8 w-8 rounded-lg text-content-muted hover:text-theme-accent hover:bg-theme-accent/10 transition-colors"
 					title="Editar categoria"
 				>
 					<svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
@@ -55,7 +55,7 @@ export default function CategoryItem({ category, onEdit, onDelete, saving }) {
 					type="button"
 					onClick={() => onDelete({ categoryId: category.id, name: category.name })}
 					disabled={saving}
-					className="inline-flex items-center justify-center h-8 w-8 rounded-lg text-gray-500 hover:text-red-500 hover:bg-red-50 transition-colors dark:text-gray-400 dark:hover:bg-red-900/20"
+					className="inline-flex items-center justify-center h-8 w-8 rounded-lg text-content-muted hover:text-danger-strong hover:bg-danger-soft transition-colors"
 					title="Remover categoria"
 				>
 					<svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">

@@ -58,26 +58,26 @@ export default function EditBankAccountModal({ isOpen, onClose, account, onSucce
   return (
     <Modal isOpen={isOpen} onClose={handleClose} title="Editar Conta Bancária" maxWidth="md">
       <form onSubmit={handleSubmit} className="space-y-4 p-1">
-        <div className="flex items-center gap-3 p-3 rounded-xl bg-gray-50 dark:bg-gray-800/50 border border-gray-100 dark:border-gray-700">
+        <div className="flex items-center gap-3 p-3 rounded-xl bg-surface-sunken border border-line">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-theme-accent/10 dark:bg-theme-accent/20 flex-shrink-0">
             <span className="text-lg">🏦</span>
           </div>
           <div>
-            <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">
+            <p className="text-sm font-semibold text-content-primary">
               {account.bank?.name || account.name || `Conta #${account.id}`}
             </p>
-            <p className="text-xs text-gray-500 dark:text-gray-400">
+            <p className="text-xs text-content-muted">
               Saldo atual: {formatCurrency(account.balance)}
             </p>
           </div>
         </div>
 
         <div>
-          <label htmlFor="edit_balance" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+          <label htmlFor="edit_balance" className="block text-sm font-medium text-content-secondary mb-1">
             Novo Saldo
           </label>
           <div className="relative">
-            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-gray-400 pointer-events-none">R$</span>
+            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-content-muted pointer-events-none">R$</span>
             <input
               id="edit_balance"
               type="text"
@@ -85,17 +85,17 @@ export default function EditBankAccountModal({ isOpen, onClose, account, onSucce
               value={balance}
               onChange={handleBalanceChange}
               placeholder="0,00"
-              className="w-full rounded-xl border border-gray-200 bg-gray-50 pl-10 pr-4 py-2.5 text-sm text-gray-900 placeholder-gray-400 transition-colors focus:border-theme-accent focus:outline-none focus:ring-1 focus:ring-theme-accent dark:border-gray-700 dark:bg-gray-800/50 dark:text-gray-100 dark:placeholder-gray-500"
+              className="w-full rounded-xl border border-line bg-surface-sunken pl-10 pr-4 py-2.5 text-sm text-content-primary placeholder-content-muted transition-colors focus:border-theme-accent focus:outline-none focus:ring-1 focus:ring-theme-accent"
               autoFocus
             />
           </div>
           {errors.balance && (
-            <p className="mt-1 text-xs text-red-500">{Array.isArray(errors.balance) ? errors.balance[0] : errors.balance}</p>
+            <p className="mt-1 text-xs text-danger-strong">{Array.isArray(errors.balance) ? errors.balance[0] : errors.balance}</p>
           )}
         </div>
 
         {errors.general && (
-          <p className="text-xs text-red-500 text-center">{errors.general}</p>
+          <p className="text-xs text-danger-strong text-center">{errors.general}</p>
         )}
 
         <div className="flex justify-end gap-2 pt-2">
@@ -103,7 +103,7 @@ export default function EditBankAccountModal({ isOpen, onClose, account, onSucce
             type="button"
             onClick={handleClose}
             disabled={saving}
-            className="rounded-xl px-4 py-2 text-sm font-medium text-gray-600 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200 transition-colors"
+            className="rounded-xl px-4 py-2 text-sm font-medium text-content-secondary hover:text-content-primary transition-colors"
           >
             Cancelar
           </button>

@@ -111,11 +111,11 @@ export default function ReportsSpendingTrendChart({ monthlySummary = [] }) {
 
   if (monthlySummary.length === 0) {
     return (
-      <div className="rounded-2xl p-3 shadow-md themed-card sm:p-3 lg:p-4">
-        <h2 className="text-base sm:text-lg font-semibold text-gray-900 dark:text-gray-100">
+      <div className="p-3 surface-card relative overflow-hidden sm:p-3 lg:p-4">
+        <h2 className="text-base sm:text-lg font-semibold text-content-primary">
           Tendência de gastos
         </h2>
-        <p className="mt-2 text-xs sm:text-sm text-gray-500 dark:text-gray-400">
+        <p className="mt-2 text-xs sm:text-sm text-content-muted">
           Nenhuma transação encontrada.
         </p>
       </div>
@@ -123,13 +123,13 @@ export default function ReportsSpendingTrendChart({ monthlySummary = [] }) {
   }
 
   return (
-    <div className="rounded-2xl p-3 shadow-md themed-card sm:p-3 lg:p-4">
+    <div className="p-3 surface-card relative overflow-hidden sm:p-3 lg:p-4">
       <div className="flex items-center justify-between mb-3">
         <div>
-          <h2 className="text-base sm:text-lg font-semibold text-gray-900 dark:text-gray-100">
+          <h2 className="text-base sm:text-lg font-semibold text-content-primary">
             Tendência de gastos
           </h2>
-          <p className="text-[10px] sm:text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+          <p className="text-xs text-content-muted mt-0.5">
             Débito e crédito por mês no período
           </p>
         </div>

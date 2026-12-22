@@ -11,14 +11,14 @@ import { formatCurrency } from "@/Lib/formatters";
 
 function ModeToggle({ mode, onChange }) {
   return (
-    <div className="flex rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/40 p-1 gap-1">
+    <div className="flex rounded-xl border border-line bg-surface-sunken p-1 gap-1">
       <button
         type="button"
         onClick={() => onChange("full")}
-        className={`flex-1 flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-[11px] sm:text-xs font-semibold transition-all ${
+        className={`flex-1 flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition-all ${
           mode === "full"
-            ? "bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 shadow-sm"
-            : "text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"
+            ? "bg-surface-raised text-content-primary shadow-sm"
+            : "text-content-muted hover:text-content-secondary"
         }`}
       >
         <CreditCard className="w-3.5 h-3.5 shrink-0" />
@@ -27,10 +27,10 @@ function ModeToggle({ mode, onChange }) {
       <button
         type="button"
         onClick={() => onChange("partial")}
-        className={`flex-1 flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-[11px] sm:text-xs font-semibold transition-all ${
+        className={`flex-1 flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition-all ${
           mode === "partial"
-            ? "bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 shadow-sm"
-            : "text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"
+            ? "bg-surface-raised text-content-primary shadow-sm"
+            : "text-content-muted hover:text-content-secondary"
         }`}
       >
         <SplitSquareHorizontal className="w-3.5 h-3.5 shrink-0" />
@@ -52,27 +52,27 @@ function PartialAmountInput({ value, onChange, remaining, totalSpent, totalPaid,
 
   return (
     <div className="space-y-3">
-      <div className="grid grid-cols-3 divide-x divide-gray-200 dark:divide-gray-700 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/40 overflow-hidden">
+      <div className="grid grid-cols-3 divide-x divide-line rounded-xl border border-line bg-surface-sunken overflow-hidden">
         <div className="flex flex-col items-center py-2.5 px-2">
-          <span className="text-[10px] font-semibold uppercase tracking-wide text-gray-400 dark:text-gray-500">Total</span>
-          <span className="text-xs sm:text-sm font-bold text-gray-800 dark:text-gray-100 mt-0.5">{formatCurrency(totalSpent)}</span>
+          <span className="text-xs font-semibold text-content-muted">Total</span>
+          <span className="text-xs sm:text-sm font-bold text-content-primary mt-0.5">{formatCurrency(totalSpent)}</span>
         </div>
         <div className="flex flex-col items-center py-2.5 px-2">
-          <span className="text-[10px] font-semibold uppercase tracking-wide text-gray-400 dark:text-gray-500">Pago</span>
-          <span className="text-xs sm:text-sm font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">{formatCurrency(totalPaid)}</span>
+          <span className="text-xs font-semibold text-content-muted">Pago</span>
+          <span className="text-xs sm:text-sm font-bold text-success-strong mt-0.5">{formatCurrency(totalPaid)}</span>
         </div>
         <div className="flex flex-col items-center py-2.5 px-2">
-          <span className="text-[10px] font-semibold uppercase tracking-wide text-gray-400 dark:text-gray-500">A pagar</span>
+          <span className="text-xs font-semibold text-content-muted">A pagar</span>
           <span className="text-xs sm:text-sm font-bold themed-amount mt-0.5">{formatCurrency(remaining)}</span>
         </div>
       </div>
 
       <div>
-        <label className="mb-1.5 block text-[11px] sm:text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+        <label className="mb-1.5 block text-xs font-semibold text-content-muted">
           Valor a pagar agora
         </label>
         <div className="relative">
-          <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-gray-400 dark:text-gray-500">R$</span>
+          <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-content-muted">R$</span>
           <input
             type="number"
             inputMode="decimal"
@@ -82,25 +82,25 @@ function PartialAmountInput({ value, onChange, remaining, totalSpent, totalPaid,
             value={value}
             onChange={(e) => onChange(e.target.value)}
             placeholder="0,00"
-            className={`w-full rounded-xl border pl-8 pr-3 py-2.5 text-sm font-semibold bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 outline-none transition focus:ring-2 focus:ring-[var(--theme-accent)] ${
+            className={`w-full rounded-xl border pl-8 pr-3 py-2.5 text-sm font-semibold bg-surface-raised text-content-primary outline-none transition focus:ring-2 focus:ring-theme-accent ${
               error
-                ? "border-red-400 dark:border-red-600"
-                : "border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600"
+                ? "border-danger/30"
+                : "border-line hover:border-line"
             }`}
           />
         </div>
-        {error && <p className="mt-1 text-[11px] text-red-600 dark:text-red-400">{error}</p>}
+        {error && <p className="mt-1 text-xs text-danger-strong">{error}</p>}
       </div>
 
       {presets.length > 0 && (
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="text-[11px] text-gray-400 dark:text-gray-500 font-medium">Sugestões:</span>
+          <span className="text-xs text-content-muted font-medium">Sugestões:</span>
           {presets.map((p) => (
             <button
               key={p.label}
               type="button"
               onClick={() => onChange(String(p.value))}
-              className="rounded-full border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 px-2.5 py-1 text-[11px] font-semibold text-gray-600 dark:text-gray-300 hover:border-[var(--theme-accent)] hover:text-[var(--theme-accentText)] transition"
+              className="rounded-full border border-line bg-surface-raised px-2.5 py-1 text-xs font-semibold text-content-secondary hover:border-theme-accent hover:text-theme-accent transition"
             >
               {p.label} · {formatCurrency(p.value)}
             </button>
@@ -115,14 +115,14 @@ function PayConfirmation({ mode, pendingItems, totalToPay, selectedCardName, mon
   const isPartial = mode === "partial";
   return (
     <div className="space-y-4 text-sm">
-      <div className="rounded-xl border border-amber-200 bg-amber-50/80 p-3 sm:p-4 dark:border-amber-700/60 dark:bg-amber-900/20">
+      <div className="rounded-xl border border-warning/30 bg-warning-soft p-3 sm:p-4">
         <div className="flex items-start gap-2.5">
-          <AlertTriangle className="mt-0.5 w-4 h-4 shrink-0 text-amber-600 dark:text-amber-400" />
+          <AlertTriangle className="mt-0.5 w-4 h-4 shrink-0 text-warning-strong" />
           <div className="space-y-1">
-            <p className="text-[12px] sm:text-[13px] font-semibold text-amber-800 dark:text-amber-300">
+            <p className="text-[12px] sm:text-[13px] font-semibold text-warning-strong">
               {isPartial ? "Confirmar pagamento parcial" : "Confirmar pagamento"}
             </p>
-            <p className="text-[11px] sm:text-xs text-amber-700 dark:text-amber-400">
+            <p className="text-xs text-warning-strong">
               {isPartial
                 ? `Um pagamento de ${formatCurrency(totalToPay)} será registrado para a fatura de ${monthLabel}. As transações individuais não serão alteradas.`
                 : isAllCards
@@ -133,21 +133,21 @@ function PayConfirmation({ mode, pendingItems, totalToPay, selectedCardName, mon
         </div>
       </div>
 
-      <div className="rounded-xl border border-gray-200 bg-gray-50/60 p-3 sm:p-4 dark:border-gray-700 dark:bg-gray-900/30 space-y-2">
-        <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">Resumo</p>
+      <div className="rounded-xl border border-line bg-surface-sunken p-3 sm:p-4 space-y-2">
+        <p className="text-xs font-semibold text-content-muted">Resumo</p>
         {!isPartial && (
           <div className="flex items-center justify-between text-xs">
-            <span className="text-gray-600 dark:text-gray-400">Transações</span>
-            <span className="font-semibold text-gray-800 dark:text-gray-200">{pendingItems.length}</span>
+            <span className="text-content-secondary">Transações</span>
+            <span className="font-semibold text-content-primary">{pendingItems.length}</span>
           </div>
         )}
         <div className="flex items-center justify-between text-xs">
-          <span className="text-gray-600 dark:text-gray-400">{isPartial ? "Valor a registrar" : "Total a debitar"}</span>
+          <span className="text-content-secondary">{isPartial ? "Valor a registrar" : "Total a debitar"}</span>
           <span className="font-bold themed-amount">{formatCurrency(totalToPay)}</span>
         </div>
       </div>
 
-      <div className="flex flex-col-reverse sm:flex-row items-center justify-end gap-3 border-t border-gray-100 pt-4 dark:border-gray-800">
+      <div className="flex flex-col-reverse sm:flex-row items-center justify-end gap-3 border-t border-line pt-4">
         <SecondaryButton type="button" onClick={onBack} disabled={isSubmitting} className="w-full sm:w-auto rounded-lg px-4 py-2 text-xs sm:text-sm font-medium">
           Voltar
         </SecondaryButton>
@@ -318,40 +318,40 @@ export default function FaturaPayModal({
 
         {mode === "full" && (
           <>
-            <div className="rounded-xl border border-gray-200 bg-gray-50/60 p-3 sm:p-4 dark:border-gray-700 dark:bg-gray-900/30">
-              <label className="mb-2 flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+            <div className="rounded-xl border border-line bg-surface-sunken p-3 sm:p-4">
+              <label className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-content-muted">
                 <CreditCard className="w-3.5 h-3.5 shrink-0" />
                 Filtrar por cartão
-                <span className="ml-1 rounded-full bg-gray-200 dark:bg-gray-700 px-1.5 py-0.5 text-[10px] font-normal text-gray-500 dark:text-gray-400">Opcional</span>
+                <span className="ml-1 rounded-full bg-surface-sunken px-1.5 py-0.5 text-xs font-normal text-content-muted">Opcional</span>
               </label>
               <Autocomplete options={cardOptions} value={selectedCardId} onChange={handleCardSelect} placeholder="Todos os cartões (sem filtro)…" name="pay_card_id" />
             </div>
 
-            <div className="rounded-xl border border-gray-200 bg-gray-50/60 p-3 sm:p-4 dark:border-gray-700 dark:bg-gray-900/30">
-              <label className="mb-2 flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+            <div className="rounded-xl border border-line bg-surface-sunken p-3 sm:p-4">
+              <label className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-content-muted">
                 <Landmark className="w-3.5 h-3.5 shrink-0" />
                 Conta para débito
-                <span className="ml-1 rounded-full bg-gray-200 dark:bg-gray-700 px-1.5 py-0.5 text-[10px] font-normal text-gray-500 dark:text-gray-400">Opcional</span>
+                <span className="ml-1 rounded-full bg-surface-sunken px-1.5 py-0.5 text-xs font-normal text-content-muted">Opcional</span>
               </label>
               <Autocomplete options={bankAccountOptions} value={selectedBankAccountId} onChange={handleBankAccountSelect} placeholder="Selecione a conta…" name="pay_bank_account_id" />
               {selectedBankAccount && (
                 <div className="mt-2 space-y-1.5">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="text-gray-500 dark:text-gray-400">Saldo disponível</span>
-                    <span className={`font-semibold ${isInsufficientBalance ? "text-red-600 dark:text-red-400" : "text-emerald-600 dark:text-emerald-400"}`}>
+                    <span className="text-content-muted">Saldo disponível</span>
+                    <span className={`font-semibold ${isInsufficientBalance ? "text-danger-strong" : "text-success-strong"}`}>
                       {formatCurrency(selectedBankAccount.balance)}
                     </span>
                   </div>
                   {fullTotalToPay > 0 && (
                     <div className="flex items-center justify-between text-xs">
-                      <span className="text-gray-500 dark:text-gray-400">Saldo após pagamento</span>
-                      <span className={`font-medium ${isInsufficientBalance ? "text-red-600 dark:text-red-400" : "text-gray-700 dark:text-gray-300"}`}>
+                      <span className="text-content-muted">Saldo após pagamento</span>
+                      <span className={`font-medium ${isInsufficientBalance ? "text-danger-strong" : "text-content-secondary"}`}>
                         {formatCurrency(selectedBankAccount.balance - fullTotalToPay)}
                       </span>
                     </div>
                   )}
                   {isInsufficientBalance && (
-                    <div className="flex items-center gap-1.5 mt-1 text-[11px] text-amber-600 dark:text-amber-400">
+                    <div className="flex items-center gap-1.5 mt-1 text-xs text-warning-strong">
                       <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
                       <span>Saldo insuficiente para cobrir o valor total</span>
                     </div>
@@ -366,7 +366,7 @@ export default function FaturaPayModal({
               emptyMessage={isAllCards ? "Nenhuma transação pendente para este mês." : "Nenhuma transação pendente para este cartão neste mês."}
             />
             {pendingItems.length > 0 && (
-              <p className="text-[11px] sm:text-xs text-gray-500 dark:text-gray-400">
+              <p className="text-xs text-content-muted">
                 Parcelas serão marcadas como pagas somente após quitar todas as prestações.
               </p>
             )}
@@ -383,31 +383,31 @@ export default function FaturaPayModal({
               totalPaid={totalPaid}
               error={partialAmountError}
             />
-            <div className="rounded-xl border border-gray-200 bg-gray-50/60 p-3 sm:p-4 dark:border-gray-700 dark:bg-gray-900/30">
-              <label className="mb-2 flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+            <div className="rounded-xl border border-line bg-surface-sunken p-3 sm:p-4">
+              <label className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-content-muted">
                 <Landmark className="w-3.5 h-3.5 shrink-0" />
                 Conta para débito
-                <span className="ml-1 rounded-full bg-gray-200 dark:bg-gray-700 px-1.5 py-0.5 text-[10px] font-normal text-gray-500 dark:text-gray-400">Opcional</span>
+                <span className="ml-1 rounded-full bg-surface-sunken px-1.5 py-0.5 text-xs font-normal text-content-muted">Opcional</span>
               </label>
               <Autocomplete options={bankAccountOptions} value={selectedBankAccountId} onChange={handleBankAccountSelect} placeholder="Selecione a conta…" name="pay_partial_bank_account_id" />
               {selectedBankAccount && (
                 <div className="mt-2 space-y-1.5">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="text-gray-500 dark:text-gray-400">Saldo disponível</span>
-                    <span className={`font-semibold ${isInsufficientBalance ? "text-red-600 dark:text-red-400" : "text-emerald-600 dark:text-emerald-400"}`}>
+                    <span className="text-content-muted">Saldo disponível</span>
+                    <span className={`font-semibold ${isInsufficientBalance ? "text-danger-strong" : "text-success-strong"}`}>
                       {formatCurrency(selectedBankAccount.balance)}
                     </span>
                   </div>
                   {parsedPartialAmount > 0 && (
                     <div className="flex items-center justify-between text-xs">
-                      <span className="text-gray-500 dark:text-gray-400">Saldo após pagamento</span>
-                      <span className={`font-medium ${isInsufficientBalance ? "text-red-600 dark:text-red-400" : "text-gray-700 dark:text-gray-300"}`}>
+                      <span className="text-content-muted">Saldo após pagamento</span>
+                      <span className={`font-medium ${isInsufficientBalance ? "text-danger-strong" : "text-content-secondary"}`}>
                         {formatCurrency(selectedBankAccount.balance - parsedPartialAmount)}
                       </span>
                     </div>
                   )}
                   {isInsufficientBalance && (
-                    <div className="flex items-center gap-1.5 mt-1 text-[11px] text-amber-600 dark:text-amber-400">
+                    <div className="flex items-center gap-1.5 mt-1 text-xs text-warning-strong">
                       <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
                       <span>Saldo insuficiente para cobrir este valor</span>
                     </div>
@@ -419,7 +419,7 @@ export default function FaturaPayModal({
         )}
       </div>
 
-      <div className="mt-5 flex flex-col-reverse sm:flex-row items-center justify-end gap-3 border-t border-gray-100 pt-4 dark:border-gray-800">
+      <div className="mt-5 flex flex-col-reverse sm:flex-row items-center justify-end gap-3 border-t border-line pt-4">
         <SecondaryButton type="button" onClick={handleClose} disabled={isSubmitting} className="w-full sm:w-auto rounded-lg px-4 py-2 text-xs sm:text-sm font-medium">
           Cancelar
         </SecondaryButton>

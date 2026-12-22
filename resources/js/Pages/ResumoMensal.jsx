@@ -151,30 +151,30 @@ export default function ResumoMensal({
             <header className="flex flex-col gap-4 mb-5">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <h1 className="text-xl sm:text-2xl lg:text-3xl font-semibold text-gray-900 dark:text-gray-100">
+                  <h1 className="text-xl sm:text-2xl lg:text-3xl font-semibold text-content-primary">
                     Resumo Mensal
                   </h1>
-                  <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 mt-0.5">
+                  <p className="text-xs sm:text-sm text-content-muted mt-0.5">
                     Visão completa das suas finanças
                   </p>
                 </div>
 
-                <div className="flex items-center gap-1 themed-card rounded-xl px-1 py-1">
+                <div className="flex items-center gap-1 surface-card relative overflow-hidden px-1 py-1">
                   <button
                     type="button"
                     onClick={handlePrevMonth}
-                    className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors text-gray-600 dark:text-gray-400"
+                    className="p-2 rounded-lg hover:bg-surface-sunken transition-colors text-content-secondary"
                     aria-label="Mês anterior"
                   >
                     <ChevronLeft className="w-4 h-4" />
                   </button>
-                  <span className="min-w-[140px] sm:min-w-[160px] text-center text-sm font-medium text-gray-900 dark:text-gray-100 capitalize select-none">
+                  <span className="min-w-[140px] sm:min-w-[160px] text-center text-sm font-medium text-content-primary capitalize select-none">
                     {monthLabel}
                   </span>
                   <button
                     type="button"
                     onClick={handleNextMonth}
-                    className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors text-gray-600 dark:text-gray-400"
+                    className="p-2 rounded-lg hover:bg-surface-sunken transition-colors text-content-secondary"
                     aria-label="Próximo mês"
                   >
                     <ChevronRight className="w-4 h-4" />
@@ -182,7 +182,7 @@ export default function ResumoMensal({
                 </div>
               </div>
 
-              <nav className="flex gap-1 p-1 rounded-xl themed-card overflow-x-auto scrollbar-custom" role="tablist">
+              <nav className="flex gap-1 p-1 surface-card relative overflow-hidden overflow-x-auto scrollbar-custom" role="tablist">
                 {TABS.map((tab) => {
                   const Icon = tab.icon
                   const isActive = activeTab === tab.id
@@ -194,8 +194,8 @@ export default function ResumoMensal({
                       onClick={() => handleTabChange(tab.id)}
                       className={`relative flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-all whitespace-nowrap flex-1 justify-center
                         ${isActive
-                          ? 'text-gray-900 dark:text-gray-100'
-                          : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300'
+                          ? 'text-content-primary'
+                          : 'text-content-muted hover:text-content-secondary'
                         }`}
                     >
                       {isActive && (
@@ -232,7 +232,7 @@ export default function ResumoMensal({
               exit={{ opacity: 0 }}
               className="flex items-center justify-center py-20"
             >
-              <Loader2 className="w-8 h-8 animate-spin text-[var(--theme-accentText)]" />
+              <Loader2 className="w-8 h-8 animate-spin text-theme-accent" />
             </motion.div>
           )}
         </AnimatePresence>

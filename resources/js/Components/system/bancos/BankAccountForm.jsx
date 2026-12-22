@@ -100,7 +100,7 @@ export default function BankAccountForm({ isOpen, onClose, onSuccess }) {
       <form onSubmit={handleSubmit} className="space-y-4 p-1">
 
         <div className="flex flex-col gap-1">
-          <label className="text-sm font-medium text-gray-700 dark:text-gray-200">
+          <label className="text-sm font-medium text-content-secondary">
             Banco
           </label>
           <Autocomplete
@@ -113,18 +113,18 @@ export default function BankAccountForm({ isOpen, onClose, onSuccess }) {
             name="bank_id"
           />
           {errors.bank_id && (
-            <p className="mt-1 text-xs text-red-500">
+            <p className="mt-1 text-xs text-danger-strong">
               {Array.isArray(errors.bank_id) ? errors.bank_id[0] : errors.bank_id}
             </p>
           )}
         </div>
 
         <div>
-          <label htmlFor="balance" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+          <label htmlFor="balance" className="block text-sm font-medium text-content-secondary mb-1">
             Saldo Inicial
           </label>
           <div className="relative">
-            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-gray-400">R$</span>
+            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-content-muted">R$</span>
             <input
               id="balance"
               type="text"
@@ -132,16 +132,16 @@ export default function BankAccountForm({ isOpen, onClose, onSuccess }) {
               value={balance}
               onChange={handleBalanceChange}
               placeholder="0,00"
-              className="w-full rounded-xl border border-gray-200 bg-gray-50 pl-10 pr-4 py-2.5 text-sm text-gray-900 placeholder-gray-400 transition-colors focus:border-theme-accent focus:outline-none focus:ring-1 focus:ring-theme-accent dark:border-gray-700 dark:bg-gray-800/50 dark:text-gray-100 dark:placeholder-gray-500"
+              className="w-full rounded-xl border border-line bg-surface-sunken pl-10 pr-4 py-2.5 text-sm text-content-primary placeholder-content-muted transition-colors focus:border-theme-accent focus:outline-none focus:ring-1 focus:ring-theme-accent"
             />
           </div>
           {errors.balance && (
-            <p className="mt-1 text-xs text-red-500">{Array.isArray(errors.balance) ? errors.balance[0] : errors.balance}</p>
+            <p className="mt-1 text-xs text-danger-strong">{Array.isArray(errors.balance) ? errors.balance[0] : errors.balance}</p>
           )}
         </div>
 
         {errors.general && (
-          <p className="text-xs text-red-500 text-center">{errors.general}</p>
+          <p className="text-xs text-danger-strong text-center">{errors.general}</p>
         )}
 
         <div className="flex justify-end gap-2 pt-2">
@@ -149,7 +149,7 @@ export default function BankAccountForm({ isOpen, onClose, onSuccess }) {
             type="button"
             onClick={handleClose}
             disabled={saving}
-            className="rounded-xl px-4 py-2 text-sm font-medium text-gray-600 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200 transition-colors"
+            className="rounded-xl px-4 py-2 text-sm font-medium text-content-secondary hover:text-content-primary transition-colors"
           >
             Cancelar
           </button>

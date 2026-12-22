@@ -67,10 +67,10 @@ export default function Extrato({ bankAccounts = [], categories = [] }) {
           <div className="flex flex-col gap-3">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
               <div className="flex flex-col gap-1 pt-0.5 sm:pt-1">
-                <h1 className="text-xl sm:text-2xl lg:text-3xl font-semibold text-gray-900 dark:text-gray-100">
+                <h1 className="text-xl sm:text-2xl lg:text-3xl font-semibold text-content-primary">
                   Extrato Financeiro
                 </h1>
-                <p className="text-xs sm:text-sm lg:text-base text-gray-600 dark:text-gray-300 max-w-3xl">
+                <p className="text-xs sm:text-sm lg:text-base text-content-secondary max-w-3xl">
                   Visão detalhada de todas as suas movimentações financeiras no período selecionado.
                 </p>
               </div>

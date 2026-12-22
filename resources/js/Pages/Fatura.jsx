@@ -206,10 +206,10 @@ export default function Fatura({ monthlyGroups = [], bankAccounts = [], debitAcc
 				<FadeInItem type="fast">
 					<header className="pt-1 sm:pt-2 space-y-3 sm:space-y-4">
 						<div>
-							<h1 className="text-xl sm:text-2xl lg:text-3xl 2xl:text-3xl font-semibold text-gray-900 mb-1 dark:text-gray-100">
+							<h1 className="text-xl sm:text-2xl lg:text-3xl 2xl:text-3xl font-semibold text-content-primary mb-1">
 								Faturas
 							</h1>
-							<p className="text-xs sm:text-sm lg:text-base 2xl:text-base text-gray-600 dark:text-gray-300">
+							<p className="text-xs sm:text-sm lg:text-base 2xl:text-base text-content-secondary">
 								Visualize suas despesas agrupadas por mês.
 							</p>
 						</div>
@@ -230,14 +230,14 @@ export default function Fatura({ monthlyGroups = [], bankAccounts = [], debitAcc
 						</div>
 
 						{selectedAccount && (
-							<div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm 2xl:text-sm text-gray-600 dark:text-gray-300">
+							<div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm 2xl:text-sm text-content-secondary">
 								<span>
 								Fechamento:{' '}
 								{selectedAccount.closing_day
 									? `todo dia ${selectedAccount.closing_day}`
 									: 'não definido'}
 							</span>
-							<span className="text-gray-400 dark:text-gray-600">•</span>
+							<span className="text-content-muted">•</span>
 							<span>
 								Vencimento:{' '}
 								{selectedAccount.due_day
@@ -247,7 +247,7 @@ export default function Fatura({ monthlyGroups = [], bankAccounts = [], debitAcc
 							<SecondaryButton
 								type="button"
 								onClick={handleOpenDueDayModal}
-								className="rounded-full px-4 py-1.5 text-[11px] sm:text-xs font-semibold uppercase tracking-wide themed-outline-btn"
+								className="rounded-full px-4 py-1.5 text-xs font-semibold themed-outline-btn"
 							>
 								Definir vencimento
 								</SecondaryButton>
@@ -258,10 +258,10 @@ export default function Fatura({ monthlyGroups = [], bankAccounts = [], debitAcc
 
 				{normalizedMonthlyGroups.some((g) => g.has_remaining_post_payment) && (
 					<FadeInItem type="fast">
-						<div className="flex items-start gap-3 rounded-2xl border border-orange-200/80 dark:border-orange-800/40 bg-orange-50/80 dark:bg-orange-900/20 px-4 py-3">
-							<AlertTriangle className="mt-0.5 w-4 h-4 shrink-0 text-orange-500 dark:text-orange-400" />
+						<div className="flex items-start gap-3 rounded-2xl border border-warning/30 bg-warning-soft px-4 py-3">
+							<AlertTriangle className="mt-0.5 w-4 h-4 shrink-0 text-warning-strong" />
 							<div className="flex-1 min-w-0">
-								<p className="text-xs sm:text-sm font-semibold text-orange-800 dark:text-orange-300">
+								<p className="text-xs sm:text-sm font-semibold text-warning-strong">
 									Faturas com cobranças pendentes após pagamento
 								</p>
 								<div className="mt-1 flex flex-wrap gap-x-3 gap-y-1">
@@ -272,7 +272,7 @@ export default function Fatura({ monthlyGroups = [], bankAccounts = [], debitAcc
 												key={g.month_key}
 												type="button"
 												onClick={() => setSelectedMonthKey(g.month_key)}
-												className="text-xs text-orange-700 dark:text-orange-400 underline underline-offset-2 hover:text-orange-900 dark:hover:text-orange-200 transition-colors"
+												className="text-xs text-warning-strong underline underline-offset-2 hover:text-warning-strong transition-colors"
 											>
 												{g.month_label}
 											</button>
@@ -285,7 +285,7 @@ export default function Fatura({ monthlyGroups = [], bankAccounts = [], debitAcc
 
 				<FadeInItem type="subtle" className="space-y-3 sm:space-y-4 lg:space-y-5 2xl:space-y-5 pb-4 sm:pb-6 2xl:pb-6">
 					{(!normalizedMonthlyGroups || normalizedMonthlyGroups.length === 0) && (
-						<p className="text-xs sm:text-sm lg:text-base 2xl:text-base text-gray-500 dark:text-gray-400">
+						<p className="text-xs sm:text-sm lg:text-base 2xl:text-base text-content-muted">
 							Nenhuma fatura encontrada para o filtro atual.
 						</p>
 					)}
@@ -333,7 +333,7 @@ export default function Fatura({ monthlyGroups = [], bankAccounts = [], debitAcc
 				>
 					<form className="space-y-4" onSubmit={handleSubmitDueDay} noValidate>
 						<div className="flex flex-col gap-1">
-							<label className="text-xs font-medium text-gray-700 dark:text-gray-200">
+							<label className="text-xs font-medium text-content-secondary">
 								Dia de vencimento do cartão (1 a 31)
 							</label>
 							<input
@@ -343,22 +343,22 @@ export default function Fatura({ monthlyGroups = [], bankAccounts = [], debitAcc
 								inputMode="numeric"
 								value={dueDayField.value}
 								onChange={dueDayField.handleChange}
-								className="w-full rounded-md border border-gray-300 bg-white p-2 text-xs sm:text-sm shadow-sm dark:border-gray-700 dark:bg-[#0f0f0f] dark:text-gray-100"
+								className="w-full rounded-md border border-line bg-surface-raised p-2 text-xs sm:text-sm shadow-sm text-content-primary"
 							/>
 						</div>
 
-						<div className="flex items-center justify-end gap-3 pt-2 text-xs sm:text-xs">
+						<div className="flex items-center justify-end gap-3 pt-2 text-xs">
 							<SecondaryButton
 								type="button"
 								onClick={() => !isUpdatingDueDay && setIsDueDayModalOpen(false)}
-								className="rounded-lg px-4 py-2 font-medium text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
+								className="rounded-lg px-4 py-2 font-medium text-content-secondary hover:bg-surface-sunken"
 							>
 								Cancelar
 							</SecondaryButton>
 							<PrimaryButton
 								type="submit"
 								disabled={isUpdatingDueDay}
-								className="rounded-lg px-4 py-2 font-semibold uppercase tracking-wide disabled:cursor-not-allowed"
+								className="rounded-lg px-4 py-2 font-semibold disabled:cursor-not-allowed"
 							>
 								{isUpdatingDueDay ? 'Salvando...' : 'Salvar dia'}
 							</PrimaryButton>

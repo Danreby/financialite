@@ -45,17 +45,17 @@ export default function FaturaMonthDropdownGrid({ months = [], value, onChange }
         type="button"
         ref={buttonRef}
         onClick={() => setOpen((prev) => !prev)}
-				className="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-[11px] lg:text-xs 2xl:text-xs shadow-sm themed-focus dark:border-gray-700 dark:bg-[#0f0f0f] dark:text-gray-100"
+				className="inline-flex items-center gap-2 rounded-lg border border-line bg-surface-raised px-2.5 py-1.5 text-xs lg:text-xs 2xl:text-xs shadow-sm themed-focus text-content-primary"
      >
         <span className="inline-flex flex-col text-left">
-					<span className="text-[11px] lg:text-xs 2xl:text-xs font-medium text-gray-900 dark:text-gray-100">
+					<span className="text-xs lg:text-xs 2xl:text-xs font-medium text-content-primary">
             {selected ? selected.month_label : 'Selecione um mês'}
             {selected && selected.is_paid ? ' (paga)' : ''}
           </span>
         </span>
         <svg
           className={classNames(
-            'h-4 w-4 text-gray-500 dark:text-gray-400 transition-transform',
+            'h-4 w-4 text-content-muted transition-transform',
             open ? 'rotate-180' : 'rotate-0',
           )}
           viewBox="0 0 20 20"
@@ -75,7 +75,7 @@ export default function FaturaMonthDropdownGrid({ months = [], value, onChange }
       {open && (
         <div
           ref={panelRef}
-					className="absolute right-0 z-20 mt-2 w-64 sm:w-80 2xl:w-80 origin-top-right rounded-2xl bg-white p-3 shadow-xl ring-1 ring-black/5 dark:bg-[#050505] dark:ring-black/40"
+					className="absolute right-0 z-20 mt-2 w-64 sm:w-80 2xl:w-80 origin-top-right rounded-2xl bg-surface-raised p-3 shadow-xl ring-1 ring-black/5 dark:ring-black/40"
         >
 
 					<ScrollArea maxHeightClassName="max-h-56 2xl:max-h-56">
@@ -93,18 +93,18 @@ export default function FaturaMonthDropdownGrid({ months = [], value, onChange }
                       'flex flex-col items-start rounded-xl border px-2.5 py-2 text-left transition-colors themed-item-hover',
                       isSelected
                         ? 'themed-selected'
-                        : 'border-gray-200 bg-gray-50/60 dark:border-gray-800 dark:bg-[#050505]',
+                        : 'border-line bg-surface-sunken',
                     )}
                   >
-								<span className="text-sm 2xl:text-sm font-medium text-gray-800 dark:text-gray-100 leading-tight">
+								<span className="text-sm 2xl:text-sm font-medium text-content-primary leading-tight">
                       {month.month_label}
                     </span>
                     {/* <span
                       className={classNames(
-                        'mt-1 inline-flex items-center rounded-full px-1.5 py-0.5 text-[10px] font-semibold',
+                        'mt-1 inline-flex items-center rounded-full px-1.5 py-0.5 text-xs font-semibold',
                         isPaid
-                          ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-900/20 dark:text-emerald-300'
-                          : 'bg-rose-50 text-rose-600 dark:bg-rose-900/20 dark:text-rose-300',
+                          ? 'bg-success-soft text-success-strong'
+                          : 'bg-danger-soft text-danger-strong',
                       )}
                     >
                       {isPaid ? 'Paga' : 'Pendente'}

@@ -95,27 +95,27 @@ export default function SavingsForm({ isOpen, onClose, onSuccess, goal = null })
     >
       <form onSubmit={handleSubmit} className="space-y-4 mt-4">
         {errors.general && (
-          <div className="rounded-lg bg-red-50 p-3 text-sm text-red-600 dark:bg-red-900/20 dark:text-red-400">
+          <div className="rounded-lg bg-danger-soft p-3 text-sm text-danger-strong">
             {errors.general[0]}
           </div>
         )}
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1">Título</label>
+            <label className="block text-xs font-semibold text-content-secondary mb-1">Título</label>
             <input
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Ex: Fundo de emergência"
-              className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm themed-focus dark:border-gray-700 dark:bg-[#0f0f0f] dark:text-gray-100"
+              className="w-full rounded-lg border border-line bg-surface-raised px-3 py-2 text-sm shadow-sm themed-focus text-content-primary"
               maxLength={255}
               required
             />
-            {errors.title && <p className="text-xs text-red-500 mt-1">{errors.title[0]}</p>}
+            {errors.title && <p className="text-xs text-danger-strong mt-1">{errors.title[0]}</p>}
           </div>
           <div>
-            <label className="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1">Meta (R$)</label>
+            <label className="block text-xs font-semibold text-content-secondary mb-1">Meta (R$)</label>
             <input
               type="number"
               value={targetAmount}
@@ -123,16 +123,16 @@ export default function SavingsForm({ isOpen, onClose, onSuccess, goal = null })
               placeholder="0,00"
               step="0.01"
               min="0.01"
-              className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm themed-focus dark:border-gray-700 dark:bg-[#0f0f0f] dark:text-gray-100"
+              className="w-full rounded-lg border border-line bg-surface-raised px-3 py-2 text-sm shadow-sm themed-focus text-content-primary"
               required
             />
-            {errors.target_amount && <p className="text-xs text-red-500 mt-1">{errors.target_amount[0]}</p>}
+            {errors.target_amount && <p className="text-xs text-danger-strong mt-1">{errors.target_amount[0]}</p>}
           </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-2">Ícone</label>
+            <label className="block text-xs font-semibold text-content-secondary mb-2">Ícone</label>
             <div className="flex flex-wrap gap-2">
               {ICON_OPTIONS.map((ic) => (
                 <button
@@ -142,7 +142,7 @@ export default function SavingsForm({ isOpen, onClose, onSuccess, goal = null })
                   className={`h-8 w-8 flex items-center justify-center rounded-lg text-base border transition ${
                     icon === ic
                       ? 'border-current shadow-sm'
-                      : 'border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600'
+                      : 'border-line hover:border-line'
                   }`}
                   style={icon === ic ? { borderColor: 'var(--theme-accent, #f43f5e)' } : {}}
                 >
@@ -152,7 +152,7 @@ export default function SavingsForm({ isOpen, onClose, onSuccess, goal = null })
             </div>
           </div>
           <div>
-            <label className="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-2">Cor</label>
+            <label className="block text-xs font-semibold text-content-secondary mb-2">Cor</label>
             <div className="flex flex-wrap gap-2">
               {COLOR_OPTIONS.map((c) => (
                 <button
@@ -160,7 +160,7 @@ export default function SavingsForm({ isOpen, onClose, onSuccess, goal = null })
                   type="button"
                   onClick={() => setColor(c)}
                   className={`h-7 w-7 rounded-full ring-1 ring-black/10 transition ${
-                    color === c ? 'ring-2 ring-offset-2 ring-offset-white dark:ring-offset-gray-900 scale-110' : ''
+                    color === c ? 'ring-2 ring-offset-2 ring-offset-white ring-offset-surface-raised scale-110' : ''
                   }`}
                   style={{ backgroundColor: c, ringColor: color === c ? c : undefined }}
                 />
@@ -170,14 +170,14 @@ export default function SavingsForm({ isOpen, onClose, onSuccess, goal = null })
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1">Descrição (opcional)</label>
+          <label className="block text-xs font-semibold text-content-secondary mb-1">Descrição (opcional)</label>
           <textarea
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Para que é essa meta?"
             rows={2}
             maxLength={1000}
-            className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm themed-focus dark:border-gray-700 dark:bg-[#0f0f0f] dark:text-gray-100 resize-none"
+            className="w-full rounded-lg border border-line bg-surface-raised px-3 py-2 text-sm shadow-sm themed-focus text-content-primary resize-none"
           />
         </div>
 

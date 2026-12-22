@@ -102,7 +102,7 @@ export default function FaturaMonthCarousel({
           <SecondaryButton
             type="button"
             onClick={handlePrev}
-            className="rounded-full px-3 py-1 text-[11px] font-medium text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-900 border-none shadow-none"
+            className="rounded-full px-3 py-1 text-xs font-medium text-content-muted hover:bg-surface-sunken border-none shadow-none"
           >
             {formatMonthLabel(prev.month_key, prev.month_label)}
           </SecondaryButton>
@@ -115,8 +115,8 @@ export default function FaturaMonthCarousel({
           disabled={!canPrev}
           className={`sm:hidden p-2 rounded-full transition-colors ${
             canPrev
-              ? 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800'
-              : 'text-gray-300 dark:text-gray-700 cursor-not-allowed'
+              ? 'text-content-secondary hover:bg-surface-sunken'
+              : 'text-content-muted cursor-not-allowed'
           }`}
           aria-label="Mês anterior"
         >
@@ -131,24 +131,24 @@ export default function FaturaMonthCarousel({
             initial="enter"
             animate="center"
             exit="exit"
-            className={`inline-flex flex-col items-center rounded-full px-4 py-2 sm:px-6 sm:py-2 lg:px-8 lg:py-3 2xl:px-8 2xl:py-3 shadow-sm ring-1 bg-gradient-to-r dark:bg-gradient-to-r ${
+            className={`inline-flex flex-col items-center rounded-full px-4 py-2 sm:px-6 sm:py-2 lg:px-8 lg:py-3 2xl:px-8 2xl:py-3 shadow-sm ring-1 ${
               isPaid
-                ? "from-emerald-50 via-white to-emerald-50 ring-emerald-200 dark:from-[#052e26] dark:via-[#050505] dark:to-[#052e26] dark:ring-emerald-900/50"
+                ? "bg-success-soft/50 ring-success/30"
                 : hasRemainingPostPayment
-                ? "from-orange-50 via-white to-orange-50 ring-orange-200 dark:from-[#2e1100] dark:via-[#0b0b0b] dark:to-[#2e1100] dark:ring-orange-900/40"
+                ? "bg-warning-soft/50 ring-warning/30"
                 : isPartiallyPaid
-                ? "from-amber-50 via-white to-amber-50 ring-amber-200 dark:from-[#2e2200] dark:via-[#0b0b0b] dark:to-[#2e2200] dark:ring-amber-900/40"
-                : "themed-carousel-unpaid from-[var(--theme-accentLight)] via-white to-[var(--theme-accentLight)] ring-theme-accent/20 dark:via-[#0b0b0b] dark:ring-theme-accent/15"
+                ? "bg-warning-soft/50 ring-warning/30"
+                : "bg-surface-raised ring-line"
             }`}
           >
             {isPaid ? (
-              <span className="text-sm font-medium text-emerald-600 dark:text-emerald-400">Paga</span>
+              <span className="text-sm font-medium text-success-strong">Paga</span>
             ) : hasRemainingPostPayment ? (
-              <span className="text-[11px] font-medium text-orange-600 dark:text-orange-400">
+              <span className="text-xs font-medium text-warning-strong">
                 Novas cobranças
               </span>
             ) : isPartiallyPaid ? (
-              <span className="text-[11px] font-medium text-amber-600 dark:text-amber-400">
+              <span className="text-xs font-medium text-warning-strong">
                 {partialProgressPercent}% pago
               </span>
             ) : (
@@ -157,23 +157,23 @@ export default function FaturaMonthCarousel({
             <span
 					className={`mt-1 text-lg sm:text-xl md:text-2xl lg:text-3xl 2xl:text-3xl font-bold tracking-tight ${
                 isPaid
-                  ? "text-emerald-600 dark:text-emerald-400"
+                  ? "text-success-strong"
                   : hasRemainingPostPayment
-                  ? "text-orange-700 dark:text-orange-300"
+                  ? "text-warning-strong"
                   : isPartiallyPaid
-                  ? "text-amber-700 dark:text-amber-300"
-                  : "text-gray-900 dark:text-gray-50"
+                  ? "text-warning-strong"
+                  : "text-content-primary"
               }`}
             >
 				  {capitalizeFirst(formatMonthLabel(current.month_key, current.month_label))}
             </span>
             <span className={`font-semibold text-xl sm:text-2xl lg:text-3xl 2xl:text-3xl ${
               isPaid
-                ? "text-emerald-600 dark:text-emerald-400"
+                ? "text-success-strong"
                 : hasRemainingPostPayment
-                ? "text-orange-700 dark:text-orange-300"
+                ? "text-warning-strong"
                 : isPartiallyPaid
-                ? "text-amber-700 dark:text-amber-300"
+                ? "text-warning-strong"
                 : "themed-amount"
             }`}>
               {formatCurrency(currentTotalSpent)}
@@ -181,12 +181,12 @@ export default function FaturaMonthCarousel({
             {/* Mini progress bar for partial/post-payment states */}
             {(isPartiallyPaid || hasRemainingPostPayment) && !isPaid && currentTotalSpent > 0 && (
               <div className="mt-2 w-full max-w-[120px]">
-                <div className="h-1 w-full rounded-full bg-gray-200 dark:bg-gray-800 overflow-hidden">
+                <div className="h-1 w-full rounded-full bg-surface-sunken overflow-hidden">
                   <div
                     className={`h-full rounded-full transition-all duration-500 ${
                       hasRemainingPostPayment
-                        ? 'bg-orange-500 dark:bg-orange-400'
-                        : 'bg-amber-500 dark:bg-amber-400'
+                        ? 'bg-warning'
+                        : 'bg-warning'
                     }`}
                     style={{ width: `${partialProgressPercent}%` }}
                   />
@@ -201,8 +201,8 @@ export default function FaturaMonthCarousel({
           disabled={!canNext}
           className={`sm:hidden p-2 rounded-full transition-colors ${
             canNext
-              ? 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800'
-              : 'text-gray-300 dark:text-gray-700 cursor-not-allowed'
+              ? 'text-content-secondary hover:bg-surface-sunken'
+              : 'text-content-muted cursor-not-allowed'
           }`}
           aria-label="Próximo mês"
         >
@@ -215,7 +215,7 @@ export default function FaturaMonthCarousel({
           <SecondaryButton
             type="button"
             onClick={handleNext}
-					className="rounded-full px-3 py-1 text-[11px] sm:text-xs 2xl:text-sm font-medium text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-900 border-none shadow-none"
+					className="rounded-full px-3 py-1 text-xs 2xl:text-sm font-medium text-content-muted hover:bg-surface-sunken border-none shadow-none"
           >
 						{formatMonthLabel(next.month_key, next.month_label)}
           </SecondaryButton>

@@ -14,7 +14,7 @@ export default function ExtratoTransactionsContainer({
   const isEmpty = transactions.length === 0
 
   return (
-    <div className="rounded-2xl shadow-sm themed-card overflow-hidden">
+    <div className="surface-card relative overflow-hidden">
       <ExtratoTransactionsHeader count={totalCount} />
 
       {isEmpty ? (
@@ -24,7 +24,7 @@ export default function ExtratoTransactionsContainer({
         />
       ) : (
         <ScrollArea maxHeightClassName="max-h-[calc(100vh-420px)] min-h-[400px]">
-          <div className="divide-y divide-gray-50 dark:divide-gray-800/50">
+          <div className="divide-y divide-line">
             {transactions.map((group) => (
               <ExtratoDayGroup key={group.date} group={group} onSelectTransaction={onSelectTransaction} />
             ))}

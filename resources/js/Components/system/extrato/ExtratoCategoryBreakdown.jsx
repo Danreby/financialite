@@ -38,12 +38,12 @@ export default function ExtratoCategoryBreakdown({ transactions = [] }) {
   const totalAll = breakdown.reduce((s, i) => s + i.total, 0)
 
   return (
-    <div className="rounded-xl p-3 sm:p-4 shadow-sm themed-card">
+    <div className="p-3 sm:p-4 surface-card relative overflow-hidden">
       <div className="flex items-center justify-between mb-3">
-        <h3 className="text-xs sm:text-sm font-semibold text-gray-900 dark:text-gray-100">
+        <h3 className="text-xs sm:text-sm font-semibold text-content-primary">
           Gastos por categoria
         </h3>
-        <span className="text-[10px] sm:text-xs text-gray-500 dark:text-gray-400">
+        <span className="text-xs text-content-muted">
           {breakdown.length} {breakdown.length === 1 ? 'categoria' : 'categorias'}
         </span>
       </div>
@@ -56,23 +56,23 @@ export default function ExtratoCategoryBreakdown({ transactions = [] }) {
               <div className="flex items-center justify-between mb-1">
                 <div className="flex items-center gap-2 min-w-0">
                   <span className="text-sm flex-shrink-0">{item.icon}</span>
-                  <span className="text-xs font-medium text-gray-800 dark:text-gray-200 truncate">
+                  <span className="text-xs font-medium text-content-primary truncate">
                     {item.name}
                   </span>
-                  <span className="text-[10px] text-gray-400 dark:text-gray-500 flex-shrink-0">
+                  <span className="text-xs text-content-muted flex-shrink-0">
                     {item.count}x
                   </span>
                 </div>
                 <div className="flex items-center gap-2 flex-shrink-0 ml-2">
-                  <span className="text-[10px] sm:text-xs text-gray-500 dark:text-gray-400">
+                  <span className="text-xs text-content-muted">
                     {pct}%
                   </span>
-                  <span className="text-xs sm:text-sm font-semibold text-gray-900 dark:text-gray-100">
+                  <span className="text-xs sm:text-sm font-semibold text-content-primary">
                     {formatCurrencyBRL(item.total)}
                   </span>
                 </div>
               </div>
-              <div className="h-2 rounded-full bg-gray-100 dark:bg-gray-800 overflow-hidden">
+              <div className="h-2 rounded-full bg-surface-sunken overflow-hidden">
                 <div
                   className="h-full rounded-full transition-all duration-500 ease-out"
                   style={{
@@ -87,11 +87,11 @@ export default function ExtratoCategoryBreakdown({ transactions = [] }) {
         })}
       </div>
 
-      <div className="mt-3 pt-3 border-t border-gray-100 dark:border-gray-800 flex items-center justify-between">
-        <span className="text-[10px] sm:text-xs font-medium text-gray-600 dark:text-gray-400">
+      <div className="mt-3 pt-3 border-t border-line flex items-center justify-between">
+        <span className="text-xs font-medium text-content-secondary">
           Total geral
         </span>
-        <span className="text-sm sm:text-base font-bold text-gray-900 dark:text-gray-100">
+        <span className="text-sm sm:text-base font-bold text-content-primary">
           {formatCurrencyBRL(totalAll)}
         </span>
       </div>

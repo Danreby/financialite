@@ -51,16 +51,16 @@ function CategoryLimitRow({
 
   return (
     <div
-      className="flex flex-col sm:flex-row gap-3 p-3 bg-gray-50 dark:bg-gray-900/30 rounded-lg items-start sm:items-center"
+      className="flex flex-col sm:flex-row gap-3 p-3 bg-surface-sunken rounded-lg items-start sm:items-center"
     >
       <div className="flex-1 w-full sm:w-auto">
-        <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1 sm:hidden">
+        <label className="block text-xs font-medium text-content-secondary mb-1 sm:hidden">
           Categoria
         </label>
         <select
           value={categoryLimit.category_id}
           onChange={handleSelectChange}
-          className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm themed-focus dark:border-gray-700 dark:bg-[#0f0f0f] dark:text-gray-100"
+          className="w-full rounded-lg border border-line px-3 py-2 text-sm themed-focus bg-surface-raised text-content-primary"
           required
         >
           <option value="">Selecione uma categoria</option>
@@ -77,7 +77,7 @@ function CategoryLimitRow({
       </div>
 
       <div className="flex-1 w-full sm:w-auto">
-        <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1 sm:hidden">
+        <label className="block text-xs font-medium text-content-secondary mb-1 sm:hidden">
           Limite (R$)
         </label>
 
@@ -106,16 +106,16 @@ function CategoryLimitRow({
           placeholder="R$ 0,00"
           step="0.01"
           min="0"
-          className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm themed-focus dark:border-gray-700 dark:bg-[#0f0f0f] dark:text-gray-100"
+          className="w-full rounded-lg border border-line px-3 py-2 text-sm themed-focus bg-surface-raised text-content-primary"
           required
         />
-        {/* <p className="text-[10px] text-gray-400 mt-1">Máx. {MAX_CHARS} caracteres</p> */}
+        {/* <p className="text-xs text-content-muted mt-1">Máx. {MAX_CHARS} caracteres</p> */}
       </div>
 
       <button
         type="button"
         onClick={() => onRemove(index)}
-        className="w-full sm:w-auto p-2 text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors flex items-center justify-center gap-2 sm:gap-0"
+        className="w-full sm:w-auto p-2 text-danger-strong hover:text-danger-strong hover:bg-danger-soft rounded-lg transition-colors flex items-center justify-center gap-2 sm:gap-0"
         title="Remover"
       >
         <Trash2 className="w-5 h-5" />
@@ -305,10 +305,10 @@ export default function BudgetForm({
       title={isEditing ? "Editar Orçamento Mensal" : "Configurar Orçamento Mensal"}
     >
       <form className="space-y-6" onSubmit={handleSubmit} noValidate>
-        <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
+        <div className="bg-info-soft border border-info/30 rounded-lg p-4">
           <div className="flex gap-3">
-            <AlertCircle className="w-5 h-5 text-blue-600 dark:text-blue-400 flex-shrink-0 mt-0.5" />
-            <div className="text-sm text-blue-800 dark:text-blue-200">
+            <AlertCircle className="w-5 h-5 text-info-strong flex-shrink-0 mt-0.5" />
+            <div className="text-sm text-info-strong">
               <p className="font-medium mb-1">💰 Sobre o orçamento mensal</p>
               <p>Defina um limite de gastos mensal e, opcionalmente, limites específicos por categoria para manter suas finanças organizadas e sob controle.</p>
             </div>
@@ -347,9 +347,9 @@ export default function BudgetForm({
           />
 
           {budget?.recommended_limit && (
-            <div className="flex items-start gap-2 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg p-3">
-              <Lightbulb className="w-4 h-4 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
-              <div className="text-xs text-amber-800 dark:text-amber-200">
+            <div className="flex items-start gap-2 bg-warning-soft border border-warning/30 rounded-lg p-3">
+              <Lightbulb className="w-4 h-4 text-warning-strong flex-shrink-0 mt-0.5" />
+              <div className="text-xs text-warning-strong">
                 <p className="font-medium">Recomendação baseada na sua renda</p>
                 <p className="mt-1">
                   Com base no seu salário de {formatCurrency(budget.monthly_income)}, é recomendado
@@ -361,13 +361,13 @@ export default function BudgetForm({
           )}
         </div>
 
-        <div className="space-y-4 pt-4 border-t border-gray-200 dark:border-gray-700">
+        <div className="space-y-4 pt-4 border-t border-line">
           <div className="flex items-center justify-between">
             <div>
-              <h3 className="text-base font-semibold text-gray-900 dark:text-gray-100">
+              <h3 className="text-base font-semibold text-content-primary">
                 Limites por Categoria
               </h3>
-              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+              <p className="text-xs text-content-muted mt-1">
                 Adicione limites específicos para controlar gastos por categoria
               </p>
             </div>
@@ -383,11 +383,11 @@ export default function BudgetForm({
           </div>
 
           {categoryLimits.length === 0 ? (
-            <div className="text-center py-12 bg-gray-50 dark:bg-gray-900/30 rounded-lg border-2 border-dashed border-gray-300 dark:border-gray-700">
-              <p className="text-gray-500 dark:text-gray-400 text-sm mb-2">
+            <div className="text-center py-12 bg-surface-sunken rounded-lg border-2 border-dashed border-line">
+              <p className="text-content-muted text-sm mb-2">
                 Nenhum limite de categoria definido
               </p>
-              <p className="text-gray-400 dark:text-gray-500 text-xs">
+              <p className="text-content-muted text-xs">
                 Clique em "Adicionar" para começar
               </p>
             </div>
@@ -411,7 +411,7 @@ export default function BudgetForm({
           )}
         </div>
 
-        <div className="flex flex-col-reverse sm:flex-row gap-3 justify-end pt-4 border-t border-gray-200 dark:border-gray-700">
+        <div className="flex flex-col-reverse sm:flex-row gap-3 justify-end pt-4 border-t border-line">
           <SecondaryButton type="button" onClick={handleClose} className="w-full sm:w-auto">
             Cancelar
           </SecondaryButton>

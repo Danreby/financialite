@@ -178,8 +178,8 @@ export default function Cartoes({ bankAccounts }) {
         <FadeInItem type="fast">
           <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-gray-100">Cartões</h1>
-              <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 mt-0.5">
+              <h1 className="text-xl sm:text-2xl font-bold text-content-primary">Cartões</h1>
+              <p className="text-xs sm:text-sm text-content-muted mt-0.5">
                 Gerencie os cartões vinculados à sua conta.
               </p>
             </div>
@@ -203,21 +203,21 @@ export default function Cartoes({ bankAccounts }) {
         </FadeInItem>
 
         <FadeInItem type="subtle">
-          <section className="rounded-2xl p-4 sm:p-5 shadow-md themed-card">
+          <section className="p-4 sm:p-5 surface-card relative overflow-hidden">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2.5">
                 <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-theme-accent/10 dark:bg-theme-accent/20 flex-shrink-0">
                   <FinancialIcon type={ICONS.creditCard} className="h-5 w-5" />
                 </div>
                 <div>
-                  <h2 className="text-base sm:text-lg font-semibold text-gray-900 dark:text-gray-100">Cartões Vinculados</h2>
-                  <p className="text-[11px] sm:text-xs text-gray-500 dark:text-gray-400">
+                  <h2 className="text-base sm:text-lg font-semibold text-content-primary">Cartões Vinculados</h2>
+                  <p className="text-xs text-content-muted">
                     {localCards.length} {localCards.length === 1 ? 'cartão' : 'cartões'} cadastrados
                   </p>
                 </div>
               </div>
               {saving && (
-                <span className="text-xs text-gray-400 dark:text-gray-500 animate-pulse">Salvando...</span>
+                <span className="text-xs text-content-muted animate-pulse">Salvando...</span>
               )}
             </div>
 
@@ -248,8 +248,8 @@ export default function Cartoes({ bankAccounts }) {
 
         {cardsWithDueDay.length > 0 && (
           <FadeInItem type="subtle">
-            <div className="rounded-2xl p-4 sm:p-5 shadow-md themed-card">
-              <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100 mb-3">Calendário de vencimentos</h3>
+            <div className="p-4 sm:p-5 surface-card relative overflow-hidden">
+              <h3 className="text-sm font-semibold text-content-primary mb-3">Calendário de vencimentos</h3>
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-2">
                 {[...cardsWithDueDay]
                   .sort((a, b) => (a.due_day || 99) - (b.due_day || 99))
@@ -294,15 +294,15 @@ export default function Cartoes({ bankAccounts }) {
 function StatMini({ label, value, icon }) {
   const isTypeNumber = typeof icon === 'number';
   return (
-    <div className="rounded-2xl p-3 sm:p-4 shadow-md themed-card flex items-center gap-3">
+    <div className="p-3 sm:p-4 surface-card relative overflow-hidden flex items-center gap-3">
       <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-theme-accent/10 dark:bg-theme-accent/20 flex-shrink-0">
         <span className="text-lg">
           {isTypeNumber ? <FinancialIcon type={icon} className="h-5 w-5" /> : icon}
         </span>
       </div>
       <div className="min-w-0">
-        <p className="text-xs text-gray-500 dark:text-gray-400 truncate">{label}</p>
-        <p className="text-lg sm:text-xl font-bold text-gray-900 dark:text-gray-100">{value}</p>
+        <p className="text-xs text-content-muted truncate">{label}</p>
+        <p className="text-lg sm:text-xl font-bold text-content-primary">{value}</p>
       </div>
     </div>
   );
@@ -314,10 +314,10 @@ function DueDateBadge({ card }) {
   const daysUntil = dueDay >= today ? dueDay - today : dueDay + 30 - today;
   const urgencyClass =
     daysUntil === 0
-      ? 'border-red-400 bg-red-50 dark:bg-red-900/20 dark:border-red-500'
+      ? 'border-danger/30 bg-danger-soft'
       : daysUntil <= 3
-      ? 'border-amber-400 bg-amber-50 dark:bg-amber-900/20 dark:border-amber-500'
-      : 'border-gray-200 bg-gray-50 dark:bg-gray-800/50 dark:border-gray-700';
+      ? 'border-warning/30 bg-warning-soft'
+      : 'border-line bg-surface-sunken';
   const dayLabel = daysUntil === 0 ? 'Hoje' : daysUntil === 1 ? 'Amanhã' : `${daysUntil}d`;
 
   return (
@@ -328,13 +328,13 @@ function DueDateBadge({ card }) {
       className={`rounded-xl border p-3 text-center ${urgencyClass}`}
     >
       <div className="flex items-center justify-center gap-2">
-        <FinancialIcon type={ICONS.calendar} className="h-4 w-4 text-gray-600 dark:text-gray-300" />
-        <p className="text-xs font-medium text-gray-700 dark:text-gray-300 truncate" title={card.name}>
+        <FinancialIcon type={ICONS.calendar} className="h-4 w-4 text-content-secondary" />
+        <p className="text-xs font-medium text-content-secondary truncate" title={card.name}>
           {card.name}
         </p>
       </div>
-      <p className="text-lg font-bold text-gray-900 dark:text-gray-100 mt-0.5">dia {dueDay}</p>
-      <p className={`text-[10px] font-medium mt-0.5 ${daysUntil <= 3 ? 'text-amber-600 dark:text-amber-400' : 'text-gray-500 dark:text-gray-400'}`}>
+      <p className="text-lg font-bold text-content-primary mt-0.5">dia {dueDay}</p>
+      <p className={`text-xs font-medium mt-0.5 ${daysUntil <= 3 ? 'text-warning-strong' : 'text-content-muted'}`}>
         {dayLabel}
       </p>
     </motion.div>

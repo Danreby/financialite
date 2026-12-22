@@ -26,21 +26,21 @@ export default function EditCategoryModal({
 		<Modal isOpen={isOpen} onClose={onClose} maxWidth="lg" title="Editar categoria">
 			<form className="space-y-4" onSubmit={onSubmit} noValidate>
 				<div className="flex flex-col gap-1.5">
-					<label className="text-sm font-medium text-gray-700 dark:text-gray-200">
+					<label className="text-sm font-medium text-content-secondary">
 						Nome da categoria
 					</label>
 					<input
 						type="text"
 						value={nameInput}
 						onChange={(e) => onNameChange(e.target.value)}
-						className="w-full rounded-xl border border-gray-300 p-2.5 text-sm shadow-sm focus:border-theme-accent focus:ring-1 focus:ring-theme-accent dark:border-gray-700 dark:bg-[#0f0f0f] dark:text-gray-100"
+						className="w-full rounded-xl border border-line p-2.5 text-sm shadow-sm focus:border-theme-accent focus:ring-1 focus:ring-theme-accent bg-surface-raised text-content-primary"
 						placeholder="Ex: Mercado, Lazer, Shopping"
 						autoFocus
 					/>
 				</div>
 
 				<div>
-					<label className="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-2">
+					<label className="block text-sm font-medium text-content-secondary mb-2">
 						Tipo
 					</label>
 					<div className="flex gap-2">
@@ -52,7 +52,7 @@ export default function EditCategoryModal({
 								className={`flex-1 flex items-center justify-center gap-2 rounded-xl border-2 px-4 py-2.5 text-sm font-medium transition-all ${
 									typeInput === opt.value
 										? 'themed-selected border-theme-accent'
-										: 'border-gray-200 bg-white hover:border-gray-300 dark:border-gray-700 dark:bg-[#0f0f0f] dark:hover:border-gray-600'
+										: 'border-line bg-surface-raised hover:border-line'
 								}`}
 							>
 								<span>{opt.emoji}</span> {opt.label}
@@ -63,7 +63,7 @@ export default function EditCategoryModal({
 
 				<div className="space-y-4">
 					<div>
-						<label className="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-2">
+						<label className="block text-sm font-medium text-content-secondary mb-2">
 							Ícone
 						</label>
 						<div className="grid grid-cols-6 sm:grid-cols-8 gap-2">
@@ -75,7 +75,7 @@ export default function EditCategoryModal({
 									className={`flex items-center justify-center p-2.5 rounded-xl border-2 transition-all ${
 										iconInput === iconItem.name
 											? 'themed-selected border-theme-accent scale-105'
-											: 'border-gray-200 bg-white hover:border-gray-300 hover:bg-gray-50 dark:border-gray-700 dark:bg-[#0f0f0f] dark:hover:bg-gray-900/50'
+											: 'border-line bg-surface-raised hover:border-line hover:bg-surface-sunken'
 									}`}
 									title={iconItem.label}
 								>
@@ -86,7 +86,7 @@ export default function EditCategoryModal({
 					</div>
 
 					<div>
-						<label className="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-2">
+						<label className="block text-sm font-medium text-content-secondary mb-2">
 							Cor
 						</label>
 						<div className="grid grid-cols-7 sm:grid-cols-9 gap-2">
@@ -97,8 +97,8 @@ export default function EditCategoryModal({
 									onClick={() => onColorChange(colorItem.hex)}
 									className={`w-full aspect-square rounded-xl border-2 transition-all ${
 										colorInput === colorItem.hex
-											? 'border-theme-accent ring-2 ring-theme-accent ring-offset-2 scale-110 dark:ring-offset-gray-900'
-											: 'border-gray-200 hover:border-gray-300 dark:border-gray-700 dark:hover:border-gray-600'
+											? 'border-theme-accent ring-2 ring-theme-accent ring-offset-2 scale-110 ring-offset-surface-raised'
+											: 'border-line hover:border-line'
 									}`}
 									title={colorItem.name}
 									style={{ backgroundColor: colorItem.hex }}

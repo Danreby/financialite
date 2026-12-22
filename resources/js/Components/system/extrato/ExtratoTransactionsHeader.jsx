@@ -2,19 +2,19 @@ import React from 'react'
 
 export default function ExtratoTransactionsHeader({ count = 0 }) {
   return (
-    <div className="flex items-center justify-between border-b border-gray-100 dark:border-white/10 px-4 py-3">
+    <div className="flex items-center justify-between border-b border-line px-4 py-3">
       <div className="flex items-center gap-2">
-        <h2 className="text-sm font-semibold text-gray-900 dark:text-gray-100">
+        <h2 className="text-sm font-semibold text-content-primary">
           Movimentações
         </h2>
         {count > 0 && (
-          <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-gray-100 dark:bg-gray-800 px-1.5 text-[10px] font-semibold text-gray-600 dark:text-gray-400">
+          <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-surface-sunken px-1.5 text-xs font-semibold text-content-secondary">
             {count}
           </span>
         )}
       </div>
       
-      <span className="text-xs text-gray-500 dark:text-gray-400">
+      <span className="text-xs text-content-muted">
         {count === 0
           ? 'Nenhuma transação'
           : `${count} ${count === 1 ? 'transação' : 'transações'}`}

@@ -31,9 +31,9 @@ export default function ProfileSettingsCard({ user, itemVariants }) {
   }
 
   return (
-    <div className="bg-white dark:bg-[#0b0b0b] rounded-2xl shadow-md themed-card p-6 mb-6">
+    <div className="surface-card relative overflow-hidden p-6 mb-6">
       <div className="mb-6">
-        <h2 className="text-lg font-semibold text-gray-900 dark:text-white flex items-center gap-2">
+        <h2 className="text-lg font-semibold text-content-primary flex items-center gap-2">
           <svg
             className="w-5 h-5 text-theme-accent"
             fill="none"
@@ -67,7 +67,7 @@ export default function ProfileSettingsCard({ user, itemVariants }) {
             isRequired
             isDisabled={loading}
           />
-          {errors.name && <p className="mt-1 text-sm text-red-500">{errors.name}</p>}
+          {errors.name && <p className="mt-1 text-sm text-danger-strong">{errors.name}</p>}
         </motion.div>
 
         <motion.div variants={itemVariants}>
@@ -85,7 +85,7 @@ export default function ProfileSettingsCard({ user, itemVariants }) {
             isRequired
             isDisabled={loading}
           />
-          {errors.email && <p className="mt-1 text-sm text-red-500">{errors.email}</p>}
+          {errors.email && <p className="mt-1 text-sm text-danger-strong">{errors.email}</p>}
         </motion.div>
 
         <motion.div variants={itemVariants} className="pt-4">

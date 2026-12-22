@@ -50,43 +50,43 @@ export default function CardItem({ account, onEdit, onDelete, saving }) {
 			animate={{ opacity: 1, y: 0 }}
 			exit={{ opacity: 0, y: -8 }}
 			transition={{ duration: 0.2 }}
-			className="group flex items-center gap-3 rounded-xl border border-gray-200/70 bg-white p-3 shadow-sm transition-colors hover:bg-gray-50 dark:border-gray-800 dark:bg-gray-900/50 dark:hover:bg-gray-900/80"
+			className="group flex items-center gap-3 rounded-xl border border-line bg-surface-raised p-3 shadow-sm transition-colors hover:bg-surface-sunken"
 		>
 			<div className={`relative flex h-10 w-10 items-center justify-center rounded-lg bg-gradient-to-br ${gradient} flex-shrink-0 shadow-sm`}>
-				<span className="text-xs font-bold text-white tracking-wide">{initials}</span>
+				<span className="text-xs font-bold text-white">{initials}</span>
 				<div className="absolute bottom-0.5 right-0.5 h-2 w-3 rounded-sm bg-white/30" />
 			</div>
 
 			<div className="flex-1 min-w-0">
 				<div className="flex items-center gap-2">
-					<p className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">
+					<p className="text-sm font-medium text-content-primary truncate">
 						{account.name || `Cartão #${account.id}`}
 					</p>
 					{brandLabel && (
-						<span className="inline-flex items-center rounded-md bg-gray-100 px-1.5 py-0.5 text-[10px] font-medium text-gray-600 dark:bg-gray-800 dark:text-gray-400 flex-shrink-0">
+						<span className="inline-flex items-center rounded-md bg-surface-sunken px-1.5 py-0.5 text-xs font-medium text-content-secondary flex-shrink-0">
 							{brandLabel}
 						</span>
 					)}
 				</div>
 				<div className="flex items-center gap-2 mt-0.5 flex-wrap">
 					{dueLabel && (
-						<p className="text-xs text-gray-500 dark:text-gray-400">
+						<p className="text-xs text-content-muted">
 							Vencimento: {dueLabel}
 						</p>
 					)}
 					{closingLabel && (
-						<p className="text-xs text-gray-500 dark:text-gray-400">
+						<p className="text-xs text-content-muted">
 							• {closingLabel}
 						</p>
 					)}
 					{account.credit_limit != null && account.credit_limit > 0 && (
-						<p className="text-xs text-emerald-600 dark:text-emerald-400">
+						<p className="text-xs text-success-strong">
 							• Limite: {formatCurrency(account.credit_limit)}
 						</p>
 					)}
 				</div>
 				{account.description && (
-					<p className="text-[11px] text-gray-400 dark:text-gray-500 truncate mt-0.5">
+					<p className="text-xs text-content-muted truncate mt-0.5">
 						{account.description}
 					</p>
 				)}
@@ -97,7 +97,7 @@ export default function CardItem({ account, onEdit, onDelete, saving }) {
 					type="button"
 					onClick={() => onEdit(account)}
 					disabled={saving}
-					className="inline-flex items-center justify-center h-8 w-8 rounded-lg text-gray-500 hover:text-theme-accent hover:bg-theme-accent/10 transition-colors dark:text-gray-400"
+					className="inline-flex items-center justify-center h-8 w-8 rounded-lg text-content-muted hover:text-theme-accent hover:bg-theme-accent/10 transition-colors"
 					title="Editar vencimento"
 				>
 					<svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
@@ -108,7 +108,7 @@ export default function CardItem({ account, onEdit, onDelete, saving }) {
 					type="button"
 					onClick={() => onDelete({ bankId: account.card_id, name: account.name || `Cartão #${account.id}` })}
 					disabled={saving}
-					className="inline-flex items-center justify-center h-8 w-8 rounded-lg text-gray-500 hover:text-red-500 hover:bg-red-50 transition-colors dark:text-gray-400 dark:hover:bg-red-900/20"
+					className="inline-flex items-center justify-center h-8 w-8 rounded-lg text-content-muted hover:text-danger-strong hover:bg-danger-soft transition-colors"
 					title="Remover cartão"
 				>
 					<svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">

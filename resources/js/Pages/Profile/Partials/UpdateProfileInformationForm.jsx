@@ -48,11 +48,11 @@ export default function UpdateProfileInformation({
     return (
         <section className={className}>
             <header>
-                <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
+                <h2 className="text-lg font-semibold text-content-primary">
                     Informações do perfil
                 </h2>
 
-                <p className="mt-1 text-sm text-gray-600 dark:text-gray-300">
+                <p className="mt-1 text-sm text-content-secondary">
                     Atualize o nome e o e-mail usados na sua conta.
                 </p>
             </header>
@@ -118,7 +118,7 @@ export default function UpdateProfileInformation({
 
                 {mustVerifyEmail && user.email_verified_at === null && (
                     <div>
-                        <p className="mt-2 text-sm text-gray-800 dark:text-gray-200">
+                        <p className="mt-2 text-sm text-content-primary">
                             Seu endereço de e-mail ainda não foi verificado.
                             <button
                                 type="button"
@@ -130,7 +130,7 @@ export default function UpdateProfileInformation({
                         </p>
 
                         {status === 'verification-link-sent' && (
-                            <div className="mt-2 text-sm font-medium text-emerald-500">
+                            <div className="mt-2 text-sm font-medium text-success-strong">
                                 Um novo link de verificação foi enviado para seu e-mail.
                             </div>
                         )}
@@ -147,7 +147,7 @@ export default function UpdateProfileInformation({
                         leave="transition ease-in-out"
                         leaveTo="opacity-0"
                     >
-                        <p className="text-sm text-gray-600 dark:text-gray-300">
+                        <p className="text-sm text-content-secondary">
                             Salvo.
                         </p>
                     </Transition>

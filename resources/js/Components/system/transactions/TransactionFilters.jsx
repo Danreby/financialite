@@ -9,10 +9,10 @@ function FilterPill({ label, active, onClick }) {
     <button
       type="button"
       onClick={onClick}
-      className={`inline-flex items-center rounded-full px-3 py-1 text-[11px] font-semibold transition-all whitespace-nowrap ${
+      className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold transition-all whitespace-nowrap ${
         active
-          ? "bg-[var(--theme-accent)] text-white shadow-sm"
-          : "bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-white/5 dark:text-gray-400 dark:hover:bg-white/10"
+          ? "bg-theme-accent text-white shadow-sm"
+          : "bg-surface-sunken text-content-secondary hover:bg-surface-sunken"
       }`}
     >
       {label}
@@ -23,12 +23,12 @@ function FilterPill({ label, active, onClick }) {
 /* ─── Active filter chip ─────────────────────────────────────── */
 function ActiveChip({ label, onRemove }) {
   return (
-    <span className="inline-flex items-center gap-1 rounded-full border border-[var(--theme-accent)]/30 bg-[var(--theme-accent)]/10 px-2.5 py-0.5 text-[11px] font-medium text-[var(--theme-accentText)]">
+    <span className="inline-flex items-center gap-1 rounded-full border border-theme-accent/30 bg-theme-accent/10 px-2.5 py-0.5 text-xs font-medium text-theme-accent">
       {label}
       <button
         type="button"
         onClick={onRemove}
-        className="ml-0.5 rounded-full p-0.5 hover:bg-[var(--theme-accent)]/20 transition-colors"
+        className="ml-0.5 rounded-full p-0.5 hover:bg-theme-accent/20 transition-colors"
         aria-label={`Remover filtro ${label}`}
       >
         <X className="h-2.5 w-2.5" />
@@ -38,7 +38,7 @@ function ActiveChip({ label, onRemove }) {
 }
 
 const selectCls =
-  "w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs shadow-sm themed-focus dark:border-gray-700/60 dark:bg-[#0a0a0a] dark:text-gray-100 transition-colors";
+  "w-full rounded-xl border border-line bg-surface-raised px-3 py-2 text-xs shadow-sm themed-focus text-content-primary transition-colors";
 
 export default function TransactionFilters({
   searchTerm,
@@ -92,12 +92,12 @@ export default function TransactionFilters({
     <div className="flex flex-col gap-3 mb-5">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-gray-400 pointer-events-none" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-content-muted pointer-events-none" />
           <input
             type="text"
             value={searchTerm}
             onChange={(e) => onSearchChange?.(e.target.value)}
-            className="w-full rounded-xl border border-gray-200 bg-white pl-9 pr-9 py-2 text-xs shadow-sm themed-focus dark:border-gray-700/60 dark:bg-[#0a0a0a] dark:text-gray-100 transition-colors"
+            className="w-full rounded-xl border border-line bg-surface-raised pl-9 pr-9 py-2 text-xs shadow-sm themed-focus text-content-primary transition-colors"
             placeholder="Buscar por título…"
             maxLength={255}
           />
@@ -105,7 +105,7 @@ export default function TransactionFilters({
             <button
               type="button"
               onClick={() => onSearchChange?.("")}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 rounded text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition-colors"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 rounded text-content-muted hover:text-content-secondary transition-colors"
             >
               <X className="h-3 w-3" />
             </button>
@@ -120,8 +120,8 @@ export default function TransactionFilters({
           />
         )}
 
-        <div className="flex items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-2.5 py-1.5 dark:border-gray-700/60 dark:bg-[#0a0a0a] flex-shrink-0">
-          <ArrowDownUp className="h-3.5 w-3.5 text-gray-400 flex-shrink-0" />
+        <div className="flex items-center gap-1.5 rounded-xl border border-line bg-surface-raised px-2.5 py-1.5 flex-shrink-0">
+          <ArrowDownUp className="h-3.5 w-3.5 text-content-muted flex-shrink-0" />
           {orderOptions.map((opt) => {
             const isSelected = selectedOrder?.startsWith(opt.key);
             const currentDir = isSelected && selectedOrder.endsWith("_asc") ? "asc" : "desc";
@@ -135,10 +135,10 @@ export default function TransactionFilters({
                 key={opt.key}
                 type="button"
                 onClick={() => onOrderChange?.(`${opt.key}_${nextDir}`)}
-                className={`rounded-lg px-2 py-0.5 text-[11px] font-semibold transition-colors ${
+                className={`rounded-lg px-2 py-0.5 text-xs font-semibold transition-colors ${
                   isSelected
                     ? "themed-pill-active shadow-sm"
-                    : "text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+                    : "text-content-muted hover:text-content-secondary"
                 }`}
               >
                 {dynamicLabel}
@@ -152,16 +152,16 @@ export default function TransactionFilters({
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-[10px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500 flex-shrink-0 mr-1">
+        <span className="text-xs font-semibold text-content-muted flex-shrink-0 mr-1">
           Tipo
         </span>
         <FilterPill label="Todos" active={!selectedType} onClick={() => onTypeChange?.("")} />
         <FilterPill label="Débito" active={selectedType === "debit"} onClick={() => onTypeChange?.(selectedType === "debit" ? "" : "debit")} />
         <FilterPill label="Crédito" active={selectedType === "credit"} onClick={() => onTypeChange?.(selectedType === "credit" ? "" : "credit")} />
 
-        <span className="mx-1 h-4 w-px bg-gray-200 dark:bg-gray-700" />
+        <span className="mx-1 h-4 w-px bg-surface-sunken" />
 
-        <span className="text-[10px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500 flex-shrink-0 mr-1">
+        <span className="text-xs font-semibold text-content-muted flex-shrink-0 mr-1">
           Status
         </span>
         <FilterPill label="Todos" active={!selectedStatus} onClick={() => onStatusChange?.("")} />
@@ -172,16 +172,16 @@ export default function TransactionFilters({
         <button
           type="button"
           onClick={() => setAdvancedOpen((v) => !v)}
-          className={`ml-auto flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-medium transition-colors flex-shrink-0 ${
+          className={`ml-auto flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium transition-colors flex-shrink-0 ${
             advancedOpen || advancedCount > 0
-              ? "text-[var(--theme-accentText)] bg-[var(--theme-accent)]/10"
-              : "text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+              ? "text-theme-accent bg-theme-accent/10"
+              : "text-content-muted hover:text-content-secondary"
           }`}
         >
           <SlidersHorizontal className="h-3.5 w-3.5" />
           <span>Mais filtros</span>
           {advancedCount > 0 && (
-            <span className="flex h-4 w-4 items-center justify-center rounded-full bg-[var(--theme-accent)] text-[9px] font-bold text-white">
+            <span className="flex h-4 w-4 items-center justify-center rounded-full bg-theme-accent text-xs font-bold text-white">
               {advancedCount}
             </span>
           )}
@@ -198,7 +198,7 @@ export default function TransactionFilters({
             <button
               type="button"
               onClick={onClear}
-              className="text-[11px] font-medium text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 transition-colors"
+              className="text-xs font-medium text-content-muted hover:text-content-secondary transition-colors"
             >
               Limpar tudo
             </button>
@@ -215,9 +215,9 @@ export default function TransactionFilters({
             transition={{ duration: 0.2, ease: "easeOut" }}
             className="overflow-hidden"
           >
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 rounded-xl border border-gray-200 dark:border-gray-700/40 bg-gray-50 dark:bg-white/[0.02] p-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 rounded-xl border border-line bg-surface-sunken p-4">
               <div className="flex flex-col gap-1.5">
-                <label className="text-[11px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                <label className="text-xs font-semibold text-content-muted">
                   Cartão / Conta
                 </label>
                 <select
@@ -235,7 +235,7 @@ export default function TransactionFilters({
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <label className="text-[11px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                <label className="text-xs font-semibold text-content-muted">
                   Recorrência
                 </label>
                 <select
@@ -250,7 +250,7 @@ export default function TransactionFilters({
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <label className="text-[11px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                <label className="text-xs font-semibold text-content-muted">
                   Categoria
                 </label>
                 <select

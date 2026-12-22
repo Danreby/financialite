@@ -221,8 +221,8 @@ export default function ExpenseForm({ isOpen, onClose, onSuccess, bankAccounts =
       <form className="space-y-5" onSubmit={handleSubmit} noValidate>
 
         <div>
-          <p className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">
-            Tipo de transação <span className="text-red-400 normal-case">*</span>
+          <p className="mb-2.5 text-xs font-semibold text-content-muted">
+            Tipo de transação <span className="text-danger-strong normal-case">*</span>
           </p>
           <div className="grid grid-cols-2 gap-3">
             {[
@@ -231,21 +231,21 @@ export default function ExpenseForm({ isOpen, onClose, onSuccess, bankAccounts =
                 label: "Débito",
                 sub: "Saída da conta",
                 icon: "💸",
-                activeBorder: "border-rose-500",
-                activeBg: "bg-rose-50 dark:bg-rose-500/10",
-                activeDot: "bg-rose-500",
-                activeTitle: "text-rose-700 dark:text-rose-400",
-                activeSub: "text-rose-400 dark:text-rose-400/70",
+                activeBorder: "border-danger/30",
+                activeBg: "bg-danger-soft",
+                activeDot: "bg-danger",
+                activeTitle: "text-danger-strong",
+                activeSub: "text-danger-strong",
               },
               {
                 value: "credit",
                 label: "Crédito",
                 sub: "Cartão de crédito",
                 icon: "💳",
-                activeBorder: "border-[var(--theme-accent)]",
-                activeBg: "bg-[var(--theme-accent)]/5 dark:bg-[var(--theme-accent)]/10",
-                activeDot: "bg-[var(--theme-accent)]",
-                activeTitle: "text-[var(--theme-accentText)]",
+                activeBorder: "border-theme-accent",
+                activeBg: "bg-theme-accent/5 bg-theme-accent/10",
+                activeDot: "bg-theme-accent",
+                activeTitle: "text-theme-accent",
                 activeSub: "text-content-muted",
               },
             ].map((t) => (
@@ -254,20 +254,20 @@ export default function ExpenseForm({ isOpen, onClose, onSuccess, bankAccounts =
                 type="button"
                 onClick={() => setType(t.value)}
                 className={`relative flex flex-col items-center gap-2 rounded-xl border-2 p-4 text-center transition-all duration-200 ${
-                  type === t.value
-                    ? `${t.activeBorder} ${t.activeBg}`
-                    : "border-gray-200 bg-white hover:border-gray-300 dark:border-gray-700 dark:bg-[#0f0f0f] dark:hover:border-gray-600"
-                }`}
+ type === t.value
+ ? `${t.activeBorder} ${t.activeBg}`
+                    : "border-line bg-surface-raised hover:border-line"
+ }`}
               >
                 {type === t.value && (
                   <span className={`absolute right-3 top-3 h-2 w-2 rounded-full ${t.activeDot}`} />
                 )}
                 <span className="text-3xl">{t.icon}</span>
                 <div>
-                  <p className={`text-sm font-bold leading-tight ${type === t.value ? t.activeTitle : "text-gray-800 dark:text-gray-200"}`}>
+                  <p className={`text-sm font-bold leading-tight ${type === t.value ? t.activeTitle : "text-content-primary"}`}>
                     {t.label}
                   </p>
-                  <p className={`mt-0.5 text-xs leading-tight ${type === t.value ? t.activeSub : "text-gray-400 dark:text-gray-500"}`}>
+                  <p className={`mt-0.5 text-xs leading-tight ${type === t.value ? t.activeSub : "text-content-muted"}`}>
                     {t.sub}
                   </p>
                 </div>
@@ -301,7 +301,7 @@ export default function ExpenseForm({ isOpen, onClose, onSuccess, bankAccounts =
         </div>
 
         {type === "credit" && (
-          <div className="space-y-3 rounded-xl border border-[var(--theme-accent)]/25 bg-[var(--theme-accent)]/5 p-4 dark:bg-[var(--theme-accent)]/10">
+          <div className="space-y-3 rounded-xl border border-theme-accent/25 bg-theme-accent/5 p-4 bg-theme-accent/10">
             <WaveSelectField
               label="Cartão"
               value={selectedBankId}
@@ -316,7 +316,7 @@ export default function ExpenseForm({ isOpen, onClose, onSuccess, bankAccounts =
             <div className="grid grid-cols-2 gap-3">
 
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-gray-600 dark:text-gray-300">
+                <label className="mb-1.5 block text-xs font-medium text-content-secondary">
                   Parcelas (1–360)
                 </label>
                 <input
@@ -330,14 +330,14 @@ export default function ExpenseForm({ isOpen, onClose, onSuccess, bankAccounts =
                   disabled={isRecurring}
                   onKeyDown={handleNumericKeyDown}
                   onInput={handleInstallmentsInput}
-                  className={`w-full rounded-lg border bg-white px-3 py-2.5 text-sm shadow-sm themed-focus dark:bg-[#0f0f0f] dark:text-gray-100 ${
+                  className={`w-full rounded-lg border bg-surface-raised px-3 py-2.5 text-sm shadow-sm themed-focus text-content-primary ${
                     isRecurring
-                      ? "cursor-not-allowed border-gray-200 opacity-50 dark:border-gray-800"
-                      : "border-gray-300 dark:border-gray-700"
+                      ? "cursor-not-allowed border-line opacity-50"
+                      : "border-line"
                   }`}
                 />
                 {showInstallmentPreview && (
-                  <p className="mt-1.5 text-[11px] font-semibold text-[var(--theme-accentText)]">
+                  <p className="mt-1.5 text-xs font-semibold text-theme-accent">
                     ≈ R${" "}
                     {perInstallment.toLocaleString("pt-BR", {
                       minimumFractionDigits: 2,
@@ -349,7 +349,7 @@ export default function ExpenseForm({ isOpen, onClose, onSuccess, bankAccounts =
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-gray-600 dark:text-gray-300">
+                <label className="mb-1.5 block text-xs font-medium text-content-secondary">
                   Recorrente
                 </label>
                 <button
@@ -357,16 +357,16 @@ export default function ExpenseForm({ isOpen, onClose, onSuccess, bankAccounts =
                   onClick={() => setIsRecurring((prev) => !prev)}
                   className={`flex w-full items-center justify-between rounded-lg border px-3 py-2.5 text-sm transition-all ${
                     isRecurring
-                      ? "border-[var(--theme-accent)]/40 bg-[var(--theme-accent)]/10 dark:bg-[var(--theme-accent)]/20"
-                      : "border-gray-200 bg-white hover:border-gray-300 dark:border-gray-700 dark:bg-[#0f0f0f]"
+                      ? "border-theme-accent/40 bg-theme-accent/10 bg-theme-accent/20"
+                      : "border-line bg-surface-raised hover:border-line"
                   }`}
                 >
-                  <span className={`flex items-center gap-2 text-xs font-medium ${isRecurring ? "text-[var(--theme-accentText)]" : "text-gray-500 dark:text-gray-400"}`}>
+                  <span className={`flex items-center gap-2 text-xs font-medium ${isRecurring ? "text-theme-accent" : "text-content-muted"}`}>
                     <RefreshCw className="h-3.5 w-3.5" />
                     {isRecurring ? "Mensal automático" : "Ativar recorrência"}
                   </span>
-                  <div className={`relative inline-flex h-5 w-9 flex-shrink-0 items-center rounded-full transition-colors ${isRecurring ? "themed-toggle-on" : "bg-gray-300 dark:bg-gray-700"}`}>
-                    <span className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition ${isRecurring ? "translate-x-4" : "translate-x-0.5"}`} />
+                  <div className={`relative inline-flex h-5 w-9 flex-shrink-0 items-center rounded-full transition-colors ${isRecurring ? "themed-toggle-on" : "bg-line-strong"}`}>
+                    <span className={`inline-block h-4 w-4 transform rounded-full bg-surface-raised shadow transition ${isRecurring ? "translate-x-4" : "translate-x-0.5"}`} />
                   </div>
                 </button>
               </div>
@@ -389,8 +389,8 @@ export default function ExpenseForm({ isOpen, onClose, onSuccess, bankAccounts =
           <div className="space-y-3">
             <div className="wave-toggle-row">
               <div className="flex items-center gap-2">
-                <Landmark className="h-4 w-4 shrink-0 text-gray-500 dark:text-gray-400" />
-                <span className="text-xs font-medium text-gray-700 dark:text-gray-200 sm:text-sm">
+                <Landmark className="h-4 w-4 shrink-0 text-content-muted" />
+                <span className="text-xs font-medium text-content-secondary sm:text-sm">
                   Subtrair de conta bancária
                 </span>
               </div>
@@ -404,10 +404,10 @@ export default function ExpenseForm({ isOpen, onClose, onSuccess, bankAccounts =
                   });
                 }}
                 className={`relative inline-flex h-6 w-11 flex-shrink-0 items-center rounded-full transition focus:outline-none focus:ring-2 themed-ring focus:ring-offset-2 ${
-                  deductFromBank ? "themed-toggle-on" : "bg-gray-300 dark:bg-gray-700"
+                  deductFromBank ? "themed-toggle-on" : "bg-line-strong"
                 }`}
               >
-                <span className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition ${deductFromBank ? "translate-x-5" : "translate-x-1"}`} />
+                <span className={`inline-block h-5 w-5 transform rounded-full bg-surface-raised shadow transition ${deductFromBank ? "translate-x-5" : "translate-x-1"}`} />
               </BareButton>
               <span className="wave-toggle-bar" data-active={deductFromBank} />
             </div>
@@ -428,7 +428,7 @@ export default function ExpenseForm({ isOpen, onClose, onSuccess, bankAccounts =
                     </option>
                   ))}
                 </WaveSelectField>
-                <p className="text-[11px] text-gray-500 dark:text-gray-400">
+                <p className="text-xs text-content-muted">
                   O valor da despesa será debitado do saldo da conta selecionada.
                 </p>
               </div>

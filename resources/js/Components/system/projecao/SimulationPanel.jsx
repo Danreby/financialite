@@ -69,7 +69,7 @@ export default function SimulationPanel({ bankAccounts = [], categories = [], on
         <form onSubmit={handleAdd} className="flex flex-col gap-3.5">
 
             <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-semibold text-gray-500 dark:text-gray-400">
+                <label className="text-xs font-semibold text-content-muted">
                     Modo
                 </label>
                 <div className="grid grid-cols-2 gap-2">
@@ -81,7 +81,7 @@ export default function SimulationPanel({ bankAccounts = [], categories = [], on
                             className={`flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold border transition ${
                                 form.mode === m.value
                                     ? 'border-transparent'
-                                    : 'border-gray-200 dark:border-white/[0.08] text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-white/[0.04]'
+                                    : 'border-line text-content-muted hover:bg-surface-sunken'
                             }`}
                             style={form.mode === m.value ? {
                                 backgroundColor: 'color-mix(in srgb, var(--theme-accent) 13%, transparent)',
@@ -97,7 +97,7 @@ export default function SimulationPanel({ bankAccounts = [], categories = [], on
             </div>
 
             <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-semibold text-gray-500 dark:text-gray-400">
+                <label className="text-xs font-semibold text-content-muted">
                     Descrição
                 </label>
                 <input
@@ -108,13 +108,13 @@ export default function SimulationPanel({ bankAccounts = [], categories = [], on
                     placeholder={isRecurring ? 'Ex: Netflix, Spotify, Plano Academia...' : 'Ex: Notebook, Viagem, Roupas...'}
                     maxLength={100}
                     required
-                    className="w-full rounded-lg themed-input px-3 py-2 text-sm text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-600 outline-none"
+                    className="w-full rounded-lg themed-input px-3 py-2 text-sm text-content-primary placeholder-content-muted outline-none"
                 />
             </div>
 
             <div className={`grid gap-3 ${isRecurring ? 'grid-cols-1' : 'grid-cols-2'}`}>
                 <div className="flex flex-col gap-1.5">
-                    <label className="text-xs font-semibold text-gray-500 dark:text-gray-400">
+                    <label className="text-xs font-semibold text-content-muted">
                         {isRecurring ? 'Valor mensal (R$)' : 'Valor total (R$)'}
                     </label>
                     <input
@@ -125,13 +125,13 @@ export default function SimulationPanel({ bankAccounts = [], categories = [], on
                         onKeyDown={handleDecimalKeyDown}
                         placeholder="0,00"
                         required
-                        className="w-full rounded-lg themed-input px-3 py-2 text-sm text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-600 outline-none"
+                        className="w-full rounded-lg themed-input px-3 py-2 text-sm text-content-primary placeholder-content-muted outline-none"
                     />
                 </div>
 
                 {!isRecurring && (
                     <div className="flex flex-col gap-1.5">
-                        <label className="text-xs font-semibold text-gray-500 dark:text-gray-400">
+                        <label className="text-xs font-semibold text-content-muted">
                             Parcelas
                         </label>
                         <input
@@ -142,7 +142,7 @@ export default function SimulationPanel({ bankAccounts = [], categories = [], on
                             value={form.installments}
                             onChange={set('installments')}
                             onKeyDown={handleNumericKeyDown}
-                            className="w-full rounded-lg themed-input px-3 py-2 text-sm text-gray-900 dark:text-gray-100 outline-none"
+                            className="w-full rounded-lg themed-input px-3 py-2 text-sm text-content-primary outline-none"
                         />
                     </div>
                 )}
@@ -165,7 +165,7 @@ export default function SimulationPanel({ bankAccounts = [], categories = [], on
                     ) : parsedInstallments > 1 ? (
                         <>
                             <span className="font-semibold">{parsedInstallments}× {formatCurrencyBRL(installmentAmount)}</span>
-                            <span className="text-[10px] opacity-75">por mês</span>
+                            <span className="text-xs opacity-75">por mês</span>
                         </>
                     ) : (
                         <span className="font-semibold">{formatCurrencyBRL(parsedAmount)} (à vista)</span>
@@ -174,7 +174,7 @@ export default function SimulationPanel({ bankAccounts = [], categories = [], on
             )}
 
             <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-semibold text-gray-500 dark:text-gray-400">
+                <label className="text-xs font-semibold text-content-muted">
                     Tipo
                 </label>
                 <div className="grid grid-cols-2 gap-2">
@@ -189,7 +189,7 @@ export default function SimulationPanel({ bankAccounts = [], categories = [], on
                             className={`flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold border transition ${
                                 form.type === t.value
                                     ? 'border-transparent'
-                                    : 'border-gray-200 dark:border-white/[0.08] text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-white/[0.04]'
+                                    : 'border-line text-content-muted hover:bg-surface-sunken'
                             }`}
                             style={form.type === t.value ? {
                                 backgroundColor: 'color-mix(in srgb, var(--theme-accent) 13%, transparent)',
@@ -206,26 +206,26 @@ export default function SimulationPanel({ bankAccounts = [], categories = [], on
 
             <div className="grid grid-cols-2 gap-3">
                 <div className="flex flex-col gap-1.5">
-                    <label className="text-xs font-semibold text-gray-500 dark:text-gray-400">
+                    <label className="text-xs font-semibold text-content-muted">
                         {isRecurring ? 'A partir de' : 'Mês de início'}
                     </label>
                     <input
                         type="month"
                         value={form.startMonth}
                         onChange={set('startMonth')}
-                        className="w-full rounded-lg themed-input px-3 py-2 text-sm text-gray-900 dark:text-gray-100 outline-none"
+                        className="w-full rounded-lg themed-input px-3 py-2 text-sm text-content-primary outline-none"
                     />
                 </div>
 
                 {form.type === 'credit' && bankAccounts.length > 0 && (
                     <div className="flex flex-col gap-1.5">
-                        <label className="text-xs font-semibold text-gray-500 dark:text-gray-400">
+                        <label className="text-xs font-semibold text-content-muted">
                             Cartão
                         </label>
                         <select
                             value={form.bankAccountId}
                             onChange={set('bankAccountId')}
-                            className="w-full rounded-lg themed-input px-3 py-2 text-sm text-gray-900 dark:text-gray-100 outline-none dark:bg-[#0f0f0f]"
+                            className="w-full rounded-lg themed-input px-3 py-2 text-sm text-content-primary outline-none bg-surface-raised"
                         >
                             <option value="">Nenhum</option>
                             {bankAccounts.map((b) => (
@@ -238,13 +238,13 @@ export default function SimulationPanel({ bankAccounts = [], categories = [], on
 
             {categories.length > 0 && (
                 <div className="flex flex-col gap-1.5">
-                    <label className="text-xs font-semibold text-gray-500 dark:text-gray-400">
+                    <label className="text-xs font-semibold text-content-muted">
                         Categoria
                     </label>
                     <select
                         value={form.categoryId}
                         onChange={set('categoryId')}
-                        className="w-full rounded-lg themed-input px-3 py-2 text-sm text-gray-900 dark:text-gray-100 outline-none dark:bg-[#0f0f0f]"
+                        className="w-full rounded-lg themed-input px-3 py-2 text-sm text-content-primary outline-none bg-surface-raised"
                     >
                         <option value="">Sem categoria</option>
                         {categories.map((c) => (

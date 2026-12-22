@@ -18,7 +18,7 @@ export default function CategoryBadge({
   const hasIcon = showIcon && iconEmoji
 
   const sizeClasses = {
-    sm: 'text-[10px] px-2 py-1 gap-1',
+    sm: 'text-xs px-2 py-1 gap-1',
     md: 'text-xs px-2.5 py-2 gap-1.5',
     lg: 'text-sm px-3 py-2 gap-2',
   }
@@ -68,11 +68,11 @@ export default function CategoryBadge({
 
   return (
     <span
-      className={`${baseClasses} bg-gray-100 text-gray-700 border border-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-700 ${className}`}
+      className={`${baseClasses} bg-surface-sunken text-content-secondary border border-line ${className}`}
     >
       {showDot && (
         <span
-          className={`rounded-full bg-gray-400 dark:bg-gray-600 ${dotSizeClasses[size] || dotSizeClasses.md}`}
+          className={`rounded-full bg-line-strong ${dotSizeClasses[size] || dotSizeClasses.md}`}
           aria-hidden="true"
         />
       )}

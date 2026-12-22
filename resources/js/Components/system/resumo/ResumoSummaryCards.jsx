@@ -10,25 +10,25 @@ export default function ResumoSummaryCards({ summary = {}, isLoading = false }) 
       title: 'Receitas',
       value: total_income,
       icon: TrendingUp,
-      colorClass: 'text-emerald-600 dark:text-emerald-400',
-      bgClass: 'bg-emerald-50 dark:bg-emerald-900/20',
-      iconBg: 'bg-emerald-100 dark:bg-emerald-900/40',
+      colorClass: 'text-success-strong',
+      bgClass: 'bg-success-soft',
+      iconBg: 'bg-success-soft',
     },
     {
       title: 'Despesas',
       value: total_expenses,
       icon: TrendingDown,
-      colorClass: 'text-red-600 dark:text-red-400',
-      bgClass: 'bg-red-50 dark:bg-red-900/20',
-      iconBg: 'bg-red-100 dark:bg-red-900/40',
+      colorClass: 'text-danger-strong',
+      bgClass: 'bg-danger-soft',
+      iconBg: 'bg-danger-soft',
     },
     {
       title: 'Saldo',
       value: balance,
       icon: Wallet,
-      colorClass: balance >= 0 ? 'text-blue-600 dark:text-blue-400' : 'text-red-600 dark:text-red-400',
-      bgClass: balance >= 0 ? 'bg-blue-50 dark:bg-blue-900/20' : 'bg-red-50 dark:bg-red-900/20',
-      iconBg: balance >= 0 ? 'bg-blue-100 dark:bg-blue-900/40' : 'bg-red-100 dark:bg-red-900/40',
+      colorClass: balance >= 0 ? 'text-info-strong' : 'text-danger-strong',
+      bgClass: balance >= 0 ? 'bg-info-soft' : 'bg-danger-soft',
+      iconBg: balance >= 0 ? 'bg-info-soft' : 'bg-danger-soft',
     },
   ]
 
@@ -39,14 +39,14 @@ export default function ResumoSummaryCards({ summary = {}, isLoading = false }) 
         return (
           <div
             key={card.title}
-            className={`relative overflow-hidden rounded-2xl themed-card p-4 sm:p-5 transition-all ${isLoading ? 'opacity-60' : ''}`}
+            className={`relative overflow-hidden surface-card p-4 sm:p-5 transition-all ${isLoading ? 'opacity-60' : ''}`}
           >
             <div className="flex items-center gap-3">
               <div className={`flex h-10 w-10 items-center justify-center rounded-xl ${card.iconBg}`}>
                 <Icon className={`w-5 h-5 ${card.colorClass}`} />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-xs text-gray-500 dark:text-gray-400 font-medium uppercase tracking-wide">
+                <p className="text-xs text-content-muted font-medium">
                   {card.title}
                 </p>
                 <p className={`text-lg sm:text-xl lg:text-2xl font-bold mt-0.5 ${card.colorClass}`}>

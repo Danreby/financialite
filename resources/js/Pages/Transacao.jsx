@@ -180,16 +180,16 @@ export default function Transacao({ transactions, bankAccounts = [], categories 
 				<FadeInItem type="fast">
 					<header className="flex items-start justify-between gap-3 pt-1 sm:pt-1.5">
 						<div>
-							<h1 className="text-xl sm:text-2xl font-semibold text-gray-900 dark:text-gray-100">
+							<h1 className="text-xl sm:text-2xl font-semibold text-content-primary">
 								Transações
 							</h1>
-							<p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
+							<p className="mt-0.5 text-xs text-content-muted">
 								{stats.totalCount > 0 ? (
 									<>
-										<span className="font-medium text-gray-700 dark:text-gray-300">{stats.totalCount}</span>
+										<span className="font-medium text-content-secondary">{stats.totalCount}</span>
 										{" "}transaç{stats.totalCount === 1 ? "ão" : "ões"} encontrada{stats.totalCount === 1 ? "" : "s"}
 										{stats.isMultiPage && (
-											<span className="text-gray-400 dark:text-gray-500"> · página {stats.currentPage} de {stats.lastPage}</span>
+											<span className="text-content-muted"> · página {stats.currentPage} de {stats.lastPage}</span>
 										)}
 									</>
 								) : (
@@ -202,17 +202,17 @@ export default function Transacao({ transactions, bankAccounts = [], categories 
 
 				{stats.totalCount > 0 && (
 					<FadeInItem type="subtle">
-						<div className="rounded-2xl themed-card overflow-hidden">
-							<div className="flex flex-col sm:flex-row sm:items-center gap-4 p-4 sm:p-5 border-b border-gray-100 dark:border-gray-800/60">
+						<div className="surface-card relative overflow-hidden">
+							<div className="flex flex-col sm:flex-row sm:items-center gap-4 p-4 sm:p-5 border-b border-line">
 								<div className="flex items-center gap-3 flex-1">
-									<div className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl bg-[var(--theme-accent)]/10">
-										<TrendingDown className="h-5 w-5 text-[var(--theme-accentText)]" />
+									<div className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl bg-theme-accent/10">
+										<TrendingDown className="h-5 w-5 text-theme-accent" />
 									</div>
 									<div>
-										<p className="text-[10px] font-semibold uppercase tracking-widest text-gray-400 dark:text-gray-500 mb-0.5">
+										<p className="text-xs font-semibold text-content-muted mb-0.5">
 											Total
 										</p>
-										<p className="text-2xl font-extrabold tabular-nums text-gray-900 dark:text-gray-100 leading-none">
+										<p className="text-2xl font-extrabold tabular-nums text-content-primary leading-none">
 											{formatCurrencyBRL(stats.netTotal)}
 										</p>
 									</div>
@@ -220,58 +220,58 @@ export default function Transacao({ transactions, bankAccounts = [], categories 
 
 								{stats.debitTotal > 0 && stats.creditTotal > 0 && (
 									<div className="sm:w-48 flex flex-col gap-1.5">
-										<div className="flex justify-between text-[10px] text-gray-400 dark:text-gray-500">
+										<div className="flex justify-between text-xs text-content-muted">
 											<span>Débito</span>
 											<span>Crédito</span>
 										</div>
-										<div className="h-2 rounded-full bg-gray-100 dark:bg-gray-800 overflow-hidden flex">
+										<div className="h-2 rounded-full bg-surface-sunken overflow-hidden flex">
 											<div
-												className="h-full bg-red-400 dark:bg-red-500 rounded-l-full transition-all"
+												className="h-full bg-danger rounded-l-full transition-all"
 												style={{ width: `${(stats.debitTotal / stats.netTotal) * 100}%` }}
 											/>
 											<div
-												className="h-full bg-purple-400 dark:bg-purple-500 rounded-r-full transition-all"
+												className="h-full bg-theme-accent rounded-r-full transition-all"
 												style={{ width: `${(stats.creditTotal / stats.netTotal) * 100}%` }}
 											/>
 										</div>
-										<div className="flex justify-between text-[10px] font-semibold tabular-nums">
-											<span className="text-red-500 dark:text-red-400">{Math.round((stats.debitTotal / stats.netTotal) * 100)}%</span>
-											<span className="text-purple-500 dark:text-purple-400">{Math.round((stats.creditTotal / stats.netTotal) * 100)}%</span>
+										<div className="flex justify-between text-xs font-semibold tabular-nums">
+											<span className="text-danger-strong">{Math.round((stats.debitTotal / stats.netTotal) * 100)}%</span>
+											<span className="text-theme-accent">{Math.round((stats.creditTotal / stats.netTotal) * 100)}%</span>
 										</div>
 									</div>
 								)}
 							</div>
 
-							<div className="grid grid-cols-2 divide-x divide-gray-100 dark:divide-gray-800/60">
+							<div className="grid grid-cols-2 divide-x divide-line">
 								<div className="flex items-center gap-3 p-4">
-									<div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl bg-red-100 dark:bg-red-900/20">
-										<ArrowDownLeft className="h-4 w-4 text-red-600 dark:text-red-400" />
+									<div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl bg-danger-soft">
+										<ArrowDownLeft className="h-4 w-4 text-danger-strong" />
 									</div>
 									<div className="min-w-0">
-										<p className="text-[10px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+										<p className="text-xs font-semibold text-content-muted">
 											Débito
 										</p>
-										<p className="text-base font-bold tabular-nums text-red-600 dark:text-red-400 leading-tight">
+										<p className="text-base font-bold tabular-nums text-danger-strong leading-tight">
 											{formatCurrencyBRL(stats.debitTotal)}
 										</p>
-										<p className="text-[11px] text-gray-400 dark:text-gray-500">
+										<p className="text-xs text-content-muted">
 											{stats.debitCount} transaç{stats.debitCount === 1 ? "ão" : "ões"}
 										</p>
 									</div>
 								</div>
 
 								<div className="flex items-center gap-3 p-4">
-									<div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl bg-purple-100 dark:bg-purple-900/20">
-										<CreditCard className="h-4 w-4 text-purple-600 dark:text-purple-400" />
+									<div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl bg-theme-accent-soft">
+										<CreditCard className="h-4 w-4 text-theme-accent" />
 									</div>
 									<div className="min-w-0">
-										<p className="text-[10px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+										<p className="text-xs font-semibold text-content-muted">
 											Crédito
 										</p>
-										<p className="text-base font-bold tabular-nums text-purple-600 dark:text-purple-400 leading-tight">
+										<p className="text-base font-bold tabular-nums text-theme-accent leading-tight">
 											{formatCurrencyBRL(stats.creditTotal)}
 										</p>
-										<p className="text-[11px] text-gray-400 dark:text-gray-500">
+										<p className="text-xs text-content-muted">
 											{stats.creditCount} transaç{stats.creditCount === 1 ? "ão" : "ões"}
 										</p>
 									</div>
@@ -282,7 +282,7 @@ export default function Transacao({ transactions, bankAccounts = [], categories 
 				)}
 
 				<FadeInItem type="subtle">
-					<section className="rounded-2xl p-4 shadow-md themed-card sm:p-5">
+					<section className="p-4 surface-card relative overflow-hidden sm:p-5">
 					<TransactionFilters
 						searchTerm={searchTerm}
 						onSearchChange={setSearchTerm}
@@ -347,7 +347,7 @@ export default function Transacao({ transactions, bankAccounts = [], categories 
 				title="Remover transação"
 				maxWidth="sm"
 			>
-				<p className="text-sm text-gray-600 dark:text-gray-300">
+				<p className="text-sm text-content-secondary">
 					Tem certeza que deseja remover a transação
 					{" "}
 					<span className="font-semibold">
@@ -355,7 +355,7 @@ export default function Transacao({ transactions, bankAccounts = [], categories 
 					</span>
 					?
 				</p>
-				<p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
+				<p className="mt-2 text-xs text-content-muted">
 					A transação vai para a lixeira. Você pode restaurá-la depois.
 				</p>
 
@@ -367,7 +367,7 @@ export default function Transacao({ transactions, bankAccounts = [], categories 
 							setIsDeleteConfirmOpen(false);
 							setTransactionToDelete(null);
 						}}
-						className="rounded-lg px-4 py-2 text-xs font-medium text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
+						className="rounded-lg px-4 py-2 text-xs font-medium text-content-secondary hover:bg-surface-sunken"
 					>
 						Cancelar
 					</SecondaryButton>
@@ -375,7 +375,7 @@ export default function Transacao({ transactions, bankAccounts = [], categories 
 						type="button"
 						onClick={handleConfirmDelete}
 						disabled={Boolean(isDeletingId)}
-						className="rounded-lg px-4 py-2 text-xs font-semibold uppercase tracking-wide"
+						className="rounded-lg px-4 py-2 text-xs font-semibold"
 					>
 						{isDeletingId ? "Removendo..." : "Remover"}
 					</DangerButton>

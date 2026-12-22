@@ -73,21 +73,21 @@ export default function ExtratoPeriodBadge({ startDate, endDate }) {
   if (!periodInfo) return null
 
   const bgColor = {
-    'current-month': 'bg-blue-50 dark:bg-blue-900/20',
-    'last-month': 'bg-purple-50 dark:bg-purple-900/20',
-    today: 'bg-emerald-50 dark:bg-emerald-900/20',
-    '7-days': 'bg-amber-50 dark:bg-amber-900/20',
-    '30-days': 'bg-indigo-50 dark:bg-indigo-900/20',
-    custom: 'bg-gray-50 dark:bg-gray-900/20',
+    'current-month': 'bg-info-soft',
+    'last-month': 'bg-theme-accent-soft',
+    today: 'bg-success-soft',
+    '7-days': 'bg-warning-soft',
+    '30-days': 'bg-info-soft',
+    custom: 'bg-surface-sunken',
   }[periodInfo.type]
 
   const textColor = {
-    'current-month': 'text-blue-700 dark:text-blue-300',
-    'last-month': 'text-purple-700 dark:text-purple-300',
-    today: 'text-emerald-700 dark:text-emerald-300',
-    '7-days': 'text-amber-700 dark:text-amber-300',
-    '30-days': 'text-indigo-700 dark:text-indigo-300',
-    custom: 'text-gray-700 dark:text-gray-300',
+    'current-month': 'text-info-strong',
+    'last-month': 'text-theme-accent',
+    today: 'text-success-strong',
+    '7-days': 'text-warning-strong',
+    '30-days': 'text-info-strong',
+    custom: 'text-content-secondary',
   }[periodInfo.type]
 
   return (
@@ -97,7 +97,7 @@ export default function ExtratoPeriodBadge({ startDate, endDate }) {
         <span className={`text-xs font-semibold ${textColor}`}>
           {periodInfo.label}
         </span>
-        <span className="text-[9px] text-gray-500 dark:text-gray-400">
+        <span className="text-xs text-content-muted">
           {periodInfo.startFormatted} - {periodInfo.endFormatted}
         </span>
       </div>

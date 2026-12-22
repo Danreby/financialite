@@ -110,10 +110,10 @@ export default function BalanceAdjustModal({ isOpen, onClose, account, onSuccess
 
     const balanceColor = (v) =>
         v > 0
-            ? 'text-emerald-600 dark:text-emerald-400'
+            ? 'text-success-strong'
             : v < 0
-            ? 'text-red-500 dark:text-red-400'
-            : 'text-gray-600 dark:text-gray-400';
+            ? 'text-danger-strong'
+            : 'text-content-secondary';
 
     const newBalanceColor = balanceColor(newBalance);
 
@@ -121,7 +121,7 @@ export default function BalanceAdjustModal({ isOpen, onClose, account, onSuccess
         <Modal isOpen={isOpen} onClose={() => !saving && onClose?.()} title="Ajustar Saldo" maxWidth="sm">
             <form onSubmit={handleSubmit} className="flex flex-col gap-5" noValidate>
 
-                <div className="flex items-center gap-3 rounded-2xl bg-gray-50 dark:bg-white/[0.04] border border-gray-100 dark:border-white/[0.07] px-4 py-3">
+                <div className="flex items-center gap-3 rounded-2xl bg-surface-sunken border border-line px-4 py-3">
                     <div
                         className="flex h-10 w-10 items-center justify-center rounded-xl shrink-0"
                         style={{ background: 'linear-gradient(135deg, var(--theme-accent), var(--theme-accentHover))' }}
@@ -131,21 +131,21 @@ export default function BalanceAdjustModal({ isOpen, onClose, account, onSuccess
                         </svg>
                     </div>
                     <div className="min-w-0 flex-1">
-                        <p className="text-sm font-semibold text-gray-900 dark:text-gray-100 truncate">{accountName}</p>
+                        <p className="text-sm font-semibold text-content-primary truncate">{accountName}</p>
                         <p className={`text-xs font-medium ${balanceColor(currentBalance)}`}>
                             Saldo atual: {formatCurrency(currentBalance)}
                         </p>
                     </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-gray-100 dark:bg-white/[0.06]">
+                <div className="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-surface-sunken">
                     <button
                         type="button"
                         onClick={() => handleModeSwitch('add')}
                         className={`flex items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-semibold transition-all duration-200 ${
                             isAdd
-                                ? 'bg-white dark:bg-gray-900 shadow-sm text-emerald-600 dark:text-emerald-400'
-                                : 'text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300'
+                                ? 'bg-surface-raised shadow-sm text-success-strong'
+                                : 'text-content-muted hover:text-content-secondary'
                         }`}
                     >
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4">
@@ -158,8 +158,8 @@ export default function BalanceAdjustModal({ isOpen, onClose, account, onSuccess
                         onClick={() => handleModeSwitch('subtract')}
                         className={`flex items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-semibold transition-all duration-200 ${
                             !isAdd
-                                ? 'bg-white dark:bg-gray-900 shadow-sm text-red-500 dark:text-red-400'
-                                : 'text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300'
+                                ? 'bg-surface-raised shadow-sm text-danger-strong'
+                                : 'text-content-muted hover:text-content-secondary'
                         }`}
                     >
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4">
@@ -171,7 +171,7 @@ export default function BalanceAdjustModal({ isOpen, onClose, account, onSuccess
 
                 <div className="flex flex-col gap-2">
                     <div className="relative">
-                        <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-semibold text-gray-400 dark:text-gray-500 pointer-events-none select-none">
+                        <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-semibold text-content-muted pointer-events-none select-none">
                             R$
                         </span>
                         <input
@@ -181,10 +181,10 @@ export default function BalanceAdjustModal({ isOpen, onClose, account, onSuccess
                             onChange={handleAmountChange}
                             placeholder="0,00"
                             autoFocus
-                            className={`w-full rounded-xl border pl-10 pr-4 py-3 text-lg font-bold text-right transition-colors focus:outline-none focus:ring-2 dark:bg-[#0f0f0f] dark:text-gray-100
+                            className={`w-full rounded-xl border pl-10 pr-4 py-3 text-lg font-bold text-right transition-colors focus:outline-none focus:ring-2 bg-surface-raised text-content-primary
                                 ${isAdd
-                                    ? 'border-emerald-200 dark:border-emerald-800/50 focus:border-emerald-400 focus:ring-emerald-400/20 text-emerald-700 dark:text-emerald-300'
-                                    : 'border-red-200 dark:border-red-900/50 focus:border-red-400 focus:ring-red-400/20 text-red-600 dark:text-red-400'
+                                    ? 'border-success/30 focus:border-success/30 focus:ring-success/30 text-success-strong'
+                                    : 'border-danger/30 focus:border-danger/30 focus:ring-danger/30 text-danger-strong'
                                 }`}
                         />
                     </div>
@@ -198,9 +198,9 @@ export default function BalanceAdjustModal({ isOpen, onClose, account, onSuccess
                                 className={`rounded-lg px-2.5 py-1 text-xs font-semibold border transition-all ${
                                     parsedAmount === preset
                                         ? isAdd
-                                            ? 'bg-emerald-50 dark:bg-emerald-900/20 border-emerald-300 dark:border-emerald-700 text-emerald-700 dark:text-emerald-300'
-                                            : 'bg-red-50 dark:bg-red-900/20 border-red-300 dark:border-red-700 text-red-600 dark:text-red-400'
-                                        : 'bg-gray-50 dark:bg-white/[0.04] border-gray-200 dark:border-white/[0.08] text-gray-600 dark:text-gray-400 hover:border-gray-300 dark:hover:border-white/[0.15]'
+                                            ? 'bg-success-soft border-success/30 text-success-strong'
+                                            : 'bg-danger-soft border-danger/30 text-danger-strong'
+                                        : 'bg-surface-sunken border-line text-content-secondary hover:border-line'
                                 }`}
                             >
                                 {isAdd ? '+' : '–'}{formatCurrency(preset).replace('R$\u00a0', '')}
@@ -218,26 +218,26 @@ export default function BalanceAdjustModal({ isOpen, onClose, account, onSuccess
                             transition={{ duration: 0.22, ease: 'easeInOut' }}
                             className="overflow-hidden"
                         >
-                            <div className="rounded-2xl border border-dashed border-gray-200 dark:border-white/[0.10] bg-gray-50 dark:bg-white/[0.03] p-4 flex items-center justify-between gap-3">
+                            <div className="rounded-2xl border border-dashed border-line bg-surface-sunken p-4 flex items-center justify-between gap-3">
                                 <div className="flex flex-col items-start gap-0.5">
-                                    <span className="text-[10px] font-semibold uppercase tracking-widest text-gray-400 dark:text-gray-500">Atual</span>
+                                    <span className="text-xs font-semibold text-content-muted">Atual</span>
                                     <span className={`text-base font-bold ${balanceColor(currentBalance)}`}>
                                         {formatCurrency(currentBalance)}
                                     </span>
                                 </div>
 
                                 <div className="flex flex-col items-center gap-0.5 flex-1">
-                                    <span className={`text-xs font-bold ${isAdd ? 'text-emerald-500' : 'text-red-500'}`}>
+                                    <span className={`text-xs font-bold ${isAdd ? 'text-success-strong' : 'text-danger-strong'}`}>
                                         {isAdd ? '+' : '–'}{formatCurrency(parsedAmount)}
                                     </span>
                                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"
-                                        className={`h-4 w-4 ${isAdd ? 'text-emerald-400' : 'text-red-400'}`}>
+                                        className={`h-4 w-4 ${isAdd ? 'text-success-strong' : 'text-danger-strong'}`}>
                                         <path fillRule="evenodd" d="M3 10a.75.75 0 0 1 .75-.75h10.638L10.23 5.29a.75.75 0 1 1 1.04-1.08l5.5 5.25a.75.75 0 0 1 0 1.08l-5.5 5.25a.75.75 0 1 1-1.04-1.08l4.158-3.96H3.75A.75.75 0 0 1 3 10Z" clipRule="evenodd" />
                                     </svg>
                                 </div>
 
                                 <div className="flex flex-col items-end gap-0.5">
-                                    <span className="text-[10px] font-semibold uppercase tracking-widest text-gray-400 dark:text-gray-500">Novo</span>
+                                    <span className="text-xs font-semibold text-content-muted">Novo</span>
                                     <AnimatedBalance
                                         value={newBalance}
                                         className={`text-base font-bold ${newBalanceColor}`}
@@ -254,7 +254,7 @@ export default function BalanceAdjustModal({ isOpen, onClose, account, onSuccess
                             initial={{ opacity: 0, y: -4 }}
                             animate={{ opacity: 1, y: 0 }}
                             exit={{ opacity: 0 }}
-                            className="text-xs text-red-500 dark:text-red-400 text-center -mt-2"
+                            className="text-xs text-danger-strong text-center -mt-2"
                         >
                             {error}
                         </motion.p>
@@ -266,7 +266,7 @@ export default function BalanceAdjustModal({ isOpen, onClose, account, onSuccess
                         type="button"
                         onClick={() => !saving && onClose?.()}
                         disabled={saving}
-                        className="rounded-xl px-4 py-2 text-sm font-medium text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 transition-colors disabled:opacity-50"
+                        className="rounded-xl px-4 py-2 text-sm font-medium text-content-muted hover:text-content-secondary transition-colors disabled:opacity-50"
                     >
                         Cancelar
                     </button>
@@ -275,8 +275,8 @@ export default function BalanceAdjustModal({ isOpen, onClose, account, onSuccess
                         disabled={saving || !hasAmount}
                         className={`rounded-xl px-5 py-2 text-sm font-semibold disabled:opacity-50 transition-all ${
                             isAdd
-                                ? 'bg-emerald-500 hover:bg-emerald-600 focus:ring-emerald-400'
-                                : 'bg-red-500 hover:bg-red-600 focus:ring-red-400'
+                                ? 'bg-success hover:bg-success focus:ring-success/30'
+                                : 'bg-danger hover:bg-danger focus:ring-danger/30'
                         }`}
                         style={
                             isAdd

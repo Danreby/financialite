@@ -44,15 +44,15 @@ export default function ReportsInsightsBar({ insights }) {
   ];
 
   return (
-    <div className="rounded-2xl p-3 shadow-md themed-card sm:p-3 lg:p-4 h-full">
-      <h2 className="text-base sm:text-lg font-semibold text-gray-900 dark:text-gray-100">Insights rápidos</h2>
+    <div className="p-3 surface-card relative overflow-hidden sm:p-3 lg:p-4 h-full">
+      <h2 className="text-base sm:text-lg font-semibold text-content-primary">Insights rápidos</h2>
       <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
         {items.map((item) => {
           const toneClass = item.tone === "positive"
-            ? "border-emerald-200 dark:border-emerald-800/40 bg-emerald-50/50 dark:bg-emerald-900/10"
+            ? "border-success/30 bg-success-soft"
             : item.tone === "negative"
-              ? "border-red-200 dark:border-red-800/40 bg-red-50/50 dark:bg-red-900/10"
-              : "border-gray-100 bg-gray-50/70 dark:border-gray-800 dark:bg-gray-900/60";
+              ? "border-danger/30 bg-danger-soft"
+              : "border-line bg-surface-sunken";
 
           return (
             <div
@@ -61,12 +61,12 @@ export default function ReportsInsightsBar({ insights }) {
             >
               <div className="flex items-center gap-1.5 mb-0.5">
                 <span className="text-sm">{item.icon}</span>
-                <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-wide text-gray-600 dark:text-gray-300">
+                <p className="text-xs font-semibold text-content-secondary">
                   {item.label}
                 </p>
               </div>
-              <p className="text-sm sm:text-base font-bold text-gray-900 dark:text-gray-100">{item.value}</p>
-              <p className="text-[11px] sm:text-xs text-gray-500 dark:text-gray-400">{item.helper}</p>
+              <p className="text-sm sm:text-base font-bold text-content-primary">{item.value}</p>
+              <p className="text-xs text-content-muted">{item.helper}</p>
             </div>
           );
         })}

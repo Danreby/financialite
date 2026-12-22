@@ -65,9 +65,9 @@ export default function SecuritySettingsCard({ itemVariants }) {
   }
 
   return (
-    <div className="bg-white dark:bg-[#0b0b0b] rounded-2xl shadow-md themed-card p-6">
+    <div className="surface-card relative overflow-hidden p-6">
       <div className="mb-6">
-        <h2 className="text-lg font-semibold text-gray-900 dark:text-white flex items-center gap-2">
+        <h2 className="text-lg font-semibold text-content-primary flex items-center gap-2">
           <svg
             className="w-5 h-5 text-theme-accent"
             fill="none"
@@ -83,7 +83,7 @@ export default function SecuritySettingsCard({ itemVariants }) {
           </svg>
           Segurança
         </h2>
-        <p className="text-sm text-gray-600 dark:text-gray-400 mt-2">
+        <p className="text-sm text-content-secondary mt-2">
           Altere sua senha regularmente para manter sua conta segura
         </p>
       </div>
@@ -104,7 +104,7 @@ export default function SecuritySettingsCard({ itemVariants }) {
               <button
                 type="button"
                 onClick={() => setShowCurrentPassword((prev) => !prev)}
-                className="text-gray-400 hover:text-gray-200 focus:outline-none"
+                className="text-content-muted hover:text-content-muted focus:outline-none"
                 aria-label={showCurrentPassword ? 'Ocultar senha' : 'Mostrar senha'}
                 title={showCurrentPassword ? 'Ocultar senha' : 'Mostrar senha'}
               >
@@ -113,7 +113,7 @@ export default function SecuritySettingsCard({ itemVariants }) {
             }
           />
           {errors.currentPassword && (
-            <p className="mt-1 text-sm text-red-500">{errors.currentPassword}</p>
+            <p className="mt-1 text-sm text-danger-strong">{errors.currentPassword}</p>
           )}
         </motion.div>
 
@@ -133,7 +133,7 @@ export default function SecuritySettingsCard({ itemVariants }) {
               <button
                 type="button"
                 onClick={() => setShowNewPassword((prev) => !prev)}
-                className="text-gray-400 hover:text-gray-200 focus:outline-none"
+                className="text-content-muted hover:text-content-muted focus:outline-none"
                 aria-label={showNewPassword ? 'Ocultar senha' : 'Mostrar senha'}
                 title={showNewPassword ? 'Ocultar senha' : 'Mostrar senha'}
               >
@@ -158,7 +158,7 @@ export default function SecuritySettingsCard({ itemVariants }) {
               <button
                 type="button"
                 onClick={() => setShowConfirmPassword((prev) => !prev)}
-                className="text-gray-400 hover:text-gray-200 focus:outline-none"
+                className="text-content-muted hover:text-content-muted focus:outline-none"
                 aria-label={showConfirmPassword ? 'Ocultar senha' : 'Mostrar senha'}
                 title={showConfirmPassword ? 'Ocultar senha' : 'Mostrar senha'}
               >
@@ -167,7 +167,7 @@ export default function SecuritySettingsCard({ itemVariants }) {
             }
           />
           {errors.confirmPassword && (
-            <p className="mt-1 text-sm text-red-500">{errors.confirmPassword}</p>
+            <p className="mt-1 text-sm text-danger-strong">{errors.confirmPassword}</p>
           )}
         </motion.div>
 

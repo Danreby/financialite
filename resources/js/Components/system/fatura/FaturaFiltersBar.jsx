@@ -43,7 +43,7 @@ export default function FaturaFiltersBar({
       <select
         value={selectedBankId || ""}
         onChange={handleBankChange}
-				className="min-w-[190px] sm:min-w-[210px] lg:min-w-[230px] 2xl:min-w-[230px] rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-xs sm:text-sm 2xl:text-sm shadow-sm themed-focus dark:border-gray-700 dark:bg-[#0f0f0f] dark:text-gray-100"
+				className="min-w-[190px] sm:min-w-[210px] lg:min-w-[230px] 2xl:min-w-[230px] rounded-lg border border-line bg-surface-raised px-2.5 py-1.5 text-xs sm:text-sm 2xl:text-sm shadow-sm themed-focus text-content-primary"
       >
         <option value="">Todos os bancos</option>
         {bankAccounts.map((account) => (
@@ -57,7 +57,7 @@ export default function FaturaFiltersBar({
       <select
         value={selectedCategoryId || ""}
         onChange={handleCategoryChange}
-				className="min-w-[190px] sm:min-w-[210px] lg:min-w-[230px] 2xl:min-w-[230px] rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-xs sm:text-sm 2xl:text-sm shadow-sm themed-focus dark:border-gray-700 dark:bg-[#0f0f0f] dark:text-gray-100"
+				className="min-w-[190px] sm:min-w-[210px] lg:min-w-[230px] 2xl:min-w-[230px] rounded-lg border border-line bg-surface-raised px-2.5 py-1.5 text-xs sm:text-sm 2xl:text-sm shadow-sm themed-focus text-content-primary"
       >
         <option value="">Todas as categorias</option>
         {categories.map((category) => (

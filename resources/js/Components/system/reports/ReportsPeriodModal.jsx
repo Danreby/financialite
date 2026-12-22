@@ -27,21 +27,21 @@ export default function ReportsPeriodModal({ isOpen, onClose, period, onSelectTr
           />
         </div>
 
-        <div className="rounded-2xl border shadow-sm ring-1 themed-card">
+        <div className="border ring-1 surface-card relative overflow-hidden">
           <div className="flex items-center justify-between px-3 py-2 sm:px-4">
             <div>
-              <h3 className="text-sm sm:text-base font-semibold text-gray-900 dark:text-gray-100">Transações do período</h3>
-              <p className="text-[11px] sm:text-xs text-gray-500 dark:text-gray-400">{transactions.length} item(s)</p>
+              <h3 className="text-sm sm:text-base font-semibold text-content-primary">Transações do período</h3>
+              <p className="text-xs text-content-muted">{transactions.length} item(s)</p>
             </div>
             {shouldScroll && (
-              <span className="text-[11px] sm:text-xs text-gray-500 dark:text-gray-400">
+              <span className="text-xs text-content-muted">
                 Rolagem ativada (mais de 10 registros)
               </span>
             )}
           </div>
 
           {transactions.length === 0 ? (
-            <p className="px-4 pb-4 text-xs sm:text-sm text-gray-500 dark:text-gray-400">Nenhuma transação encontrada.</p>
+            <p className="px-4 pb-4 text-xs sm:text-sm text-content-muted">Nenhuma transação encontrada.</p>
           ) : (
             <div className="overflow-x-auto">
               {shouldScroll ? (
@@ -61,9 +61,9 @@ export default function ReportsPeriodModal({ isOpen, onClose, period, onSelectTr
 
 function TableContent({ transactions, onSelectTransaction }) {
   return (
-    <table className="min-w-full text-[11px] sm:text-xs">
+    <table className="min-w-full text-xs">
       <thead>
-        <tr className="border-b border-gray-200 dark:border-gray-800 text-gray-500 dark:text-gray-400 uppercase tracking-wide">
+        <tr className="border-b border-line text-content-muted">
           <th className="px-3 py-2 text-left">Título</th>
           <th className="px-3 py-2 text-left">Tipo</th>
           <th className="px-3 py-2 text-left">Status</th>
@@ -74,7 +74,7 @@ function TableContent({ transactions, onSelectTransaction }) {
           <th className="px-3 py-2 text-left">Data</th>
         </tr>
       </thead>
-      <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+      <tbody className="divide-y divide-line">
         {transactions.map((tx) => {
           const periodValue = tx.type === "credit" ? tx.installment_amount ?? tx.amount : tx.amount;
           const statusLabel = tx.status === "paid" ? "Pago" : tx.status === "overdue" ? "Vencido" : "Em aberto";
@@ -83,20 +83,20 @@ function TableContent({ transactions, onSelectTransaction }) {
           return (
             <tr
               key={tx.id}
-              className="hover:bg-gray-50 dark:hover:bg-gray-900/40 cursor-pointer"
+              className="hover:bg-surface-sunken cursor-pointer"
               onClick={() => onSelectTransaction?.(tx)}
             >
-              <td className="px-3 py-2 text-gray-900 dark:text-gray-100 whitespace-nowrap">{tx.title}</td>
-              <td className="px-3 py-2 text-gray-700 dark:text-gray-200 whitespace-nowrap">{typeLabel}</td>
+              <td className="px-3 py-2 text-content-primary whitespace-nowrap">{tx.title}</td>
+              <td className="px-3 py-2 text-content-secondary whitespace-nowrap">{typeLabel}</td>
               <td className="px-3 py-2 whitespace-nowrap">
                 <span
                   className={
-                    "rounded-full px-2.5 py-0.5 text-[10px] font-semibold " +
+                    "rounded-full px-2.5 py-0.5 text-xs font-semibold " +
                     (tx.status === "paid"
-                      ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300"
+                      ? "bg-success-soft text-success-strong"
                       : tx.status === "overdue"
-                      ? "bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300"
-                      : "bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300")
+                      ? "bg-danger-soft text-danger-strong"
+                      : "bg-surface-sunken text-content-secondary")
                   }
                 >
                   {statusLabel}
@@ -105,10 +105,10 @@ function TableContent({ transactions, onSelectTransaction }) {
               <td className="px-3 py-2 text-right themed-amount whitespace-nowrap">
                 {formatCurrencyBRL(periodValue)}
               </td>
-              <td className="px-3 py-2 text-right text-gray-900 dark:text-gray-100 whitespace-nowrap">
+              <td className="px-3 py-2 text-right text-content-primary whitespace-nowrap">
                 {formatCurrencyBRL(tx.amount)}
               </td>
-              <td className="px-3 py-2 text-gray-700 dark:text-gray-200 whitespace-nowrap">
+              <td className="px-3 py-2 text-content-secondary whitespace-nowrap">
                 {tx.bank_name || "-"}
               </td>
               <td className="px-3 py-2 whitespace-nowrap">
@@ -120,10 +120,10 @@ function TableContent({ transactions, onSelectTransaction }) {
                     size="sm"
                   />
                 ) : (
-                  <span className="text-gray-500 dark:text-gray-400">-</span>
+                  <span className="text-content-muted">-</span>
                 )}
               </td>
-              <td className="px-3 py-2 text-gray-700 dark:text-gray-200 whitespace-nowrap">
+              <td className="px-3 py-2 text-content-secondary whitespace-nowrap">
                 {formatDate(tx.created_at)}
               </td>
             </tr>
@@ -137,17 +137,17 @@ function TableContent({ transactions, onSelectTransaction }) {
 function SummaryPill({ label, value, tone, emphasize = false }) {
   const toneClasses =
     tone === "credit"
-      ? "text-emerald-600 dark:text-emerald-400"
+      ? "text-success-strong"
       : tone === "debit"
       ? "themed-amount"
-      : "text-gray-900 dark:text-gray-100";
+      : "text-content-primary";
 
   return (
-    <div className="rounded-xl border border-gray-100 bg-gray-50/80 px-3 py-2 shadow-sm dark:border-gray-800 dark:bg-gray-900/60">
-      <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-wide text-gray-600 dark:text-gray-300">
+    <div className="rounded-xl border border-line bg-surface-sunken px-3 py-2 shadow-sm">
+      <p className="text-xs font-semibold text-content-secondary">
         {label}
       </p>
-      <p className={`text-sm sm:text-base font-bold ${emphasize ? "text-gray-900 dark:text-gray-100" : toneClasses}`}>
+      <p className={`text-sm sm:text-base font-bold ${emphasize ? "text-content-primary" : toneClasses}`}>
         {value}
       </p>
     </div>

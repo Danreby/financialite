@@ -250,26 +250,26 @@ export default function Relatorio({ bankAccounts = [], categories = [], incomes 
 			<FadeInContainer className="w-full max-w-[1450px] 2xl:max-w-[1500px] mx-auto px-3 py-3 space-y-4 sm:px-4 sm:py-4 lg:px-6 lg:py-5">
 				<FadeInItem type="fast">
 					<header className="space-y-1.5 pt-0.5 sm:pt-1">
-						<h1 className="text-xl sm:text-2xl lg:text-3xl font-semibold text-gray-900 dark:text-gray-100">
+						<h1 className="text-xl sm:text-2xl lg:text-3xl font-semibold text-content-primary">
 							Relatórios
 						</h1>
-						<p className="text-xs sm:text-sm lg:text-base text-gray-600 dark:text-gray-300 max-w-4xl">
+						<p className="text-xs sm:text-sm lg:text-base text-content-secondary max-w-4xl">
 							Acompanhe todas as suas transações em faturas, veja um resumo financeiro por período, filtre por cartão e categoria e exporte um arquivo Excel completo.
 						</p>
 					</header>
 				</FadeInItem>
 
-				<FadeInItem type="subtle"><section className="rounded-2xl p-3 shadow-md themed-card sm:p-3 lg:p-4 space-y-3">
+				<FadeInItem type="subtle"><section className="p-3 surface-card relative overflow-hidden sm:p-3 lg:p-4 space-y-3">
 				<div className="flex flex-col gap-2 text-xs sm:text-sm">
 					<div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:flex-wrap sm:gap-2">
 						<div className="flex w-full flex-col gap-1 sm:w-auto">
-							<label className="text-[10px] sm:text-[11px] font-semibold text-gray-600 dark:text-gray-300 sm:hidden">
+							<label className="text-xs font-semibold text-content-secondary sm:hidden">
 								💳 Cartão
 							</label>
 							<select
 								value={selectedBankId}
 								onChange={(e) => setSelectedBankId(e.target.value)}
-								className="w-full rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs sm:text-sm shadow-sm themed-focus dark:border-gray-700 dark:bg-[#0f0f0f] dark:text-gray-100 sm:min-w-[180px]"
+								className="w-full rounded-lg border border-line bg-surface-raised px-3 py-1.5 text-xs sm:text-sm shadow-sm themed-focus text-content-primary sm:min-w-[180px]"
 								aria-label="Filtrar por cartão"
 							>
 								<option value="">Todos os cartões</option>
@@ -282,13 +282,13 @@ export default function Relatorio({ bankAccounts = [], categories = [], incomes 
 						</div>
 
 						<div className="flex w-full flex-col gap-1 sm:w-auto">
-							<label className="text-[10px] sm:text-[11px] font-semibold text-gray-600 dark:text-gray-300 sm:hidden">
+							<label className="text-xs font-semibold text-content-secondary sm:hidden">
 								📂 Categoria
 							</label>
 							<select
 								value={selectedCategoryId}
 								onChange={(e) => setSelectedCategoryId(e.target.value)}
-								className="w-full rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs sm:text-sm shadow-sm themed-focus dark:border-gray-700 dark:bg-[#0f0f0f] dark:text-gray-100 sm:min-w-[180px]"
+								className="w-full rounded-lg border border-line bg-surface-raised px-3 py-1.5 text-xs sm:text-sm shadow-sm themed-focus text-content-primary sm:min-w-[180px]"
 								aria-label="Filtrar por categoria"
 							>
 								<option value="">Todas as categorias</option>
@@ -301,14 +301,14 @@ export default function Relatorio({ bankAccounts = [], categories = [], incomes 
 						</div>
 
 						<div className="flex w-full flex-col gap-1 sm:w-auto">
-							<label className="text-[10px] sm:text-[11px] font-semibold text-gray-600 dark:text-gray-300 sm:hidden">
+							<label className="text-xs font-semibold text-content-secondary sm:hidden">
 								📅 Ano
 							</label>
 							<select
 								value={selectedYear}
 								onChange={(e) => setSelectedYear(e.target.value)}
 								disabled={availableYears.length === 0}
-								className="w-full rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs sm:text-sm shadow-sm themed-focus dark:border-gray-700 dark:bg-[#0f0f0f] dark:text-gray-100 sm:min-w-[130px]"
+								className="w-full rounded-lg border border-line bg-surface-raised px-3 py-1.5 text-xs sm:text-sm shadow-sm themed-focus text-content-primary sm:min-w-[130px]"
 								aria-label="Filtrar por ano"
 							>
 								<option value="">Todos os anos</option>
@@ -319,11 +319,11 @@ export default function Relatorio({ bankAccounts = [], categories = [], incomes 
 						</div>
 
 						<div className="flex w-full flex-col gap-1 sm:w-auto sm:flex-1 sm:max-w-xs">
-							<label className="text-[10px] sm:text-[11px] font-semibold text-gray-600 dark:text-gray-300 sm:hidden">
+							<label className="text-xs font-semibold text-content-secondary sm:hidden">
 								🔍 Buscar transação
 							</label>
 							<div className="relative">
-								<svg className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-gray-400 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+								<svg className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-content-muted pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
 									<path strokeLinecap="round" strokeLinejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
 								</svg>
 								<input
@@ -331,7 +331,7 @@ export default function Relatorio({ bankAccounts = [], categories = [], incomes 
 									value={transactionSearch}
 									onChange={(e) => setTransactionSearch(e.target.value)}
 									placeholder="Buscar por título..."
-									className="w-full rounded-lg border border-gray-300 bg-white pl-8 pr-3 py-1.5 text-xs sm:text-sm shadow-sm themed-focus dark:border-gray-700 dark:bg-[#0f0f0f] dark:text-gray-100 dark:placeholder-gray-500"
+									className="w-full rounded-lg border border-line bg-surface-raised pl-8 pr-3 py-1.5 text-xs sm:text-sm shadow-sm themed-focus text-content-primary placeholder-content-muted"
 									aria-label="Buscar transação"
 									maxLength={255}
 								/>
@@ -339,7 +339,7 @@ export default function Relatorio({ bankAccounts = [], categories = [], incomes 
 									<button
 										type="button"
 										onClick={() => setTransactionSearch('')}
-										className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+										className="absolute right-2.5 top-1/2 -translate-y-1/2 text-content-muted hover:text-content-secondary"
 										aria-label="Limpar busca"
 									>
 										<svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -354,7 +354,7 @@ export default function Relatorio({ bankAccounts = [], categories = [], incomes 
 							<button
 								type="button"
 								onClick={() => { setSelectedBankId(''); setSelectedCategoryId(''); setSelectedYear(''); setTransactionSearch(''); }}
-								className="flex-shrink-0 rounded-lg border border-gray-200 dark:border-gray-700 px-3 py-1.5 text-xs font-medium text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
+								className="flex-shrink-0 rounded-lg border border-line px-3 py-1.5 text-xs font-medium text-content-muted hover:bg-surface-sunken transition-colors"
 							>
 								Limpar filtros
 							</button>
@@ -454,11 +454,11 @@ export default function Relatorio({ bankAccounts = [], categories = [], incomes 
 			<FadeInItem type="subtle">
 				<section className="space-y-3">
 					<div className="flex items-center justify-between gap-2">
-						<h2 className="text-base sm:text-lg font-semibold text-gray-900 dark:text-gray-100">
+						<h2 className="text-base sm:text-lg font-semibold text-content-primary">
 							Resumo por mês / ano
 						</h2>
 						{isLoading && (
-							<span className="text-xs sm:text-sm text-gray-500 dark:text-gray-400">
+							<span className="text-xs sm:text-sm text-content-muted">
 								Carregando dados...
 							</span>
 						)}

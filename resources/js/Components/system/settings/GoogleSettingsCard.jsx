@@ -37,9 +37,9 @@ export default function GoogleSettingsCard({ itemVariants }) {
   }
 
   return (
-    <div className="bg-white dark:bg-[#0b0b0b] rounded-2xl shadow-md themed-card p-6 mt-4">
+    <div className="surface-card relative overflow-hidden p-6 mt-4">
       <div className="mb-6">
-        <h2 className="text-lg font-semibold text-gray-900 dark:text-white flex items-center gap-2">
+        <h2 className="text-lg font-semibold text-content-primary flex items-center gap-2">
           <svg className="w-5 h-5 text-theme-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor">
             <path
               strokeLinecap="round"
@@ -50,7 +50,7 @@ export default function GoogleSettingsCard({ itemVariants }) {
           </svg>
           Conta Google
         </h2>
-        <p className="text-sm text-gray-600 dark:text-gray-400 mt-2">
+        <p className="text-sm text-content-secondary mt-2">
           Vincule sua conta Google para fazer login de forma rápida e segura
         </p>
       </div>
@@ -101,8 +101,8 @@ export default function GoogleSettingsCard({ itemVariants }) {
               disabled={unlinking || !hasPassword}
               className={`
                 w-full inline-flex items-center justify-center gap-2
-                rounded-lg px-4 py-2.5 text-sm font-medium
-                border transition-colors duration-150
+ rounded-lg px-4 py-2.5 text-sm font-medium
+ border transition-colors duration-150
                 ${
                   hasPassword
                     ? 'border-danger/40 text-danger-strong hover:bg-danger-soft hover:border-danger/60'

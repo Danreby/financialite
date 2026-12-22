@@ -9,19 +9,19 @@ const WEEKDAY_LABELS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb']
 function getDotColor(total, maxTotal) {
   if (total <= 0) return ''
   const ratio = maxTotal > 0 ? total / maxTotal : 0
-  if (ratio > 0.75) return 'bg-red-500'
-  if (ratio > 0.5) return 'bg-orange-400'
-  if (ratio > 0.25) return 'bg-amber-400'
-  return 'bg-emerald-400'
+  if (ratio > 0.75) return 'bg-danger'
+  if (ratio > 0.5) return 'bg-warning'
+  if (ratio > 0.25) return 'bg-warning'
+  return 'bg-success'
 }
 
 function getCellBg(total, maxTotal) {
   if (total <= 0) return ''
   const ratio = maxTotal > 0 ? total / maxTotal : 0
-  if (ratio > 0.75) return 'bg-red-50 dark:bg-red-950/20'
-  if (ratio > 0.5) return 'bg-orange-50 dark:bg-orange-950/20'
-  if (ratio > 0.25) return 'bg-amber-50 dark:bg-amber-950/15'
-  return 'bg-emerald-50 dark:bg-emerald-950/15'
+  if (ratio > 0.75) return 'bg-danger-soft'
+  if (ratio > 0.5) return 'bg-warning-soft'
+  if (ratio > 0.25) return 'bg-warning-soft'
+  return 'bg-success-soft'
 }
 
 export default function ResumoCalendar({ days = [], monthKey = '' }) {
@@ -55,22 +55,22 @@ export default function ResumoCalendar({ days = [], monthKey = '' }) {
   }
 
   return (
-    <div className="themed-card rounded-2xl overflow-hidden">
-      <div className="px-4 sm:px-5 pt-4 sm:pt-5 pb-3 border-b border-gray-100 dark:border-gray-800">
+    <div className="surface-card relative overflow-hidden">
+      <div className="px-4 sm:px-5 pt-4 sm:pt-5 pb-3 border-b border-line">
         <div className="flex items-center justify-between">
-          <h2 className="text-sm sm:text-base font-semibold text-gray-900 dark:text-gray-100 flex items-center gap-2">
-            <Calendar className="w-4 h-4 sm:w-5 sm:h-5 text-[var(--theme-accentText)]" />
+          <h2 className="text-sm sm:text-base font-semibold text-content-primary flex items-center gap-2">
+            <Calendar className="w-4 h-4 sm:w-5 sm:h-5 text-theme-accent" />
             Calendário
           </h2>
-          <div className="flex items-center gap-2 text-[10px] text-gray-400 dark:text-gray-500">
+          <div className="flex items-center gap-2 text-xs text-content-muted">
             <span className="flex items-center gap-1">
-              <span className="inline-block w-2 h-2 rounded-full bg-emerald-400" /> Baixo
+              <span className="inline-block w-2 h-2 rounded-full bg-success" /> Baixo
             </span>
             <span className="flex items-center gap-1">
-              <span className="inline-block w-2 h-2 rounded-full bg-amber-400" /> Médio
+              <span className="inline-block w-2 h-2 rounded-full bg-warning" /> Médio
             </span>
             <span className="flex items-center gap-1">
-              <span className="inline-block w-2 h-2 rounded-full bg-red-500" /> Alto
+              <span className="inline-block w-2 h-2 rounded-full bg-danger" /> Alto
             </span>
           </div>
         </div>
@@ -80,7 +80,7 @@ export default function ResumoCalendar({ days = [], monthKey = '' }) {
         {WEEKDAY_LABELS.map(label => (
           <div
             key={label}
-            className="text-center text-[10px] sm:text-xs font-semibold text-gray-400 dark:text-gray-500 pb-2 uppercase tracking-wider"
+            className="text-center text-xs font-semibold text-content-muted pb-2"
           >
             {label}
           </div>
@@ -106,22 +106,22 @@ export default function ResumoCalendar({ days = [], monthKey = '' }) {
               disabled={!hasTransactions}
               className={`
                 aspect-square rounded-xl flex flex-col items-center justify-center relative
-                transition-all duration-150 text-center p-0.5
-                ${hasTransactions
-                  ? `cursor-pointer hover:scale-105 hover:shadow-sm ${cellBg} ${isSelected ? 'ring-2 ring-[var(--theme-accent)] shadow-md scale-105' : ''}`
+ transition-all duration-150 text-center p-0.5
+ ${hasTransactions
+ ? `cursor-pointer hover:scale-105 hover:shadow-sm ${cellBg} ${isSelected ? 'ring-2 ring-theme-accent shadow-md scale-105' : ''}`
                   : 'cursor-default'
                 }
-                ${isToday && !isSelected ? 'ring-1 ring-[var(--theme-accent)]/40' : ''}
+                ${isToday && !isSelected ? 'ring-1 ring-theme-accent/40' : ''}
               `}
             >
               <span className={`
                 text-xs sm:text-sm leading-none
                 ${isToday ? 'font-bold' : 'font-medium'}
                 ${hasTransactions
-                  ? 'text-gray-800 dark:text-gray-100'
-                  : 'text-gray-300 dark:text-gray-700'
+                  ? 'text-content-primary'
+                  : 'text-content-muted'
                 }
-                ${isToday && !hasTransactions ? 'text-[var(--theme-accentText)]' : ''}
+                ${isToday && !hasTransactions ? 'text-theme-accent' : ''}
               `}>
                 {day.day}
               </span>
@@ -136,7 +136,7 @@ export default function ResumoCalendar({ days = [], monthKey = '' }) {
                     <>
                       <span className={`w-1 h-1 sm:w-1.5 sm:h-1.5 rounded-full ${dotColor}`} />
                       <span className={`w-1 h-1 sm:w-1.5 sm:h-1.5 rounded-full ${dotColor}`} />
-                      <span className="text-[7px] sm:text-[8px] font-bold text-gray-500 dark:text-gray-400 leading-none">
+                      <span className="text-[7px] sm:text-[8px] font-bold text-content-muted leading-none">
                         +{day.count - 2}
                       </span>
                     </>
@@ -145,7 +145,7 @@ export default function ResumoCalendar({ days = [], monthKey = '' }) {
               )}
 
               {hasTransactions && (
-                <span className="hidden sm:block text-[7px] sm:text-[8px] font-medium text-gray-500 dark:text-gray-400 mt-0.5 leading-none truncate max-w-full">
+                <span className="hidden sm:block text-[7px] sm:text-[8px] font-medium text-content-muted mt-0.5 leading-none truncate max-w-full">
                   {formatCurrencyBRL(day.total)}
                 </span>
               )}
@@ -163,30 +163,30 @@ export default function ResumoCalendar({ days = [], monthKey = '' }) {
             transition={{ duration: 0.2, ease: 'easeInOut' }}
             className="overflow-hidden"
           >
-            <div className="border-t border-gray-100 dark:border-gray-800 px-4 sm:px-5 py-3 sm:py-4">
+            <div className="border-t border-line px-4 sm:px-5 py-3 sm:py-4">
               <div className="flex items-center justify-between mb-3">
                 <div>
-                  <h3 className="text-xs sm:text-sm font-semibold text-gray-900 dark:text-gray-100">
+                  <h3 className="text-xs sm:text-sm font-semibold text-content-primary">
                     {new Date(selectedDayData.date + 'T00:00:00').toLocaleDateString('pt-BR', {
                       weekday: 'long',
                       day: '2-digit',
                       month: 'long',
                     })}
                   </h3>
-                  <p className="text-[10px] sm:text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                  <p className="text-xs text-content-muted mt-0.5">
                     {selectedDayData.count} {selectedDayData.count === 1 ? 'transação' : 'transações'}
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-sm font-bold text-red-500 dark:text-red-400">
+                  <span className="text-sm font-bold text-danger-strong">
                     {formatCurrencyBRL(selectedDayData.total)}
                   </span>
                   <button
                     type="button"
                     onClick={() => setSelectedDay(null)}
-                    className="p-1 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+                    className="p-1 rounded-lg hover:bg-surface-sunken transition-colors"
                   >
-                    <X className="w-3.5 h-3.5 text-gray-400" />
+                    <X className="w-3.5 h-3.5 text-content-muted" />
                   </button>
                 </div>
               </div>
@@ -195,37 +195,37 @@ export default function ResumoCalendar({ days = [], monthKey = '' }) {
                 {selectedDayData.transactions.map((t, idx) => (
                   <div
                     key={t.id ?? idx}
-                    className="flex items-center justify-between rounded-lg px-3 py-2 bg-gray-50 dark:bg-gray-900/30 hover:bg-gray-100 dark:hover:bg-gray-800/40 transition-colors"
+                    className="flex items-center justify-between rounded-lg px-3 py-2 bg-surface-sunken hover:bg-surface-sunken transition-colors"
                   >
                     <div className="flex items-center gap-2 min-w-0 flex-1">
                       {t.category_icon && (
                         <span className="text-sm flex-shrink-0">{getIconEmoji(t.category_icon) || t.category_icon}</span>
                       )}
                       <div className="min-w-0">
-                        <p className="text-xs sm:text-sm font-medium text-gray-900 dark:text-gray-100 truncate">
+                        <p className="text-xs sm:text-sm font-medium text-content-primary truncate">
                           {t.title}
                         </p>
                         <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
                           {t.category_name && (
-                            <span className="text-[10px] text-gray-500 dark:text-gray-400">{t.category_name}</span>
+                            <span className="text-xs text-content-muted">{t.category_name}</span>
                           )}
                           {t.bank_name && (
                             <>
-                              <span className="text-gray-300 dark:text-gray-600">·</span>
-                              <span className="text-[10px] text-gray-500 dark:text-gray-400">{t.bank_name}</span>
+                              <span className="text-content-muted">·</span>
+                              <span className="text-xs text-content-muted">{t.bank_name}</span>
                             </>
                           )}
-                          <span className={`text-[9px] px-1.5 py-0.5 rounded-full font-medium ${
+                          <span className={`text-xs px-1.5 py-0.5 rounded-full font-medium ${
                             t.type === 'credit'
-                              ? 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400'
-                              : 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400'
+                              ? 'bg-theme-accent-soft text-theme-accent'
+                              : 'bg-info-soft text-info-strong'
                           }`}>
                             {t.type === 'credit' ? 'Crédito' : 'Débito'}
                           </span>
                         </div>
                       </div>
                     </div>
-                    <span className="text-xs sm:text-sm font-semibold text-gray-900 dark:text-gray-100 flex-shrink-0 ml-2">
+                    <span className="text-xs sm:text-sm font-semibold text-content-primary flex-shrink-0 ml-2">
                       {formatCurrencyBRL(t.amount)}
                     </span>
                   </div>

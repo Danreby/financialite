@@ -17,7 +17,7 @@ function AutoDepositToggle({ checked, onChange }) {
       className="flex items-center gap-1.5 cursor-pointer select-none"
       onClick={(e) => e.stopPropagation()}
     >
-      <span className="text-[11px] text-gray-500 dark:text-gray-400">
+      <span className="text-xs text-content-muted">
         Depositar automaticamente
       </span>
       <button
@@ -26,12 +26,12 @@ function AutoDepositToggle({ checked, onChange }) {
         aria-checked={checked}
         onClick={() => onChange(!checked)}
         className={`relative inline-flex h-5 w-9 flex-shrink-0 items-center rounded-full transition-colors ${
-          checked ? '' : 'bg-gray-300 dark:bg-gray-700'
+          checked ? '' : 'bg-line-strong'
         }`}
         style={checked ? { backgroundColor: 'var(--theme-accent)' } : undefined}
       >
         <span
-          className={`absolute inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${
+          className={`absolute inline-block h-3.5 w-3.5 transform rounded-full bg-surface-raised shadow transition-transform ${
             checked ? 'translate-x-[18px]' : 'translate-x-[3px]'
           }`}
         />
@@ -48,8 +48,8 @@ export default function IncomeCard({ income, onEdit, onToggle, onToggleAutoDepos
     <div
       className={`group relative rounded-xl border transition-all duration-200 ${
         income.is_active
-          ? 'border-gray-200 bg-white shadow-sm hover:shadow-md dark:border-gray-800 dark:bg-[#0b0b0b]'
-          : 'border-gray-200/60 bg-gray-50 opacity-60 dark:border-gray-800/60 dark:bg-[#0a0a0a]'
+          ? 'border-line bg-surface-raised shadow-sm hover:shadow-md'
+          : 'border-line bg-surface-sunken opacity-60'
       }`}
     >
       <div className="flex items-start gap-3 p-3 sm:p-4">
@@ -61,42 +61,42 @@ export default function IncomeCard({ income, onEdit, onToggle, onToggleAutoDepos
         {/* Info */}
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2">
-            <h4 className="text-sm font-semibold text-gray-900 dark:text-gray-100 truncate">
+            <h4 className="text-sm font-semibold text-content-primary truncate">
               {income.title}
             </h4>
             {!income.is_active && (
-              <span className="rounded-full bg-gray-200 px-2 py-0.5 text-[10px] font-semibold uppercase text-gray-500 dark:bg-gray-800 dark:text-gray-400">
+              <span className="rounded-full bg-surface-sunken px-2 py-0.5 text-xs font-semibold text-content-muted">
                 Inativa
               </span>
             )}
             {income.is_recurring === false && (
-              <span className="rounded-full bg-cyan-100 px-2 py-0.5 text-[10px] font-semibold text-cyan-700 dark:bg-cyan-900/30 dark:text-cyan-400">
+              <span className="rounded-full bg-info-soft px-2 py-0.5 text-xs font-semibold text-info-strong">
                 Avulsa
               </span>
             )}
           </div>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1">
-            <span className="text-[11px] sm:text-xs text-gray-500 dark:text-gray-400">
+            <span className="text-xs text-content-muted">
               {income.type_label}
             </span>
             {income.is_recurring !== false && (
-              <span className="text-[11px] sm:text-xs text-gray-500 dark:text-gray-400">
+              <span className="text-xs text-content-muted">
                 📅 {income.payment_day_label}
               </span>
             )}
             {income.is_recurring === false && income.received_at && (
-              <span className="text-[11px] sm:text-xs text-gray-500 dark:text-gray-400">
+              <span className="text-xs text-content-muted">
                 📅 {new Date(income.received_at).toLocaleDateString('pt-BR')}
               </span>
             )}
             {income.bank_name && (
-              <span className="text-[11px] sm:text-xs text-gray-500 dark:text-gray-400">
+              <span className="text-xs text-content-muted">
                 🏦 {income.bank_name}
               </span>
             )}
           </div>
           {income.description && (
-            <p className="mt-1 text-[11px] text-gray-400 dark:text-gray-500 truncate">
+            <p className="mt-1 text-xs text-content-muted truncate">
               {income.description}
             </p>
           )}
@@ -104,14 +104,14 @@ export default function IncomeCard({ income, onEdit, onToggle, onToggleAutoDepos
 
         {/* Valor */}
         <div className="flex flex-col items-end gap-1 flex-shrink-0">
-          <span className="text-sm sm:text-base font-bold text-emerald-600 dark:text-emerald-400">
+          <span className="text-sm sm:text-base font-bold text-success-strong">
             {formatCurrencyBRL(income.amount)}
           </span>
         </div>
       </div>
 
       {isRecurring && (
-        <div className="flex items-center justify-end border-t border-gray-100 px-3 py-1.5 dark:border-gray-800/60">
+        <div className="flex items-center justify-end border-t border-line px-3 py-1.5">
           <AutoDepositToggle
             checked={income.auto_deposit !== false}
             onChange={() => onToggleAutoDeposit?.(income)}
@@ -120,25 +120,25 @@ export default function IncomeCard({ income, onEdit, onToggle, onToggleAutoDepos
       )}
 
       {/* Ações */}
-      <div className="flex items-center justify-end gap-1 border-t border-gray-100 px-3 py-1.5 dark:border-gray-800/60">
+      <div className="flex items-center justify-end gap-1 border-t border-line px-3 py-1.5">
         <button
           type="button"
           onClick={() => onToggle?.(income)}
-          className="rounded-lg px-2.5 py-1 text-[11px] font-medium text-gray-500 hover:bg-gray-100 hover:text-gray-700 transition dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-gray-200"
+          className="rounded-lg px-2.5 py-1 text-xs font-medium text-content-muted hover:bg-surface-sunken hover:text-content-secondary transition"
         >
           {income.is_active ? 'Desativar' : 'Ativar'}
         </button>
         <button
           type="button"
           onClick={() => onEdit?.(income)}
-          className="rounded-lg px-2.5 py-1 text-[11px] font-medium text-blue-600 hover:bg-blue-50 transition dark:text-blue-400 dark:hover:bg-blue-900/20"
+          className="rounded-lg px-2.5 py-1 text-xs font-medium text-info-strong hover:bg-info-soft transition"
         >
           Editar
         </button>
         <button
           type="button"
           onClick={() => onDelete?.(income)}
-          className="rounded-lg px-2.5 py-1 text-[11px] font-medium text-red-500 hover:bg-red-50 transition dark:text-red-400 dark:hover:bg-red-900/20"
+          className="rounded-lg px-2.5 py-1 text-xs font-medium text-danger-strong hover:bg-danger-soft transition"
         >
           Remover
         </button>
