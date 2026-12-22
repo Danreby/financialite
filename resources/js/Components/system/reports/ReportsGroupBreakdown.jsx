@@ -5,8 +5,8 @@ import { getIconEmoji } from '@/Utils/categoryIcons'
 
 const VISIBLE = 5
 
-/** Gastos agrupados (por categoria ou por cartão), do maior para o menor. */
-export default function ReportsGroupBreakdown({ title, items = [], total = 0 }) {
+/** Gastos agrupados (por categoria ou por cartão, nesta e em outras telas), do maior para o menor. */
+export default function ReportsGroupBreakdown({ title, items = [], total = 0, unit = ['lançamento', 'lançamentos'] }) {
   const [showAll, setShowAll] = useState(false)
   const shown = showAll ? items : items.slice(0, VISIBLE)
   const max = items[0]?.total || 1
@@ -28,7 +28,7 @@ export default function ReportsGroupBreakdown({ title, items = [], total = 0 }) 
             </div>
             <p className="mt-1 text-xs text-content-muted">
               {total > 0 ? `${((item.total / total) * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}% do total, ` : ''}
-              {item.count} {item.count === 1 ? 'lançamento' : 'lançamentos'}
+              {item.count} {item.count === 1 ? unit[0] : unit[1]}
               {item.pending > 0 ? `, ${item.pending} a pagar` : ''}
             </p>
           </li>

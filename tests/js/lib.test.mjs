@@ -1,3 +1,5 @@
+import { billStats, defaultDueDate, filterBills, groupBills } from '../../resources/js/Lib/bills.js'
+import { groupByCategory, periodDays } from '../../resources/js/Lib/statement.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { toISODate, monthToDate, nextDayOfMonth, daysUntilDayOfMonth } from '../../resources/js/Lib/dates.js'
@@ -43,4 +45,28 @@ test('parcelas restantes: totais e linha usam a mesma conta', () => {
   assert.deepEqual(filterInstallments(list, { status: 'active' }).map((t) => t.id), [1, 2])
   assert.deepEqual(filterInstallments(list, { search: 'sof' }).map((t) => t.id), [2])
   assert.deepEqual(filterInstallments(list, { sort: 'title_asc' }).map((t) => t.id), [3, 2, 1])
+})
+
+test('extrato: agrupa por categoria e conta os dias do período', () => {
+  const days = [
+    { transactions: [{ type: 'credit', amount: 300, installment_amount: 100, category_name: 'Mercado' }, { type: 'debit', amount: 40 }] },
+    { transactions: [{ type: 'debit', amount: 20, category_name: 'Mercado' }] },
+  ]
+  assert.deepEqual(groupByCategory(days).map((g) => [g.name, g.total, g.count]), [['Mercado', 120, 2], ['Sem categoria', 40, 1]])
+  assert.equal(periodDays('2026-12-01', '2026-12-22'), 22)
+  assert.equal(periodDays('', ''), 1)
+})
+
+test('contas: totais, grupos e vencimento sugerido', () => {
+  const inDays = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return toISODate(d) }
+  const bills = [
+    { id: 1, title: 'Aluguel', status: 'active', recurrence_type: 'monthly', amount: '1500.00', due_day: 10, next_due_date: inDays(-2) },
+    { id: 2, title: 'Luz', status: 'active', recurrence_type: 'monthly', amount: null, due_day: 20, next_due_date: inDays(5) },
+    { id: 3, title: 'IPTU', status: 'inactive', recurrence_type: 'yearly', amount: '600.00', due_day: 5 },
+  ]
+  const stats = billStats(bills)
+  assert.deepEqual([stats.monthly, stats.yearly, stats.overdue, stats.upcoming, stats.inactive], [1500, 18000, 1, 1, 1])
+  assert.deepEqual(groupBills(bills).map((g) => g.key), ['overdue', 'week', 'inactive'])
+  assert.deepEqual(filterBills(bills, { search: 'lu' }).map((b) => b.id), [1, 2])
+  assert.equal(defaultDueDate({ recurrence_type: 'monthly', due_day: 31 }, new Date(2026, 1, 10)), '2026-02-28')
 })

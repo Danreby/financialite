@@ -12,7 +12,7 @@ import { Bar } from 'react-chartjs-2';
 import Modal from '@/Components/common/Modal';
 import { formatCurrency } from '@/Utils/bills';
 import { getIconEmoji } from '@/Utils/categoryIcons';
-import { CheckCircle2, Clock, AlertCircle, TrendingUp, Banknote, CalendarDays, Hash, Pencil, X, Save, Trash2 } from 'lucide-react';
+import { CheckCircle2, Clock, AlertCircle, TrendingUp, Banknote, CalendarDays, Hash, Pencil, X, Save, Trash2, ReceiptText } from 'lucide-react';
 import { toast } from 'react-toastify';
 import useThemeColors from '@/Hooks/useThemeColors';
 
@@ -207,7 +207,7 @@ export default function BillHistoryModal({ isOpen, onClose, bill, onPaymentUpdat
         }
     };
 
-    const billIcon = bill.category?.icon ? (getIconEmoji(bill.category.icon) || bill.category.icon) : '📋';
+    const billIcon = bill.category?.icon ? (getIconEmoji(bill.category.icon) || bill.category.icon) : <ReceiptText className="h-5 w-5" aria-hidden="true" />;
 
     const statCards = [
         {
@@ -237,7 +237,7 @@ export default function BillHistoryModal({ isOpen, onClose, bill, onPaymentUpdat
     ];
 
     return (
-        <Modal isOpen={isOpen} onClose={onClose} title="Histórico de Pagamentos" maxWidth="2xl">
+        <Modal isOpen={isOpen} onClose={onClose} title="Histórico de pagamentos" maxWidth="2xl">
             <div className="space-y-5 p-1">
                 <div className="flex items-center gap-3 p-3 rounded-xl bg-surface-sunken border border-line">
                     <div
@@ -286,7 +286,7 @@ export default function BillHistoryModal({ isOpen, onClose, bill, onPaymentUpdat
                                 <thead>
                                     <tr className="bg-surface-sunken text-content-muted">
                                         <th className="text-left px-3 py-2.5 font-medium">Vencimento</th>
-                                        <th className="text-left px-3 py-2.5 font-medium hidden sm:table-cell">Data Pago</th>
+                                        <th className="text-left px-3 py-2.5 font-medium hidden sm:table-cell">Pago em</th>
                                         <th className="text-right px-3 py-2.5 font-medium">Previsto</th>
                                         <th className="text-right px-3 py-2.5 font-medium">Pago</th>
                                         <th className="text-center px-3 py-2.5 font-medium">Status</th>
