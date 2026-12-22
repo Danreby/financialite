@@ -15,7 +15,9 @@ export default function ExtratoTransactionRow({ transaction: tx, onSelect }) {
   const details = [
     tx.type === 'credit' ? tx.bank_name ?? 'Crédito' : 'Débito',
     tx.category_name,
-    tx.total_installments > 1 && `parcela ${tx.current_installment || 1} de ${tx.total_installments}`,
+    tx.total_installments > 1 && (tx.current_installment > 0
+      ? `${tx.current_installment} de ${tx.total_installments} parcelas pagas`
+      : `em ${tx.total_installments} parcelas`),
     tx.is_recurring && 'recorrente',
   ].filter(Boolean)
 
