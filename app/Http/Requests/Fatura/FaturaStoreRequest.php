@@ -121,7 +121,7 @@ class FaturaStoreRequest extends FormRequest
             ]);
         }
 
-        if ($this->has('title')) {
+        if ($this->has('title') && is_string($this->title)) {
             $this->merge(['title' => trim($this->title)]);
         }
 

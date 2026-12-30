@@ -6,6 +6,7 @@ use App\Http\Middleware\DetectSuspiciousActivity;
 use App\Http\Middleware\EnsureEmailIsVerified;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\LogSecurityEvents;
+use App\Http\Middleware\RejectArrayQuery;
 use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
@@ -33,12 +34,14 @@ return Application::configure(basePath: dirname(__DIR__))
             SecurityHeaders::class,
             DetectSuspiciousActivity::class,
             LogSecurityEvents::class,
+            RejectArrayQuery::class,
         ]);
 
         $middleware->api(append: [
             SecurityHeaders::class,
             DetectSuspiciousActivity::class,
             LogSecurityEvents::class,
+            RejectArrayQuery::class,
         ]);
 
         $middleware->alias([

@@ -89,7 +89,7 @@ class CardUserApiController extends Controller
                 return [
                     'card_user_id' => $cardUser->id,
                     'card_id' => $cardUser->card_id,
-                    'card_name' => $cardUser->card->name,
+                    'card_name' => $cardUser->card?->name,
                     'total_faturas' => $cardUser->transacoes()->count(),
                     'paid_faturas' => $cardUser->transacoes()->where('status', TransacaoStatus::Paid)->count(),
                     'unpaid_faturas' => $cardUser->transacoes()->where('status', TransacaoStatus::Unpaid)->count(),

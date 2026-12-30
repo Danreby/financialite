@@ -55,7 +55,6 @@ class DashboardController extends Controller
         $user = $request->user();
         $bankUserId = $request->input('bank_user_id');
         $categoryId = $request->input('category_id');
-        $page = $request->input('page', 1);
 
         if ($request->filled('bank_user_id')) {
             // Cartão de outro usuário responde 404.
@@ -69,7 +68,7 @@ class DashboardController extends Controller
 
         $dashboard = $this->dashboardService->buildDashboardData($user, $filters);
 
-        $transactions = $dashboard['base_query']->paginate(15, ['*'], 'page', $page);
+        $transactions = $dashboard['base_query']->paginate(15);
 
         $stats = $this->dashboardService->buildStats(
             $user,

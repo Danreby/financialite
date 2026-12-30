@@ -218,7 +218,7 @@ class OwnershipMatrixTest extends TestCase
     {
         $ignored = ['migrations', 'sessions', 'cache', 'cache_locks', 'jobs', 'job_batches', 'failed_jobs', 'personal_access_tokens', 'password_reset_tokens'];
         $state = [];
-        foreach (Schema::getTableListing(schemaQualified: false) as $table) {
+        foreach (Schema::getTableListing(Schema::getCurrentSchemaListing(), schemaQualified: false) as $table) {
             if (in_array($table, $ignored, true)) {
                 continue;
             }
