@@ -1,6 +1,8 @@
+import { errorMessage } from '../../resources/js/Lib/formErrors.js'
+import { parseMoney, toMoneyInput } from '../../resources/js/Lib/money.js'
 import { maskPhone } from '../../resources/js/Lib/masks.js'
 import { applySimulations } from '../../resources/js/Lib/simulations.js'
-import { billStats, defaultDueDate, filterBills, groupBills } from '../../resources/js/Lib/bills.js'
+import { billStartDate, billStats, defaultDueDate, filterBills, groupBills } from '../../resources/js/Lib/bills.js'
 import { groupByCategory, periodDays } from '../../resources/js/Lib/statement.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -87,4 +89,29 @@ test('máscara de telefone aceita fixo, celular e valor já formatado', () => {
   assert.equal(maskPhone('1132654321'), '(11) 3265-4321')
   assert.equal(maskPhone('(11) 91234-5678'), '(11) 91234-5678')
   assert.equal(maskPhone(null), '')
+})
+
+test('valor digitado: formato brasileiro e o decimal que a API devolve', () => {
+  assert.deepEqual(['1500.00', '1.500,50', '1500,5', '1.500', '1.234.567,89', 'R$ 10,00', 12.3].map(parseMoney), [1500, 1500.5, 1500.5, 1500, 1234567.89, 10, 12.3])
+  assert.deepEqual(['', null, undefined, 'abc', '-5', '1,2,3', NaN].map(parseMoney), Array(7).fill(null))
+  assert.deepEqual(['1500.00', 80.5, 0, null, ''].map(toMoneyInput), ['1500,00', '80,50', '', '', ''])
+  assert.equal(parseMoney(toMoneyInput('1500.00')), 1500)
+})
+
+test('início da conta: vencimento da conta única e nada muda na edição comum', () => {
+  const today = new Date(2026, 11, 30)
+  const none = { recurrence_type: 'none', due_day: 10 }
+  assert.equal(billStartDate(null, none, today), '2027-01-10')
+  assert.equal(billStartDate(null, { recurrence_type: 'monthly', due_day: 10 }, today), '2026-12-30')
+  assert.equal(billStartDate(none, none, today), undefined)
+  assert.equal(billStartDate(none, { ...none, due_day: 31 }, today), '2026-12-31')
+  assert.equal(billStartDate({ recurrence_type: 'yearly', due_day: 5 }, { recurrence_type: 'yearly', due_day: 8 }, today), undefined)
+})
+
+test('mensagem de erro: validação, domínio, framework e padrão', () => {
+  const failed = (data) => ({ response: { data } })
+  assert.equal(errorMessage(failed({ message: 'Título (e mais 1 erro)', errors: { title: ['Informe o título.'] } }), 'x'), 'Informe o título.')
+  assert.equal(errorMessage(failed({ error: 'Já existe um orçamento para este mês.' }), 'x'), 'Já existe um orçamento para este mês.')
+  assert.equal(errorMessage(failed({ message: 'Muitas tentativas.' }), 'x'), 'Muitas tentativas.')
+  assert.equal(errorMessage(new Error('Network Error'), 'Sem conexão.'), 'Sem conexão.')
 })

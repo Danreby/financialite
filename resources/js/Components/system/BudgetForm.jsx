@@ -1,3 +1,5 @@
+import { errorMessage } from '@/Lib/formErrors'
+import { parseMoney, toMoneyInput } from '@/Lib/money'
 import { currentMonthKey } from '@/Lib/months'
 import React, { useState, useEffect } from "react";
 import axios from "axios";
@@ -9,7 +11,7 @@ import FloatLabelField from "@/Components/common/inputs/FloatLabelField";
 import { Plus, Trash2, AlertCircle, Lightbulb } from "lucide-react";
 
 const MAX_VALUE = 1000000000;
-const MAX_CHARS = 10; 
+const MAX_CHARS = 16;
 
 function CategoryLimitRow({
   index,
@@ -20,22 +22,19 @@ function CategoryLimitRow({
   categoryLimitsAll,
   max = MAX_VALUE
 }) {
-  const [localLimit, setLocalLimit] = React.useState(
-    categoryLimit.limit ?? ''
-  );
+  const [localLimit, setLocalLimit] = React.useState(toMoneyInput(categoryLimit.limit));
 
   React.useEffect(() => {
-    setLocalLimit(categoryLimit.limit ?? '');
+    setLocalLimit(toMoneyInput(categoryLimit.limit));
   }, [categoryLimit.limit, categoryLimit._uid]);
 
   const handleBlur = () => {
-    const raw = (localLimit ?? '').toString().trim();
-    const num = raw === '' ? NaN : parseFloat(raw);
+    const num = parseMoney(localLimit);
 
-    if (!Number.isNaN(num)) {
+    if (num !== null) {
       if (num > max) {
         const clamped = String(max);
-        setLocalLimit(clamped);
+        setLocalLimit(toMoneyInput(max));
         onChange(index, 'limit', clamped);
         toast.warn(`O valor máximo permitido por categoria é ${new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(max)}.`);
         return;
@@ -97,13 +96,6 @@ function CategoryLimitRow({
               e.currentTarget.blur();
             }
           }}
-          onPaste={(e) => {
-            const paste = (e.clipboardData || window.clipboardData).getData('text') || '';
-            e.preventDefault();
-            const before = localLimit || '';
-            const combined = (before + paste).slice(0, MAX_CHARS);
-            setLocalLimit(combined);
-          }}
           placeholder="R$ 0,00"
           step="0.01"
           min="0"
@@ -150,7 +142,7 @@ export default function BudgetForm({
 
   useEffect(() => {
     if (isOpen) {
-      setMonthlyLimit(budget?.monthly_limit ?? '');
+      setMonthlyLimit(toMoneyInput(budget?.monthly_limit));
 
       if (budget?.category_limits) {
         setCategoryLimits(
@@ -196,12 +188,11 @@ export default function BudgetForm({
     event.preventDefault();
     if (isSubmitting) return;
 
-    const monthlyLimitRaw = (monthlyLimit ?? '').toString().trim();
-    const monthlyLimitNum = monthlyLimitRaw === '' ? NaN : parseFloat(monthlyLimitRaw);
+    const monthlyLimitNum = parseMoney(monthlyLimit);
 
     toast.dismiss();
 
-    if (Number.isNaN(monthlyLimitNum) || monthlyLimitNum < 0) {
+    if (monthlyLimitNum === null) {
       toast.error("Informe um limite mensal válido.");
       return;
     }
@@ -246,7 +237,7 @@ export default function BudgetForm({
       const monthYear = budget?.month_year || currentMonthKey();
 
       const payload = {
-        monthly_limit: parseFloat(monthlyLimitNum),
+        monthly_limit: monthlyLimitNum,
         month_year: monthYear,
         is_active: true,
         category_limits: validCategoryLimits.map(cl => ({
@@ -271,21 +262,7 @@ export default function BudgetForm({
     } catch (error) {
       setIsSubmitting(false);
 
-      if (error.response && error.response.status === 422) {
-        const errors = error.response.data?.errors || {};
-        const firstError = Object.values(errors)[0]?.[0];
-        if (firstError) {
-          toast.error(firstError);
-          return;
-        }
-      }
-
-      if (error.response?.data?.message) {
-        toast.error(error.response.data.message);
-        return;
-      }
-
-      toast.error(isEditing ? "Erro ao atualizar orçamento." : "Erro ao criar orçamento.");
+      toast.error(errorMessage(error, isEditing ? "Erro ao atualizar orçamento." : "Erro ao criar orçamento."));
     }
   };
 
@@ -337,13 +314,6 @@ export default function BudgetForm({
               autoComplete: 'off',
               maxLength: MAX_CHARS,
               inputMode: 'decimal',
-              onPaste: (e) => {
-                const paste = (e.clipboardData || window.clipboardData).getData('text') || '';
-                e.preventDefault();
-                const before = monthlyLimit || '';
-                const combined = (before + paste).slice(0, MAX_CHARS);
-                setMonthlyLimit(combined);
-              }
             }}
             isRequired
           />

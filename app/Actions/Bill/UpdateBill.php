@@ -28,6 +28,13 @@ class UpdateBill
                 $data['amount'] = Money::toDecimal(Money::fromDecimal($data['amount']));
             }
 
+            // amount null limpa o valor previsto; nos outros dois quer dizer "não mudar".
+            foreach (['status', 'start_date'] as $column) {
+                if (! isset($data[$column])) {
+                    unset($data[$column]);
+                }
+            }
+
             $bill->update($data);
 
             return $bill;

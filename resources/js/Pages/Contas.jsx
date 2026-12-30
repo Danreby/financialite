@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { Head } from '@inertiajs/react'
 import { CalendarClock, CircleAlert, CircleCheck, Plus, ReceiptText, SearchX, Wallet } from 'lucide-react'
-import { toast } from 'react-toastify'
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout'
 import FadeInContainer, { FadeInItem } from '@/Components/common/FadeInContainer'
 import BillForm from '@/Components/system/BillForm'
@@ -128,7 +127,7 @@ export default function Contas({ bills: initialBills = [], categories = [] }) {
       <BillPaymentForm
         isOpen={modal?.type === 'pay'}
         onClose={close}
-        onSuccess={() => { close(); toast.success('Pagamento registrado.'); reload() }}
+        onSuccess={() => { close(); reload() }}
         bill={billFor('pay')}
       />
       <BillHistoryModal isOpen={modal?.type === 'history'} onClose={close} bill={billFor('history')} onPaymentUpdated={refreshHistory} />

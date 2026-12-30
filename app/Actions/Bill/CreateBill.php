@@ -21,10 +21,10 @@ class CreateBill
         return Bill::create([
             'title' => $data['title'],
             'description' => $data['description'] ?? null,
-            'amount' => Money::toDecimal(Money::fromDecimal($data['amount'])),
+            'amount' => isset($data['amount']) ? Money::toDecimal(Money::fromDecimal($data['amount'])) : null,
             'recurrence_type' => $data['recurrence_type'],
             'due_day' => $data['due_day'],
-            'start_date' => $data['start_date'],
+            'start_date' => $data['start_date'] ?? today(),
             'end_date' => $data['end_date'] ?? null,
             'color' => $data['color'] ?? '#3b82f6',
             'icon' => $data['icon'] ?? 'FileText',
