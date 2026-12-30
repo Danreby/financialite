@@ -1,9 +1,8 @@
 import { useMemo, useState } from 'react'
 import axios from 'axios'
 import { toast } from 'react-toastify'
+import { errorMessage } from '@/Lib/formErrors'
 import { billStats, defaultDueDate, filterBills, groupBills } from '@/Lib/bills'
-
-const messageFrom = (error, fallback) => error.response?.data?.error ?? error.response?.data?.message ?? fallback
 
 /** Lista, filtros e ações de Contas a pagar. */
 export default function useBills(initialBills) {
@@ -20,7 +19,7 @@ export default function useBills(initialBills) {
       setBills(fresh)
       return fresh
     } catch (error) {
-      toast.error(messageFrom(error, 'Não foi possível atualizar a lista de contas.'))
+      toast.error(errorMessage(error, 'Não foi possível atualizar a lista de contas.'))
       return null
     }
   }
@@ -33,7 +32,7 @@ export default function useBills(initialBills) {
       await reload()
       return true
     } catch (error) {
-      toast.error(messageFrom(error, fallback))
+      toast.error(errorMessage(error, fallback))
       return false
     } finally {
       setBusyId(null)

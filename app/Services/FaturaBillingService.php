@@ -394,7 +394,10 @@ class FaturaBillingService
                         'amount' => (float) $fatura->amount,
                         'installment_amount' => $installmentAmount,
                         'type' => $fatura->type->value,
+                        // status e paid_date são da parcela; os da compra vão à parte para a edição.
                         'status' => $effectiveStatus,
+                        'transacao_status' => $fatura->status->value,
+                        'transacao_paid_date' => $fatura->paid_date?->toDateString(),
                         'created_at' => $fatura->created_at,
                         'paid_date' => $parcela?->paid_date ?? $fatura->paid_date,
                         'due_date' => $parcela?->due_date?->toDateString(),

@@ -8,6 +8,7 @@ use App\Models\BillPayment;
 use App\Models\Category;
 use App\Models\Transacao;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
@@ -81,6 +82,32 @@ class BillActionsTest extends TestCase
         $this->assertSame('#3b82f6', $bill->color);
         $this->assertSame('FileText', $bill->icon);
         $this->assertSame(BillStatus::Active, $bill->status);
+    }
+
+    #[DataProvider('sides')]
+    public function test_create_bill_without_amount_or_start_date(string $side): void
+    {
+        $this->as($side)->postJson($this->url($side), [
+            'title' => 'Luz',
+            'amount' => null,
+            'recurrence_type' => 'monthly',
+            'due_day' => 5,
+        ])->assertCreated()->assertJsonPath('amount', null);
+
+        $this->assertSame(now()->toDateString(), Bill::firstOrFail()->start_date->toDateString());
+    }
+
+    #[DataProvider('sides')]
+    public function test_update_bill_ignores_null_in_status_and_start_date(string $side): void
+    {
+        $bill = $this->bill();
+        $start = $bill->start_date->toDateString();
+
+        $this->as($side)->putJson($this->url($side, '/'.$bill->id), ['amount' => null, 'status' => null, 'start_date' => null])
+            ->assertOk()->assertJsonPath('amount', null);
+
+        $this->assertSame(BillStatus::Active, $bill->refresh()->status);
+        $this->assertSame($start, $bill->start_date->toDateString());
     }
 
     #[DataProvider('sides')]
@@ -184,6 +211,18 @@ class BillActionsTest extends TestCase
         } else {
             $response->assertJsonStructure([['id', 'due_date', 'is_overdue', 'is_paid', 'days_until_due']]);
         }
+    }
+
+    public function test_api_upcoming_uses_the_last_day_of_short_months(): void
+    {
+        $this->bill()->update(['due_day' => 31]);
+
+        foreach (['2026-02-10' => '2026-02-28', '2026-04-30' => '2026-04-30', '2026-12-31' => '2026-12-31'] as $today => $due) {
+            Carbon::setTestNow($today);
+            $this->as('api')->getJson($this->url('api', '/upcoming'))->assertOk()->assertJsonPath('0.due_date', $due);
+        }
+
+        Carbon::setTestNow();
     }
 
     public function test_contas_page_props(): void

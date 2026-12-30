@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import axios from 'axios'
+import { errorMessage } from '@/Lib/formErrors'
 import { toast } from 'react-toastify'
 import useServerFilters from '@/Hooks/useServerFilters'
 
@@ -50,7 +51,7 @@ export default function useTransactions({ transactions, filters: initial, filter
       )
       server.refresh()
     } catch (error) {
-      toast.error(error.response?.data?.message ?? 'Não foi possível remover a transação.')
+      toast.error(errorMessage(error, 'Não foi possível remover a transação.'))
     } finally {
       setDeleting(false)
       setToDelete(null)

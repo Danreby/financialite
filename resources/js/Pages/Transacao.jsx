@@ -71,7 +71,7 @@ export default function Transacao({ transactions, bankAccounts = [], categories 
         item={detail}
         bankAccounts={bankAccounts}
         categories={categories}
-        onUpdated={refresh}
+        onUpdated={() => { setDetail(null); refresh() }}
       />
       <ConfirmDialog
         open={Boolean(toDelete)}

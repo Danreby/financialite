@@ -30,13 +30,7 @@ class ProfileApiController extends Controller
     public function update(ProfileUpdateRequest $request): JsonResponse
     {
         $user = $request->user();
-        $data = $request->validated();
-
-        $user->fill([
-            'name' => $data['name'] ?? $user->name,
-            'email' => $data['email'] ?? $user->email,
-            'phone' => $data['phone'] ?? $user->phone,
-        ]);
+        $user->fill($request->safe()->only(['name', 'email', 'phone']));
 
         if ($user->isDirty('email')) {
             $user->email_verified_at = null;

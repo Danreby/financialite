@@ -1,5 +1,7 @@
 import { toISODate } from '@/Lib/dates'
-import React, { useState, useCallback } from "react";
+import { errorMessage } from '@/Lib/formErrors'
+import { parseMoney, toMoneyInput } from '@/Lib/money'
+import React, { useState, useCallback, useEffect } from "react";
 import axios from "axios";
 import { toast } from "react-toastify";
 import Modal from "@/Components/common/Modal";
@@ -19,13 +21,18 @@ export default function BillPaymentForm({
   const today = toISODate();
   const [paidDate, setPaidDate] = useState(today);
 
+  // O modal fica montado: a data escolhida para uma conta não pode valer para a próxima.
+  useEffect(() => {
+    if (isOpen) setPaidDate(toISODate());
+  }, [isOpen, bill?.id]);
+
   const handlePaidDateChange = useCallback((date) => {
     setPaidDate(date);
   }, []);
 
   if (!bill) return null;
 
-  const MAX_CHARS = 10;
+  const MAX_CHARS = 16;
 
   const formatCurrency = (value) => {
     if (!value && value !== 0) return "—";
@@ -64,11 +71,10 @@ export default function BillPaymentForm({
       return;
     }
 
-    const normalized = amountPaidRaw.replace(/\./g, "").replace(/,/g, ".").replace(/[^\d.]/g, "");
-    const parsedAmount = parseFloat(normalized);
+    const parsedAmount = parseMoney(amountPaidRaw);
 
-    if (Number.isNaN(parsedAmount) || parsedAmount <= 0) {
-      toast.error("Informe o valor pago.");
+    if (!(parsedAmount > 0)) {
+      toast.error("Informe um valor pago maior que zero.");
       form.elements.namedItem("amount_paid")?.focus();
       return;
     }
@@ -94,21 +100,7 @@ export default function BillPaymentForm({
     } catch (error) {
       setIsSubmitting(false);
 
-      if (error.response?.status === 422) {
-        const errors = error.response.data?.errors || {};
-        const firstError = Object.values(errors)[0]?.[0];
-        if (firstError) {
-          toast.error(firstError);
-          return;
-        }
-      }
-
-      if (error.response?.data?.message) {
-        toast.error(error.response.data.message);
-        return;
-      }
-
-      toast.error("Erro ao registrar pagamento.");
+      toast.error(errorMessage(error, "Erro ao registrar pagamento."));
     }
   };
 
@@ -156,7 +148,7 @@ export default function BillPaymentForm({
             name="amount_paid"
             type="text"
             label="Valor pago"
-            defaultValue={bill.amount > 0 ? String(bill.amount) : ""}
+            defaultValue={toMoneyInput(bill.amount)}
             inputProps={{
               step: "0.01",
               min: "0.01",
@@ -169,14 +161,6 @@ export default function BillPaymentForm({
                 if (el.value && el.value.length > MAX_CHARS) {
                   el.value = el.value.slice(0, MAX_CHARS);
                 }
-              },
-              onPaste: (e) => {
-                const paste = (e.clipboardData || window.clipboardData).getData('text') || '';
-                const el = e.target;
-                e.preventDefault();
-                const before = el.value || '';
-                const combined = (before + paste).slice(0, MAX_CHARS);
-                el.value = combined;
               },
             }}
             isRequired

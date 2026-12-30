@@ -87,9 +87,10 @@ class BillApiController extends Controller
             ->where('status', BillStatus::Active)
             ->get()
             ->map(function (Bill $bill) use ($today) {
-                $dueDate = $today->copy()->day($bill->due_day);
+                $dueDate = $today->copy()->day(min($bill->due_day, $today->daysInMonth));
                 if ($dueDate->lt($today)) {
-                    $dueDate->addMonthNoOverflow();
+                    $dueDate->startOfMonth()->addMonth();
+                    $dueDate->day(min($bill->due_day, $dueDate->daysInMonth));
                 }
 
                 $lastPayment = BillPayment::where('bill_id', $bill->id)

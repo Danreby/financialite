@@ -9,6 +9,7 @@ import FloatLabelSelect from "@/Components/common/inputs/FloatLabelSelect";
 import CategoryBadge from "@/Components/common/CategoryBadge";
 import { formatCurrency } from "@/Lib/formatters";
 import { toISODate } from "@/Lib/dates";
+import { errorMessage } from "@/Lib/formErrors";
 
 function formatFullDate(dateString) {
   if (!dateString) return "-";
@@ -22,18 +23,21 @@ function formatFullDate(dateString) {
   return `${day}/${month}/${year} ${hours}:${minutes}`;
 }
 
+// Na fatura, status e paid_date são da parcela do mês; os da compra vêm em
+// transacao_status e transacao_paid_date. A edição é sempre da compra.
 function buildEditData(item) {
   if (!item) return {};
+  const paidDate = "transacao_status" in item ? item.transacao_paid_date : item.paid_date;
   return {
     title: item.title || "",
     description: item.description || "",
     amount: item.amount != null ? String(item.amount) : "",
     type: item.type || "debit",
-    status: item.status || "unpaid",
+    status: item.transacao_status ?? item.status ?? "unpaid",
     category_id: item.category_id ? String(item.category_id) : "",
     bank_user_id: item.bank_user_id ? String(item.bank_user_id) : "",
-    paid_date: item.paid_date
-      ? item.paid_date.slice(0, 10)
+    paid_date: paidDate
+      ? paidDate.slice(0, 10)
       : toISODate(),
     total_installments: item.total_installments
       ? String(item.total_installments)
@@ -97,7 +101,7 @@ export default function FaturaDetailModal({
           toast.success("Transação restaurada.");
           if (onUpdated) onUpdated();
         } catch (error) {
-          toast.error(error.response?.data?.message || "Não deu para restaurar a transação.");
+          toast.error(errorMessage(error, "Não deu para restaurar a transação."));
         }
       };
 
@@ -125,7 +129,7 @@ export default function FaturaDetailModal({
       if (onUpdated) onUpdated();
     } catch (error) {
       console.error(error);
-      toast.error(error.response?.data?.message || "Erro ao remover transação.");
+      toast.error(errorMessage(error, "Erro ao remover transação."));
     } finally {
       setIsDeleting(false);
     }
@@ -181,7 +185,7 @@ export default function FaturaDetailModal({
       if (onUpdated) onUpdated();
     } catch (error) {
       console.error(error);
-      toast.error(error.response?.data?.message || "Erro ao atualizar transação.");
+      toast.error(errorMessage(error, "Erro ao atualizar transação."));
     } finally {
       setIsSubmitting(false);
     }
@@ -272,7 +276,6 @@ export default function FaturaDetailModal({
         onClick={() => setIsConfirmingDelete(true)}
         title="Remover transação"
         aria-label="Remover transação"
-        aria-label="Remover transação"
         className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-content-secondary border border-line hover:text-danger-strong hover:border-danger/30 hover:bg-danger-soft transition-colors"
       >
         <Trash2 className="w-3 h-3 flex-shrink-0" />
@@ -281,7 +284,6 @@ export default function FaturaDetailModal({
         type="button"
         onClick={handleStartEdit}
         title="Editar transação"
-        aria-label="Editar transação"
         aria-label="Editar transação"
         className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-content-secondary border border-line hover:bg-surface-sunken transition-colors"
       >

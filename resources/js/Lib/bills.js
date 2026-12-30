@@ -1,5 +1,5 @@
 /* Regras de Contas a pagar. */
-import { toISODate } from './dates.js'
+import { nextDayOfMonth, toISODate } from './dates.js'
 import { getNextDueInfo } from '../Utils/bills.js'
 
 const num = (value) => Number.parseFloat(value) || 0
@@ -64,6 +64,19 @@ export function groupBills(bills) {
       .filter((bill) => groupOf(bill) === group.key)
       .sort((a, b) => (getNextDueInfo(a)?.daysUntil ?? Infinity) - (getNextDueInfo(b)?.daysUntil ?? Infinity) || a.title.localeCompare(b.title, 'pt-BR')),
   })).filter((group) => group.bills.length > 0)
+}
+
+/**
+ * Data de início a enviar ao salvar. Na conta única ela é o próprio vencimento, e
+ * na anual define o mês; por isso vale a próxima ocorrência do dia escolhido. Na
+ * edição devolve undefined quando a data gravada continua valendo.
+ */
+export function billStartDate(bill, { recurrence_type: recurrence, due_day: dueDay }, today = new Date()) {
+  const recurrenceChanged = bill?.recurrence_type !== recurrence
+  const dayChanged = Number(bill?.due_day) !== Number(dueDay)
+  if (bill && !recurrenceChanged && !(recurrence === 'none' && dayChanged)) return undefined
+  if (recurrence !== 'monthly') return toISODate(nextDayOfMonth(dueDay, today))
+  return bill ? undefined : toISODate(today)
 }
 
 /** Vencimento sugerido ao pagar. Dia 31 em mês curto vira o último dia do mês. */

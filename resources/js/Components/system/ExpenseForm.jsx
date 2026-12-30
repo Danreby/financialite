@@ -1,3 +1,4 @@
+import { errorMessage } from '@/Lib/formErrors'
 import { useEffect, useState } from "react";
 import axios from "axios";
 import { toast } from "react-toastify";
@@ -203,16 +204,9 @@ export default function ExpenseForm({ isOpen, onClose, onSuccess, bankAccounts =
             return;
           }
 
-          if (data.message) {
-            toast.error(data.message);
-            return;
-          }
-
-          toast.error("Erro de validação ao criar transação.");
-          return;
         }
 
-        toast.error("Erro ao criar transação.");
+        toast.error(errorMessage(error, "Erro ao criar transação."));
       });
   };
 

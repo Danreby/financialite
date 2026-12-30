@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { router } from '@inertiajs/react'
 import axios from 'axios'
+import { errorMessage } from '@/Lib/formErrors'
 import { toast } from 'react-toastify'
 import useServerFilters from '@/Hooks/useServerFilters'
 import { closestMonthKey, sortMonthlyGroups } from '@/Lib/months'
@@ -28,7 +29,7 @@ export default function useFatura({ monthlyGroups, bankAccounts, filters: initia
       router.reload({ only: ['bankAccounts'] })
       return true
     } catch (error) {
-      toast.error(error.response?.data?.message ?? 'Não foi possível atualizar o dia de vencimento.')
+      toast.error(errorMessage(error, 'Não foi possível atualizar o dia de vencimento.'))
       return false
     } finally {
       setSavingDueDay(false)

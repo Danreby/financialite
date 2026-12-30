@@ -81,15 +81,21 @@ class FaturaService implements FaturaServiceInterface
     public function updateForUser(Transacao $fatura, array $data): Transacao
     {
         return DB::transaction(function () use ($fatura, $data) {
+            $data = $this->normalizeUpdate($fatura, $data);
+
             $oldAmountCents = Money::fromDecimal((string) $fatura->amount);
             $oldInstallments = (int) $fatura->total_installments;
-            $wasPaid = $fatura->paid_date !== null;
             $wasRecurring = (bool) $fatura->is_recurring;
             $oldBankUserId = $fatura->bank_user_id;
 
+            if ($this->isReopening($fatura, $data)) {
+                // Antes de gravar o novo valor e o novo cartão: o estorno é do que foi pago.
+                $this->resetFaturaPaymentOnUnpaid($fatura);
+            }
+
             $fatura->update($data);
-            // A relação carregada ainda aponta para o cartão antigo.
-            $fatura->unsetRelation('bankUser');
+            // As relações carregadas ainda apontam para o cartão e as parcelas antigos.
+            $fatura->unsetRelation('bankUser')->unsetRelation('parcelas');
 
             if ($fatura->is_recurring) {
                 $fatura->total_installments = 1;
@@ -98,22 +104,115 @@ class FaturaService implements FaturaServiceInterface
                 $fatura->save();
             }
 
-            $newAmountCents = Money::fromDecimal((string) $fatura->amount);
-            $newInstallments = (int) $fatura->total_installments;
+            $scheduleChanged = $oldAmountCents !== Money::fromDecimal((string) $fatura->amount)
+                || $oldInstallments !== (int) $fatura->total_installments
+                || $wasRecurring !== (bool) $fatura->is_recurring;
 
-            if ($oldAmountCents !== $newAmountCents || $oldInstallments !== $newInstallments) {
-                $fatura->parcelas()->delete();
-                $this->createParcelas($fatura);
+            if ($scheduleChanged) {
+                $this->rebuildParcelas($fatura);
             } elseif ($oldBankUserId !== $fatura->bank_user_id) {
                 $this->rescheduleParcelas($fatura);
             }
 
-            if ($wasPaid && $fatura->paid_date === null && ! $wasRecurring) {
-                $this->resetFaturaPaymentOnUnpaid($fatura);
+            if ($fatura->status === TransacaoStatus::Paid && ! $fatura->is_recurring) {
+                $this->settleParcelas($fatura);
             }
 
             return $fatura->refresh();
         });
+    }
+
+    /**
+     * Deixa os campos da edição coerentes entre si: null em coluna obrigatória quer
+     * dizer "não mudar", a data de pagamento acompanha o status e compra que passa
+     * para o débito não tem parcela nem recorrência.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    private function normalizeUpdate(Transacao $transacao, array $data): array
+    {
+        foreach (['status', 'total_installments', 'current_installment'] as $column) {
+            if (! isset($data[$column])) {
+                unset($data[$column]);
+            }
+        }
+
+        if (isset($data['status'])) {
+            $data['paid_date'] = $data['status'] === TransacaoStatus::Paid->value
+                ? $data['paid_date'] ?? $transacao->paid_date ?? Carbon::today()
+                : null;
+        }
+
+        if (($data['type'] ?? null) === TransacaoType::Debit->value && $transacao->type !== TransacaoType::Debit) {
+            $data['total_installments'] = 1;
+            $data['is_recurring'] = false;
+        }
+
+        return $data;
+    }
+
+    /** @param  array<string, mixed>  $data */
+    private function isReopening(Transacao $transacao, array $data): bool
+    {
+        if ($transacao->paid_date === null || $transacao->is_recurring) {
+            return false;
+        }
+
+        return ($data['is_recurring'] ?? false)
+            || (array_key_exists('paid_date', $data) && $data['paid_date'] === null);
+    }
+
+    /**
+     * Refaz o cronograma. A parcela que já estava paga continua paga se o que foi
+     * pago cobre o novo valor; se não cobre, volta a ficar pendente e a fatura do
+     * mês cobra só a diferença.
+     */
+    private function rebuildParcelas(Transacao $transacao): void
+    {
+        $paid = $transacao->parcelas()->where('status', TransacaoParcelaStatus::Paid)->get()->keyBy('installment_number');
+
+        $transacao->parcelas()->delete();
+        $this->createParcelas($transacao);
+
+        if ($transacao->is_recurring || $transacao->status === TransacaoStatus::Paid) {
+            return;
+        }
+
+        $kept = $transacao->parcelas()->get()->filter(fn (TransacaoParcela $parcela) => $paid->has($parcela->installment_number)
+            && Money::fromDecimal((string) $paid[$parcela->installment_number]->amount) >= Money::fromDecimal((string) $parcela->amount));
+
+        foreach ($kept as $parcela) {
+            $parcela->update([
+                'status' => TransacaoParcelaStatus::Paid,
+                'paid_date' => $paid[$parcela->installment_number]->paid_date,
+            ]);
+        }
+
+        $transacao->current_installment = (int) $kept->max('installment_number');
+
+        if ($kept->count() === (int) $transacao->total_installments) {
+            $transacao->status = TransacaoStatus::Paid;
+            $transacao->paid_date = $kept->max('paid_date');
+        }
+
+        $transacao->save();
+    }
+
+    /** Compra paga por inteiro: nenhuma parcela fica pendente. */
+    private function settleParcelas(Transacao $transacao): void
+    {
+        $paidDate = ($transacao->paid_date ?? now())->toDateString();
+        $single = (int) $transacao->total_installments <= 1;
+
+        $transacao->parcelas()
+            ->when(! $single, fn ($query) => $query->where('status', '!=', TransacaoParcelaStatus::Paid))
+            ->update(['status' => TransacaoParcelaStatus::Paid, 'paid_date' => $paidDate]);
+
+        if (! $single) {
+            $transacao->current_installment = $transacao->total_installments;
+            $transacao->save();
+        }
     }
 
     private function resetFaturaPaymentOnUnpaid(Transacao $transacao): void

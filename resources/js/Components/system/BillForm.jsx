@@ -1,4 +1,6 @@
-import { toISODate } from '@/Lib/dates'
+import { billStartDate } from '@/Lib/bills'
+import { errorMessage } from '@/Lib/formErrors'
+import { parseMoney, toMoneyInput } from '@/Lib/money'
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { toast } from "react-toastify";
@@ -10,7 +12,7 @@ import { AVAILABLE_ICONS, AVAILABLE_COLORS } from "@/Utils/categoryIcons";
 import { AlertCircle } from "lucide-react";
 import ScrollArea from "../common/ScrollArea";
 
-const MAX_CHARS = 10;
+const MAX_CHARS = 16;
 
 export default function BillForm({
   isOpen,
@@ -67,15 +69,11 @@ export default function BillForm({
       return;
     }
 
-    let amount = null;
-    if (amountRaw) {
-      const normalized = amountRaw.replace(/\./g, '').replace(/,/g, '.').replace(/[^\d.]/g, '');
-      const parsed = parseFloat(normalized);
-      if (!Number.isNaN(parsed) && parsed > 0) {
-        amount = parsed;
-      } else {
-        amount = null;
-      }
+    const amount = amountRaw ? parseMoney(amountRaw) : null;
+    if (amountRaw && !(amount > 0)) {
+      toast.error("Informe um valor maior que zero ou deixe em branco.");
+      form.elements.namedItem("amount")?.focus();
+      return;
     }
 
     setIsSubmitting(true);
@@ -87,10 +85,9 @@ export default function BillForm({
         amount: amount,
         recurrence_type: recurrenceType,
         due_day: parseInt(dueDay),
-        start_date: toISODate(),
+        start_date: billStartDate(bill, { recurrence_type: recurrenceType, due_day: parseInt(dueDay) }),
         color: selectedColor,
         icon: selectedIcon,
-        status: 'active',
         category_id: formData.get("category_id") || null,
       };
 
@@ -112,16 +109,7 @@ export default function BillForm({
     } catch (error) {
       setIsSubmitting(false);
 
-      if (error.response && error.response.status === 422) {
-        const errors = error.response.data?.errors || {};
-        const firstError = Object.values(errors)[0]?.[0];
-        if (firstError) {
-          toast.error(firstError);
-          return;
-        }
-      }
-
-      toast.error(bill ? "Erro ao atualizar conta." : "Erro ao cadastrar conta.");
+      toast.error(errorMessage(error, bill ? "Erro ao atualizar conta." : "Erro ao cadastrar conta."));
     }
   };
 
@@ -194,14 +182,6 @@ export default function BillForm({
                           if (v.length > 2) v = v.slice(0, 2);
                           el.value = v;
                         },
-                        onPaste: (e) => {
-                          const paste = (e.clipboardData || window.clipboardData).getData('text') || '';
-                          e.preventDefault();
-                          const el = e.target;
-                          const before = String(el.value || '').replace(/\D/g, '');
-                          const combined = (before + paste.replace(/\D/g, '')).slice(0, 2);
-                          el.value = combined;
-                        },
                         onBlur: (e) => {
                           const el = e.target;
                           const v = String(el.value || '').replace(/\D/g, '');
@@ -221,7 +201,7 @@ export default function BillForm({
                     name="amount"
                     type="text"
                     label="Valor estimado (opcional)"
-                    defaultValue={bill?.amount ?? ''}
+                    defaultValue={toMoneyInput(bill?.amount)}
                     inputProps={{
                         step: '0.01',
                         min: '0.01',
@@ -235,14 +215,6 @@ export default function BillForm({
                             el.value = el.value.slice(0, MAX_CHARS);
                           }
                         },
-                        onPaste: (e) => {
-                          const paste = (e.clipboardData || window.clipboardData).getData('text') || '';
-                          const el = e.target;
-                          e.preventDefault();
-                          const before = el.value || '';
-                          const combined = (before + paste).slice(0, MAX_CHARS);
-                          el.value = combined;
-                        }
                     }}
                     />
 

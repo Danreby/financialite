@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import axios from 'axios'
+import { errorMessage } from '@/Lib/formErrors'
 import { monthToDate } from '@/Lib/dates'
 import { sanitizeFilterParams } from '@/Utils/security'
 
@@ -35,7 +36,7 @@ export function useExtratoData() {
         setLoading(false)
       } catch (err) {
         if (axios.isCancel(err)) return
-        setError(err.response?.data?.message ?? 'Confira sua conexão e tente outra vez.')
+        setError(errorMessage(err, 'Confira sua conexão e tente outra vez.'))
         setLoading(false)
       }
     }, 300)

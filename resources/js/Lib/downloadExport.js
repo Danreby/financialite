@@ -25,12 +25,12 @@ const errorMessage = async (error) => {
   if (data instanceof Blob) {
     try {
       const json = JSON.parse(await data.text());
-      return json.message || json.error || DEFAULT_ERROR;
+      return json.error || json.message || DEFAULT_ERROR;
     } catch {
       return DEFAULT_ERROR;
     }
   }
-  return data?.message || DEFAULT_ERROR;
+  return data?.error || data?.message || DEFAULT_ERROR;
 };
 
 /**

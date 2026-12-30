@@ -1,3 +1,5 @@
+import { errorMessage } from '@/Lib/formErrors'
+import { parseMoney, toMoneyInput } from '@/Lib/money'
 import React, { useMemo, useState } from 'react';
 import axios from 'axios';
 import {
@@ -50,12 +52,6 @@ function formatDateBR(dateStr) {
     const d = new Date(dateStr + 'T00:00:00');
     return d.toLocaleDateString('pt-BR');
 }
-
-const serverMessage = (err, fallback) => {
-    const data = err?.response?.data;
-    const firstValidation = data?.errors ? Object.values(data.errors)[0]?.[0] : null;
-    return firstValidation || data?.error || data?.message || fallback;
-};
 
 export default function BillHistoryModal({ isOpen, onClose, bill, onPaymentUpdated }) {
     const dark = isDark();
@@ -148,8 +144,8 @@ export default function BillHistoryModal({ isOpen, onClose, bill, onPaymentUpdat
     const openEdit = (p) => {
         setEditingPaymentId(p.id);
         setEditForm({
-            amount_due: String(p.amount_due ?? bill?.amount ?? '').replace('.', ','),
-            amount_paid: String(p.amount_paid).replace('.', ','),
+            amount_due: toMoneyInput(p.amount_due ?? bill?.amount),
+            amount_paid: toMoneyInput(p.amount_paid),
             paid_date: p.paid_date || p.due_date,
             notes: p.notes || '',
         });
@@ -168,7 +164,7 @@ export default function BillHistoryModal({ isOpen, onClose, bill, onPaymentUpdat
             setDeletingPaymentId(null);
             onPaymentUpdated?.();
         } catch (err) {
-            const msg = serverMessage(err, 'Erro ao remover pagamento.');
+            const msg = errorMessage(err, 'Erro ao remover pagamento.');
             toast.error(msg);
         } finally {
             setSaving(false);
@@ -177,15 +173,14 @@ export default function BillHistoryModal({ isOpen, onClose, bill, onPaymentUpdat
 
     const saveEdit = async (paymentId) => {
         if (saving) return;
-        const normalized = editForm.amount_paid.replace(/\./g, '').replace(',', '.');
-        const parsed = parseFloat(normalized);
-        if (isNaN(parsed) || parsed <= 0) {
+        const parsed = parseMoney(editForm.amount_paid);
+        if (!(parsed > 0)) {
             toast.error('Informe um valor válido.');
             return;
         }
-        const normalizedDue = editForm.amount_due.replace(/\./g, '').replace(',', '.');
-        const parsedDue = parseFloat(normalizedDue);
-        if (isNaN(parsedDue) || parsedDue < 0) {
+        // Conta sem valor previsto deixa o campo em branco.
+        const parsedDue = parseMoney(editForm.amount_due);
+        if (editForm.amount_due.trim() && parsedDue === null) {
             toast.error('Informe um valor previsto válido.');
             return;
         }
@@ -201,7 +196,7 @@ export default function BillHistoryModal({ isOpen, onClose, bill, onPaymentUpdat
             setEditingPaymentId(null);
             onPaymentUpdated?.();
         } catch (err) {
-            const msg = serverMessage(err, 'Erro ao atualizar pagamento.');
+            const msg = errorMessage(err, 'Erro ao atualizar pagamento.');
             toast.error(msg);
         } finally {
             setSaving(false);
