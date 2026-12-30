@@ -1,0 +1,1 @@
+function n(r){const s=r?.response?.data?.errors??{};return Object.fromEntries(Object.entries(s).map(([t,e])=>[t,Array.isArray(e)?e[0]:e]))}function o(r,s){const t=r?.response?.data;return Object.values(n(r))[0]??t?.error??t?.message??s}function a(r,s){[...r?.elements??[]].find(e=>e.name&&s[e.name])?.focus()}export{n as a,o as e,a as f};
