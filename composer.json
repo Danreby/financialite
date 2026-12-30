@@ -94,6 +94,13 @@
         },
         "platform": {
             "php": "8.2.0"
+        },
+        "audit": {
+            "ignore": {
+                "PKSA-9jxj-4k5r-h64d": "Falha só no leitor de planilhas; o app apenas gera arquivos. A correção exige PHP 8.3. Remover ao atualizar o openspout.",
+                "PKSA-q68c-y5mx-rvtm": "Falha só no leitor de planilhas; o app apenas gera arquivos. A correção exige PHP 8.3. Remover ao atualizar o openspout.",
+                "PKSA-fzw3-cjhk-3239": "Falha só no leitor de planilhas; o app apenas gera arquivos. A correção exige PHP 8.3. Remover ao atualizar o openspout."
+            }
         }
     },
     "minimum-stability": "stable",
