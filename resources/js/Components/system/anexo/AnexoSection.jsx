@@ -1,3 +1,4 @@
+import { errorMessage } from '@/Lib/formErrors'
 import React, { useState, useCallback, useEffect } from 'react';
 import axios from 'axios';
 import { toast } from 'react-toastify';
@@ -53,7 +54,7 @@ export default function AnexoSection({
             await loadAnexos();
         } catch (error) {
             console.error('Erro no upload:', error);
-            const message = error.response?.data?.message || 'Erro ao enviar arquivo.';
+            const message = errorMessage(error, 'Erro ao enviar arquivo.');
             toast.error(message);
             throw error;
         }

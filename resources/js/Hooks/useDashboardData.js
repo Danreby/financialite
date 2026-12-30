@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import axios from 'axios'
+import { errorMessage } from '@/Lib/formErrors'
 import { toast } from 'react-toastify'
 import { dashboardService } from '@/Services/dashboardService'
 import { TRANSACTION_CREATED_EVENT } from '@/Components/system/transactions/NewTransactionProvider'
@@ -52,7 +53,7 @@ export default function useDashboardData() {
         if (cancelled) return
         console.error(error)
         setState((prev) => ({ ...prev, loading: false }))
-        toast.error(error.response?.data?.message || 'Não foi possível carregar os dados do dashboard.')
+        toast.error(errorMessage(error, 'Não foi possível carregar os dados do dashboard.'))
       })
 
     return () => {

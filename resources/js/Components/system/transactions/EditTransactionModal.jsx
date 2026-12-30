@@ -1,4 +1,5 @@
 import { toISODate } from '@/Lib/dates'
+import { errorMessage } from '@/Lib/formErrors'
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { toast } from "react-toastify";
@@ -135,11 +136,7 @@ export default function EditTransactionModal({
       if (onClose) onClose();
     } catch (error) {
       console.error(error);
-      if (error.response?.data?.message) {
-        toast.error(error.response.data.message);
-      } else {
-        toast.error("Erro ao atualizar transação.");
-      }
+      toast.error(errorMessage(error, "Erro ao atualizar transação."));
     } finally {
       setIsSubmitting(false);
     }

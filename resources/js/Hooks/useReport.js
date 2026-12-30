@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import axios from 'axios'
+import { errorMessage } from '@/Lib/formErrors'
 import { toast } from 'react-toastify'
 
 const EMPTY = { bank_user_id: '', category_id: '', year: '', search: '' }
@@ -51,7 +52,7 @@ export default function useReport() {
       } catch (error) {
         if (request !== periodRequest.current) return
         setPeriod(null)
-        toast.error(error.response?.data?.message ?? 'Não foi possível abrir este mês.')
+        toast.error(errorMessage(error, 'Não foi possível abrir este mês.'))
       }
     },
     [params],

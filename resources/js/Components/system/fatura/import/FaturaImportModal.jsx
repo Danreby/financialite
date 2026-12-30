@@ -2,6 +2,7 @@ import React, { useCallback, useMemo, useState } from "react";
 import * as XLSX from "xlsx-js-style";
 import axios from "axios";
 import { toast } from "react-toastify";
+import { errorMessage } from "@/Lib/formErrors";
 import Modal from "@/Components/common/Modal";
 import FaturaImportIntro from "@/Components/system/fatura/import/FaturaImportIntro";
 import FaturaImportFileInput from "@/Components/system/fatura/import/FaturaImportFileInput";
@@ -248,11 +249,7 @@ export default function FaturaImportModal({ isOpen, onClose, onImported }) {
       onClose?.();
     } catch (error) {
       console.error(error);
-      if (error.response?.data?.message) {
-        toast.error(error.response.data.message);
-      } else {
-        toast.error("Erro ao importar faturas.");
-      }
+      toast.error(errorMessage(error, "Erro ao importar faturas."));
     } finally {
       setIsLoading(false);
     }
