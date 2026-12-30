@@ -4,7 +4,7 @@ export default function ExtratoFilters({ filters, onChange, onClear, canClear, b
   const bind = (key) => ({ value: filters[key], onChange: (event) => onChange({ [key]: event.target.value }) })
 
   return (
-    <div className="grid grid-cols-2 items-end gap-3 lg:grid-cols-[1fr_1fr_1fr_1.2fr_1.2fr_auto]">
+    <div className="grid grid-cols-2 items-end gap-3 lg:grid-cols-3 xl:grid-cols-[1fr_1fr_1fr_1.2fr_1.2fr_auto]">
       <Field label="De"><Input type="date" max={filters.endDate} {...bind('startDate')} /></Field>
       <Field label="Até"><Input type="date" min={filters.startDate} {...bind('endDate')} /></Field>
       <Field label="Tipo" className="col-span-2 sm:col-span-1">
