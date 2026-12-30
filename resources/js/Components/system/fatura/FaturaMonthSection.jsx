@@ -248,7 +248,7 @@ export default function FaturaMonthSection({
         item={selectedItem}
         bankAccounts={bankAccounts}
         categories={categories}
-        onUpdated={onUpdated}
+        onUpdated={() => { setSelectedItem(null); onUpdated?.(); }}
       />
     </section>
   );
